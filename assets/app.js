@@ -61,7 +61,8 @@
   $$('[data-gulf]').forEach(function (box) {
     var id = box.getAttribute('data-gulf'), G = S.gulf || {};
     if (!own(G, id) || G[id].soon) { box.innerHTML = '<div class="card pad"><p class="muted" style="margin:0">' + L('الأسعار قريبًا: بنجمعها من مصادر رسمية وقوائم الموزعين.', 'Prices coming soon: we are collecting them from official sources and distributor lists.') + '</p></div>'; return; }
-    box.innerHTML = groupsHtml(G[id]);
+    var only = box.getAttribute('data-g'), c = G[id];
+    box.innerHTML = groupsHtml(only ? { groups: (c.groups || []).filter(function (g) { return g.id === only; }) } : c);
   });
   $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if (k === 'modern' && S.modern) box.innerHTML = groupsHtml(S.modern); });
   $$('[data-gulf-list]').forEach(function (el) {
@@ -70,7 +71,7 @@
       var c = G[k];
       return c.soon
         ? '<div class="card pad" style="display:flex;flex-direction:column;gap:6px;opacity:.75"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('قريبًا', 'Coming soon') + ' · ' + esc(T(c, 'cur')) + '</span></div>'
-        : '<a class="card pad tool-link" href="' + safe(k) + '/prices.html" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('أسعار ', 'Prices for ') + esc(T(c, 'period')) + ' · ' + esc(T(c, 'cur')) + ' ←</span></a>';
+        : '<a class="card pad tool-link" href="' + UP + safe(k) + '/index.html" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('أسعار ', 'Prices for ') + esc(T(c, 'period')) + ' · ' + esc(T(c, 'cur')) + ' ←</span></a>';
     }).join('');
   });
 
@@ -82,7 +83,7 @@
       var fk = num(af.fk.value), sk = num(af.sk.value), kg = num(af.kg.value), gl = num(af.gl.value), acc = num(af.acc.value);
       var frameM = 2 * (w + h), sashM = n * 2 * (w / n + h), area = w * h;
       var kgs = (frameM * fk + sashM * sk) * q, secCost = kgs * kg, glCost = area * q * gl, accCost = acc * q, total = secCost + glCost + accCost;
-      var unit = L(' ج', ' EGP');
+      var cu = (af.getAttribute('data-cur') || 'ج|EGP').split('|'), unit = ' ' + L(cu[0], cu[1]);
       var rows = [[L('القطاعات', 'Sections') + ' (' + fmt2(Math.round(kgs * 10) / 10) + L(' كجم)', ' kg)'), secCost], [L('الزجاج', 'Glass') + ' (' + fmt2(Math.round(area * q * 100) / 100) + ' m²)', glCost], [L('الإكسسوارات', 'Accessories'), accCost]];
       $('[data-alu-out]').innerHTML = '<table class="bd">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="num">' + fmt(r[1]) + unit + '</td></tr>'; }).join('') + '<tr><th>' + L('الإجمالي التقريبي (من غير تركيب)', 'Approximate total (excluding installation)') + '</th><th class="num">' + fmt(total) + unit + '</th></tr></table>' +
         '<p class="muted2" style="margin:10px 0 0">' + L('طول القطاعات: الحلق ', 'Section length: frame ') + fmt2(Math.round(frameM * q * 100) / 100) + L(' م، الضلف ', ' m, sashes ') + fmt2(Math.round(sashM * q * 100) / 100) + L(' م.', ' m.') + '</p>';
@@ -306,8 +307,18 @@
   var cb = $('form[data-calc="cement"]');
   if (cb) {
     var runCb = function () {
-      var tons = num(cb.tons.value), out = $('[data-out]', cb), pr = S.prices.cement.rows[0].price;
+      var tons = num(cb.tons.value), out = $('[data-out]', cb), gcc = cb.getAttribute('data-gulf-cc');
       out.hidden = false;
+      if (gcc) {
+        var GC = (S.gulf || {})[gcc] || {}, grp = (GC.groups || []).filter(function (g) { return g.id === 'cement'; })[0], r0 = grp && grp.rows[0];
+        if (!r0) { out.innerHTML = ''; return; }
+        var bags = Math.round(tons * 20), cur = ' ' + L(GC.cur, GC.cur_en);
+        var cost = r0.price_max != null ? '<bdi dir="ltr">' + fmt(bags * r0.price) + '–' + fmt(bags * r0.price_max) + '</bdi>' : fmt(bags * r0.price);
+        out.innerHTML = tons ? '<b class="num">' + tons + TON + '</b> = <b class="num">' + bags + L(' شيكارة', ' bags') + '</b>' + L(' (٥٠ كجم)', ' (50 kg)') + '<br>' +
+          L('التكلفة بسعر الكيس المنشور: ', 'Cost at the published bag price: ') + '<b class="num">' + cost + cur + '</b> · ' + L('سعر الكيس ', 'bag price ') + '<b class="num">' + pv(r0) + cur + '</b> (' + esc(upd(r0)) + ')' : L('اكتب عدد الأطنان.', 'Enter the number of tons.');
+        return;
+      }
+      var pr = S.prices.cement.rows[0].price;
       out.innerHTML = tons ? '<b class="num">' + tons + TON + '</b> = <b class="num">' + Math.round(tons * 20) + L(' شيكارة', ' bags') + '</b>' + L(' (٥٠ كجم)', ' (50 kg)') + '<br>' +
         L('التكلفة بسعر المصنع: ', 'Cost at factory price: ') + '<b class="num">' + fmt(tons * pr) + L(' جنيه', ' EGP') + '</b> · ' + L('الشيكارة حوالي ', 'about ') + '<b class="num">' + fmt(pr / 20) + L(' جنيه', ' EGP per bag') + '</b>' : L('اكتب عدد الأطنان.', 'Enter the number of tons.');
     };
@@ -416,7 +427,7 @@
   function close(b) { if (b && b.parentNode) b.parentNode.removeChild(b); }
   function banner() {
     if (document.getElementById('cookie-bar')) return;
-    var pre = UP;
+    var pre = (document.documentElement.getAttribute('data-up') === '../') ? '../' : ''; /* country folders link up one level */
     var b = document.createElement('div'); b.id = 'cookie-bar'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', L('إعدادات الكوكيز', 'Cookie settings'));
     b.innerHTML = '<div class="cb-txt"><b>' + L('بنستخدم الكوكيز 🍪', 'We use cookies 🍪') + '</b><span>' +
       L('بنستخدم كوكيز ضرورية عشان الموقع يشتغل، ولو وافقت هنستخدم كوكيز للتحليلات والإعلانات (زي جوجل وميتا وتيك توك) عشان نحسّن الموقع ونوصلك بمحتوى يهمك. ', 'We use essential cookies to run the site. If you agree, we also use analytics and advertising cookies (such as Google, Meta and TikTok) to improve the site and show you relevant content. ') +
