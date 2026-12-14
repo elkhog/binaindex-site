@@ -9,8 +9,8 @@ window.SITE = {
   updated: 'الاثنين ١٤ ديسمبر ٢٠٢٦',
   updated_en: 'Mon 14 Dec 2026',
 
-  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026' },
-  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT' },
+  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026' },
+  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing' },
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
@@ -53,36 +53,112 @@ window.SITE = {
     ]}
   },
 
+  /* ============ مواد البناء الحديثة في مصر · Modern materials (Egypt) — نشرة وزارة الإسكان الرسمية، شاملة الضريبة ومن غير النقل ============ */
+  modern: { name: 'مواد البناء الحديثة', name_en: 'Modern building materials', cur: 'جنيه', cur_en: 'EGP', period: 'يوليو ٢٠٢٦', period_en: 'July 2026',
+    src: 'وزارة الإسكان — الإدارة المركزية لمواد البناء', src_en: 'Ministry of Housing — Central Administration for Building Materials', src_url: 'https://mhuc.gov.eg/',
+    groups: [
+        { label: 'قطاعات الألومنيوم', label_en: 'Aluminium sections', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
+          { name: 'قطاعات ألومنيوم فضي مؤكسد', name_en: 'Aluminium sections, silver anodised', price: 275000, chg: 1.79, dir: 'd', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'قطاعات ألومنيوم ملون', name_en: 'Aluminium sections, coloured', price: 300000, chg: 3.23, dir: 'd', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' }
+        ]},
+        { label: 'قطاعات UPVC (شبابيك)', label_en: 'UPVC window profiles', unit: 'جنيه / م²', unit_en: 'EGP / m²', rows: [
+          { name: 'UPVC سحاب ٨٨ مم — زجاج مفرد', name_en: 'UPVC sliding 88 mm, single glazing', price: 4296, chg: 3.0, dir: 'd', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'UPVC مفصلي ٧٢ مم — زجاج مفرد', name_en: 'UPVC hinged 72 mm, single glazing', price: 4402, chg: null, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' }
+        ]},
+        { label: 'ألواح الجبس بورد', label_en: 'Gypsum board', unit: 'جنيه / لوح ١٫٢×٣ م', unit_en: 'EGP / 1.2×3 m board', rows: [
+          { name: 'جبس بورد عادي ١٢٫٥ مم', name_en: 'Standard gypsum board 12.5 mm', price: 367, chg: 1.08, dir: 'd', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'جبس بورد مقاوم للحريق ١٢٫٥ مم', name_en: 'Fire-resistant gypsum board 12.5 mm', price: 447, chg: null, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'جبس بورد مقاوم للرطوبة ١٢٫٥ مم', name_en: 'Moisture-resistant gypsum board 12.5 mm', price: 447, chg: null, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' }
+        ]},
+        { label: 'العزل الحراري والمائي', label_en: 'Thermal insulation and waterproofing', unit: 'جنيه', unit_en: 'EGP', rows: [
+          { name: 'بوليسترين ٣٦ كجم/م³ (م³)', name_en: 'Polystyrene 36 kg/m³ (per m³)', price: 3813.3, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'بوليسترين ٣٢ كجم/م³ (م³)', name_en: 'Polystyrene 32 kg/m³ (per m³)', price: 3186.3, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'لفائف بيتومين بوليستر ٣ مم (م²)', name_en: 'Bitumen membrane, polyester, 3 mm (per m²)', price: 167, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'لفائف بيتومين فايبر جلاس ٣ مم (م²)', name_en: 'Bitumen membrane, fibreglass, 3 mm (per m²)', price: 141, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'دهان عازل حراري وصوتي (كجم)', name_en: 'Thermal and sound insulating paint (per kg)', price: 107, chg: 0, dir: 'f', upd: 'سبتمبر ٢٠٢٦', src: 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان' },
+          { name: 'دهان مطاطي عازل للمياه (كجم)', name_en: 'Flexible waterproof rubber paint (per kg)', price: 156, chg: 0, dir: 'f', upd: 'سبتمبر ٢٠٢٦', src: 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان' }
+        ]},
+        { label: 'الزجاج', label_en: 'Glass', unit: 'جنيه / م²', unit_en: 'EGP / m²', rows: [
+          { name: 'زجاج شفاف ٦ مم', name_en: 'Clear glass 6 mm', price: 661, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' },
+          { name: 'زجاج سيكوريت شفاف ٦ مم', name_en: 'Toughened clear glass 6 mm', price: 798, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء — وزارة الإسكان' }
+        ]}
+    ]},
+
   /* ============ الخليج · Gulf — أسعار رسمية بس، بالعملة المحلية. دولة من غير مصدر موثوق تفضل soon: true ============ */
   gulf: {
-    sa: { name: 'السعودية', name_en: 'Saudi Arabia', cur: 'ريال', cur_en: 'SAR', period: 'سبتمبر ٢٠٢٦', period_en: 'September 2026',
+    sa: { name: 'السعودية', name_en: 'Saudi Arabia', cur: 'ريال', cur_en: 'SAR', period: 'أكتوبر ٢٠٢٦', period_en: 'October 2026',
       src: 'الهيئة العامة للإحصاء — نشرة متوسط الأسعار', src_en: 'GASTAT — Average Prices Bulletin', src_url: 'https://www.stats.gov.sa/',
       groups: [
-        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'ريال / طن', unit_en: 'SAR / ton', rows: [
-          { name: 'حديد تسليح ٦ مم', name_en: 'Rebar 6 mm', price: 4049, chg: 0.4, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ٨ مم', name_en: 'Rebar 8 mm', price: 3114.57, chg: 0.2, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ١٠ مم', name_en: 'Rebar 10 mm', price: 3162.21, chg: 0.7, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ١٢ مم', name_en: 'Rebar 12 mm', price: 3122.9, chg: 0.2, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ١٤ مم', name_en: 'Rebar 14 mm', price: 3127.4, chg: 0, dir: 'f', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ١٦ مم', name_en: 'Rebar 16 mm', price: 3119.1, chg: 0.3, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'حديد تسليح ١٨ مم', name_en: 'Rebar 18 mm', price: 3121, chg: 0.1, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        { label: 'قطاعات الألمنيوم', label_en: 'Aluminium sections', unit: 'ريال / عود ٥٫٨ م', unit_en: 'SAR / 5.8 m length', rows: [
+          { name: 'ألمنيوم حلق جنب سعودي', name_en: 'Saudi aluminium side frame section', price: 104, chg: 0.3, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
         ]},
-        { label: 'الأخشاب', label_en: 'Timber', unit: 'ريال / م³', unit_en: 'SAR / m³', rows: [
-          { name: 'خشب تشيلي', name_en: 'Chilean timber', price: 1593.7, chg: 0.3, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'أبلكاش إندونيسي', name_en: 'Indonesian plywood', price: 3177, chg: 0.4, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'ريال / طن', unit_en: 'SAR / ton', rows: [
+          { name: 'حديد تسليح ٦ مم', name_en: 'Rebar 6 mm', price: 4057.2, chg: 0.2, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ٨ مم', name_en: 'Rebar 8 mm', price: 3141, chg: 0.9, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٠ مم', name_en: 'Rebar 10 mm', price: 3193.8, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٢ مم', name_en: 'Rebar 12 mm', price: 3133.2, chg: 0.3, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٤ مم', name_en: 'Rebar 14 mm', price: 3137.4, chg: 0.3, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٦ مم', name_en: 'Rebar 16 mm', price: 3136.2, chg: 0.6, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٨ مم', name_en: 'Rebar 18 mm', price: 3134.1, chg: 0.4, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { label: 'الأسمنت والجبس', label_en: 'Cement and gypsum', unit: 'ريال / كيس', unit_en: 'SAR / bag', rows: [
+          { name: 'أسمنت أسود (كيس ٥٠ كجم)', name_en: 'Black cement (50 kg bag)', price: 15.7, chg: 0.9, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'أسمنت أبيض وطني (كيس ٥٠ كجم)', name_en: 'National white cement (50 kg bag)', price: 38, chg: 0.5, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'جبس وطني (كيس ٤٠ كجم)', name_en: 'National gypsum (40 kg bag)', price: 15.9, chg: 0.1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { label: 'الخرسانة الجاهزة', label_en: 'Ready-mix concrete', unit: 'ريال / م³', unit_en: 'SAR / m³', rows: [
+          { name: 'خرسانة عادية ٢٥٠', name_en: 'Plain concrete grade 250', price: 193.3, chg: 0, dir: 'f', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'خرسانة مقاومة ٢٥٠', name_en: 'Resistant concrete grade 250', price: 201.6, chg: 0, dir: 'f', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'خرسانة عادية ٣٥٠', name_en: 'Plain concrete grade 350', price: 212.3, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'خرسانة مقاومة ٣٥٠', name_en: 'Resistant concrete grade 350', price: 221.8, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
         ]},
         { label: 'الكابلات الكهربائية', label_en: 'Electrical cables', unit: 'ريال / متر', unit_en: 'SAR / m', rows: [
-          { name: 'كابل ١٠ مم', name_en: 'Cable 10 mm', price: 27.3, chg: 0.7, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'كابل ٢٥ مم', name_en: 'Cable 25 mm', price: 60.9, chg: 1.4, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'كابل ٥٠ مم', name_en: 'Cable 50 mm', price: 112.5, chg: 1.6, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'كابل ٩٥ مم', name_en: 'Cable 95 mm', price: 217.2, chg: 1.6, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+          { name: 'كابل ١٠ مم', name_en: 'Cable 10 mm', price: 27.5, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٢٥ مم', name_en: 'Cable 25 mm', price: 60.9, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٥٠ مم', name_en: 'Cable 50 mm', price: 113, chg: 0.4, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٩٥ مم', name_en: 'Cable 95 mm', price: 219.4, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
         ]}
       ]},
-    ae: { name: 'الإمارات', name_en: 'UAE', cur: 'درهم', cur_en: 'AED', soon: true },
-    kw: { name: 'الكويت', name_en: 'Kuwait', cur: 'دينار', cur_en: 'KWD', soon: true },
-    qa: { name: 'قطر', name_en: 'Qatar', cur: 'ريال قطري', cur_en: 'QAR', soon: true },
+    qa: { name: 'قطر', name_en: 'Qatar', cur: 'ريال قطري', cur_en: 'QAR', period: 'يونيو ٢٠٢٦', period_en: 'June 2026',
+      src: 'هيئة الأشغال العامة (أشغال) — قائمة أسعار المواد', src_en: 'Ashghal — materials price list', src_url: 'https://www.ashghal.gov.qa/en/Services/Pages/PriceList.aspx?category=2',
+      groups: [
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'ريال قطري / طن', unit_en: 'QAR / ton', rows: [
+          { name: 'حديد تسليح ٨ مم', name_en: 'Rebar 8 mm', price: 3125, chg: null, dir: 'f', upd: 'يونيو ٢٠٢٦', src: 'قائمة أسعار أشغال' },
+          { name: 'حديد تسليح ١٠–٤٠ مم', name_en: 'Rebar 10–40 mm', price: 2990, chg: null, dir: 'f', upd: 'يونيو ٢٠٢٦', src: 'قائمة أسعار أشغال' }
+        ]}
+      ]},
+    ae: { name: 'الإمارات', name_en: 'UAE', cur: 'درهم', cur_en: 'AED', period: 'نوفمبر ٢٠٢٦', period_en: 'November 2026',
+      src: 'صحيفة الخليج — استطلاع شهري لموردي ومقاولي البناء', src_en: 'Al Khaleej — monthly survey of suppliers and contractors', src_url: 'https://www.alkhaleej.ae/',
+      groups: [
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'درهم / طن', unit_en: 'AED / ton', rows: [
+          { name: 'حديد تسليح (تسعيرة حديد الإمارات)', name_en: 'Rebar (Emirates Steel pricing)', price: 3050, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' }
+        ]},
+        { label: 'الأسمنت والخرسانة', label_en: 'Cement and concrete', unit: 'درهم', unit_en: 'AED', rows: [
+          { name: 'أسمنت (كيس)', name_en: 'Cement (bag)', price: 15.5, price_max: 16, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' },
+          { name: 'خرسانة عادية (م³)', name_en: 'Plain concrete (m³)', price: 275, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' },
+          { name: 'خرسانة مسلحة (م³)', name_en: 'Reinforced concrete (m³)', price: 300, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' }
+        ]},
+        { label: 'البلوك (من المواد الحديثة: البلوك الحراري)', label_en: 'Blocks (incl. modern thermal blocks)', unit: 'درهم / بلوكة', unit_en: 'AED / block', rows: [
+          { name: 'بلوك مفرغ', name_en: 'Hollow block', price: 4.5, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' },
+          { name: 'بلوك مصمت', name_en: 'Solid block', price: 5.3, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' },
+          { name: 'بلوك حراري (عازل)', name_en: 'Thermal (insulated) block', price: 8.3, price_max: 8.5, chg: 0, dir: 'f', upd: 'نوفمبر ٢٠٢٦', src: 'صحيفة الخليج — استطلاع الموردين والمقاولين' }
+        ]}
+      ]},
+    kw: { name: 'الكويت', name_en: 'Kuwait', cur: 'دينار', cur_en: 'KWD', period: 'ديسمبر ٢٠٢٦', period_en: 'December 2026',
+      src: 'كالانيش (Kallanish) — تقرير سوق الحديد، ٣٠ نوفمبر ٢٠٢٦', src_en: 'Kallanish steel market report, 30 Nov 2026', src_url: 'https://www.kallanish.com/en/news/steel/market-reports/article-details/kuwaits-benchmark-mill-lifts-rebar-price-1126/',
+      groups: [
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'دينار / طن', unit_en: 'KWD / ton', rows: [
+          { name: 'حديد تسليح — المصنع المرجعي (تسليم المصنع، توريد ديسمبر)', name_en: 'Rebar — benchmark mill (ex-works, December rolling)', price: 220, chg: null, dir: 'u', upd: 'ديسمبر ٢٠٢٦', src: 'كالانيش (Kallanish) — تقرير سوق الحديد' }
+        ]}
+      ]},
     om: { name: 'عُمان', name_en: 'Oman', cur: 'ريال عماني', cur_en: 'OMR', soon: true },
-    bh: { name: 'البحرين', name_en: 'Bahrain', cur: 'دينار', cur_en: 'BHD', soon: true }
+    bh: { name: 'البحرين', name_en: 'Bahrain', cur: 'دينار', cur_en: 'BHD', period: 'نوفمبر ٢٠٢٦', period_en: 'November 2026',
+      src: 'كالانيش (Kallanish) — تقرير سوق الحديد، ٩ نوفمبر ٢٠٢٦', src_en: 'Kallanish steel market report, 9 Nov 2026', src_url: 'https://www.kallanish.com/en/news/steel/market-reports/article-details/bahrain-rebar-prices-steady-as-saudi-offers-ease-1126/',
+      groups: [
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'دينار / طن', unit_en: 'BHD / ton', rows: [
+          { name: 'حديد تسليح سعودي (عروض، تسليم الموقع بالآجل)', name_en: 'Saudi rebar offers (delivered, on credit)', price: 265, price_max: 266, chg: null, dir: 'd', upd: 'نوفمبر ٢٠٢٦', src: 'كالانيش (Kallanish) — تقرير سوق الحديد' }
+        ]}
+      ]},
   },
 
   /* ============ افتراضات الحاسبات (تقديرية — عدّلها حسب السوق) · Calculator assumptions (demo) ============ */

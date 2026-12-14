@@ -49,17 +49,21 @@
 
   /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
   var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+  var pv = function (r) { return r.price_max != null ? '<bdi dir="ltr">' + fmt2(r.price) + '–' + fmt2(r.price_max) + '</bdi>' : fmt2(r.price); };
+  function groupsHtml(c) {
+    return (c.groups || []).map(function (g) {
+      return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
+        '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
+        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + '</td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    }).join('');
+  }
   $$('[data-gulf]').forEach(function (box) {
     var id = box.getAttribute('data-gulf'), G = S.gulf || {};
     if (!own(G, id) || G[id].soon) { box.innerHTML = '<div class="card pad"><p class="muted" style="margin:0">' + L('الأسعار قريبًا: بنجمعها من مصادر رسمية وقوائم الموزعين.', 'Prices coming soon: we are collecting them from official sources and distributor lists.') + '</p></div>'; return; }
-    var c = G[id];
-    box.innerHTML = (c.groups || []).map(function (g) {
-      return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
-        '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('متوسط السعر', 'Average price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
-        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + '</td><td class="num">' + fmt2(r.price) + '</td><td>' + chg(r) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
-        '</tbody></table></div>';
-    }).join('');
+    box.innerHTML = groupsHtml(G[id]);
   });
+  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if (k === 'modern' && S.modern) box.innerHTML = groupsHtml(S.modern); });
   $$('[data-gulf-list]').forEach(function (el) {
     var G = S.gulf || {};
     el.innerHTML = Object.keys(G).map(function (k) {
