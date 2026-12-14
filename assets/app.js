@@ -14,7 +14,8 @@
   var safe = function (s) { return String(s == null ? '' : s).replace(/[^a-z0-9._-]/gi, ''); }; /* file names / slugs used inside URLs */
   var params = new URLSearchParams(location.search);
   var KEYS = Object.keys(S.prices);
-  var PRE = EN ? '../' : '';
+  var UP = (document.documentElement.getAttribute('data-up') === '../') ? '../' : ''; /* pages in a country folder (sa/, en/sa/) link up one level */
+  var PRE = (EN ? '../' : '') + UP;
   var LOGO = {}; (S.companies || []).forEach(function (c) { if (c.logo) LOGO[c.id] = c.logo; }); Object.keys(S.logos || {}).forEach(function (k) { LOGO[k] = S.logos[k]; });
   var logo = function (id, sz) { return id && own(LOGO, id) ? '<img class="co-logo" src="' + PRE + 'assets/logos/' + safe(LOGO[id]) + '" alt="" width="' + sz + '" height="' + sz + '" loading="lazy" style="width:' + sz + 'px;height:' + sz + 'px">' : ''; };
 
@@ -38,13 +39,52 @@
     KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) {
       var cls = r.dir === 'u' && r.chg ? 'tk-up' : r.dir === 'd' && r.chg ? 'tk-down' : 'tk-flat';
       var v = r.chg ? '<bdi dir="ltr">' + (r.dir === 'u' ? '▲ +' : '▼ −') + Math.abs(r.chg).toFixed(2) + '%</bdi>' : '<bdi dir="ltr">● 0.00%</bdi>';
-      items.push('<a class="tk-item ' + cls + '" href="prices-' + safe(k) + '.html">' + logo(r.co || r.lg, 18) + '<span class="tk-name">' + esc(T(r, 'name')) + '</span> <b class="tk-price">' + fmt(r.price) + '</b> <span class="tk-chg">' + v + '</span></a>');
+      items.push('<a class="tk-item ' + cls + '" href="' + UP + 'prices-' + safe(k) + '.html">' + logo(r.co || r.lg, 18) + '<span class="tk-name">' + esc(T(r, 'name')) + '</span> <b class="tk-price">' + fmt(r.price) + '</b> <span class="tk-chg">' + v + '</span></a>');
     }); });
     var half = items.join('');
     el.innerHTML = '<div class="tk-track">' + half + half + '</div>';
     el.classList.add('tk-live');
     var tr = el.firstChild; tr.style.animationDuration = Math.max(40, items.length * 4) + 's';
   });
+
+  /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
+  var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+  $$('[data-gulf]').forEach(function (box) {
+    var id = box.getAttribute('data-gulf'), G = S.gulf || {};
+    if (!own(G, id) || G[id].soon) { box.innerHTML = '<div class="card pad"><p class="muted" style="margin:0">' + L('الأسعار قريبًا: بنجمعها من مصادر رسمية وقوائم الموزعين.', 'Prices coming soon: we are collecting them from official sources and distributor lists.') + '</p></div>'; return; }
+    var c = G[id];
+    box.innerHTML = (c.groups || []).map(function (g) {
+      return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
+        '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('متوسط السعر', 'Average price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
+        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + '</td><td class="num">' + fmt2(r.price) + '</td><td>' + chg(r) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    }).join('');
+  });
+  $$('[data-gulf-list]').forEach(function (el) {
+    var G = S.gulf || {};
+    el.innerHTML = Object.keys(G).map(function (k) {
+      var c = G[k];
+      return c.soon
+        ? '<div class="card pad" style="display:flex;flex-direction:column;gap:6px;opacity:.75"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('قريبًا', 'Coming soon') + ' · ' + esc(T(c, 'cur')) + '</span></div>'
+        : '<a class="card pad tool-link" href="' + safe(k) + '/prices.html" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('أسعار ', 'Prices for ') + esc(T(c, 'period')) + ' · ' + esc(T(c, 'cur')) + ' ←</span></a>';
+    }).join('');
+  });
+
+  /* aluminium window/door calculator: the visitor enters the section weight and the kg price they were quoted; nothing is assumed */
+  var af = $('form[data-alu]');
+  if (af) {
+    var runAlu = function () {
+      var w = num(af.w.value) / 100, h = num(af.h.value) / 100, n = Math.max(1, Math.round(num(af.n.value) || 1)), q = Math.max(1, Math.round(num(af.q.value) || 1));
+      var fk = num(af.fk.value), sk = num(af.sk.value), kg = num(af.kg.value), gl = num(af.gl.value), acc = num(af.acc.value);
+      var frameM = 2 * (w + h), sashM = n * 2 * (w / n + h), area = w * h;
+      var kgs = (frameM * fk + sashM * sk) * q, secCost = kgs * kg, glCost = area * q * gl, accCost = acc * q, total = secCost + glCost + accCost;
+      var unit = L(' ج', ' EGP');
+      var rows = [[L('القطاعات', 'Sections') + ' (' + fmt2(Math.round(kgs * 10) / 10) + L(' كجم)', ' kg)'), secCost], [L('الزجاج', 'Glass') + ' (' + fmt2(Math.round(area * q * 100) / 100) + ' m²)', glCost], [L('الإكسسوارات', 'Accessories'), accCost]];
+      $('[data-alu-out]').innerHTML = '<table class="bd">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="num">' + fmt(r[1]) + unit + '</td></tr>'; }).join('') + '<tr><th>' + L('الإجمالي التقريبي (من غير تركيب)', 'Approximate total (excluding installation)') + '</th><th class="num">' + fmt(total) + unit + '</th></tr></table>' +
+        '<p class="muted2" style="margin:10px 0 0">' + L('طول القطاعات: الحلق ', 'Section length: frame ') + fmt2(Math.round(frameM * q * 100) / 100) + L(' م، الضلف ', ' m, sashes ') + fmt2(Math.round(sashM * q * 100) / 100) + L(' م.', ' m.') + '</p>';
+    };
+    af.addEventListener('input', runAlu); af.addEventListener('change', runAlu); af.addEventListener('submit', function (e) { e.preventDefault(); runAlu(); }); runAlu();
+  }
 
   /* price tables */
   $$('[data-prices]').forEach(function (box) {
@@ -372,7 +412,7 @@
   function close(b) { if (b && b.parentNode) b.parentNode.removeChild(b); }
   function banner() {
     if (document.getElementById('cookie-bar')) return;
-    var pre = EN ? '' : '';
+    var pre = UP;
     var b = document.createElement('div'); b.id = 'cookie-bar'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', L('إعدادات الكوكيز', 'Cookie settings'));
     b.innerHTML = '<div class="cb-txt"><b>' + L('بنستخدم الكوكيز 🍪', 'We use cookies 🍪') + '</b><span>' +
       L('بنستخدم كوكيز ضرورية عشان الموقع يشتغل، ولو وافقت هنستخدم كوكيز للتحليلات والإعلانات (زي جوجل وميتا وتيك توك) عشان نحسّن الموقع ونوصلك بمحتوى يهمك. ', 'We use essential cookies to run the site. If you agree, we also use analytics and advertising cookies (such as Google, Meta and TikTok) to improve the site and show you relevant content. ') +

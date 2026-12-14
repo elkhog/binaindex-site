@@ -9,8 +9,8 @@ window.SITE = {
   updated: 'الاثنين ١٤ ديسمبر ٢٠٢٦',
   updated_en: 'Mon 14 Dec 2026',
 
-  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago' },
-  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price' },
+  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026' },
+  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT' },
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
@@ -41,7 +41,48 @@ window.SITE = {
       { name: 'سيراميك حوائط كليوباترا ٣٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra wall tiles 30×60, 1st grade', co: null, price: 208, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' },
       { name: 'سيراميك أرضيات كليوباترا ٦٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra floor tiles 60×60, 1st grade', co: null, price: 244, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' },
       { name: 'بورسلين ٦٠×١٢٠ فرز أول', name_en: 'Porcelain 60×120, 1st grade', co: null, price: 343, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' }
+    ]},
+    /* الألومنيوم: قائمة مصر للألومنيوم الشهرية (أرض المصنع، نجع حمادي، من غير ضريبة القيمة المضافة ١٤٪). chg = التغير عن قائمة الشهر اللي فات */
+    aluminium: { label: 'الألومنيوم', label_en: 'Aluminium', short: 'ألومنيوم', short_en: 'Aluminium', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
+      { name: 'سلندرات ألومنيوم (خامة القطاعات)', name_en: 'Aluminium billets / cylinders (extrusion feedstock)', co: null, price: 195000, chg: 4.88, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' },
+      { name: 'سلك ألومنيوم H12', name_en: 'Aluminium wire H12', co: null, price: 208000, chg: 4.59, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' },
+      { name: 'سلك ألومنيوم H14 (٩–٩٫٥ مم)', name_en: 'Aluminium wire H14 (9–9.5 mm)', co: null, price: 208150, chg: 4.58, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' },
+      { name: 'لفات ألومنيوم ٦ مم', name_en: 'Aluminium coils 6 mm', co: null, price: 216500, chg: 4.42, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' },
+      { name: 'لفات ألومنيوم على البارد', name_en: 'Cold-rolled aluminium coils', co: null, price: 217000, chg: 4.41, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' },
+      { name: 'شرائح ألومنيوم على البارد', name_en: 'Cold-rolled aluminium strips', co: null, price: 219000, chg: 4.37, dir: 'd', upd: 'قائمة ١ ديسمبر', src: 'قائمة مصر للألومنيوم (ديسمبر)' }
     ]}
+  },
+
+  /* ============ الخليج · Gulf — أسعار رسمية بس، بالعملة المحلية. دولة من غير مصدر موثوق تفضل soon: true ============ */
+  gulf: {
+    sa: { name: 'السعودية', name_en: 'Saudi Arabia', cur: 'ريال', cur_en: 'SAR', period: 'سبتمبر ٢٠٢٦', period_en: 'September 2026',
+      src: 'الهيئة العامة للإحصاء — نشرة متوسط الأسعار', src_en: 'GASTAT — Average Prices Bulletin', src_url: 'https://www.stats.gov.sa/',
+      groups: [
+        { label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'ريال / طن', unit_en: 'SAR / ton', rows: [
+          { name: 'حديد تسليح ٦ مم', name_en: 'Rebar 6 mm', price: 4049, chg: 0.4, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ٨ مم', name_en: 'Rebar 8 mm', price: 3114.57, chg: 0.2, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٠ مم', name_en: 'Rebar 10 mm', price: 3162.21, chg: 0.7, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٢ مم', name_en: 'Rebar 12 mm', price: 3122.9, chg: 0.2, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٤ مم', name_en: 'Rebar 14 mm', price: 3127.4, chg: 0, dir: 'f', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٦ مم', name_en: 'Rebar 16 mm', price: 3119.1, chg: 0.3, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'حديد تسليح ١٨ مم', name_en: 'Rebar 18 mm', price: 3121, chg: 0.1, dir: 'd', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { label: 'الأخشاب', label_en: 'Timber', unit: 'ريال / م³', unit_en: 'SAR / m³', rows: [
+          { name: 'خشب تشيلي', name_en: 'Chilean timber', price: 1593.7, chg: 0.3, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'أبلكاش إندونيسي', name_en: 'Indonesian plywood', price: 3177, chg: 0.4, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { label: 'الكابلات الكهربائية', label_en: 'Electrical cables', unit: 'ريال / متر', unit_en: 'SAR / m', rows: [
+          { name: 'كابل ١٠ مم', name_en: 'Cable 10 mm', price: 27.3, chg: 0.7, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٢٥ مم', name_en: 'Cable 25 mm', price: 60.9, chg: 1.4, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٥٠ مم', name_en: 'Cable 50 mm', price: 112.5, chg: 1.6, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٩٥ مم', name_en: 'Cable 95 mm', price: 217.2, chg: 1.6, dir: 'u', upd: 'سبتمبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]}
+      ]},
+    ae: { name: 'الإمارات', name_en: 'UAE', cur: 'درهم', cur_en: 'AED', soon: true },
+    kw: { name: 'الكويت', name_en: 'Kuwait', cur: 'دينار', cur_en: 'KWD', soon: true },
+    qa: { name: 'قطر', name_en: 'Qatar', cur: 'ريال قطري', cur_en: 'QAR', soon: true },
+    om: { name: 'عُمان', name_en: 'Oman', cur: 'ريال عماني', cur_en: 'OMR', soon: true },
+    bh: { name: 'البحرين', name_en: 'Bahrain', cur: 'دينار', cur_en: 'BHD', soon: true }
   },
 
   /* ============ افتراضات الحاسبات (تقديرية — عدّلها حسب السوق) · Calculator assumptions (demo) ============ */
