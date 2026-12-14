@@ -1,0 +1,389 @@
+(function () {
+  var S = window.SITE;
+  var EN = document.documentElement.lang === 'en';
+  var L = function (ar, en) { return EN ? en : ar; };
+  var T = function (o, k) { return EN && o[k + '_en'] != null ? o[k + '_en'] : o[k]; };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var fmt = function (n) { return n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (v) { return parseFloat(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d.]/g, '')) || 0; };
+  var upd = function (r) { return EN ? (S.UPD_EN[r.upd] || r.upd) : r.upd; };
+  var src = function (r) { return EN ? (S.SRC_EN[r.src] || r.src) : r.src; };
+  var own = function (o, k) { return !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); };
+  var safe = function (s) { return String(s == null ? '' : s).replace(/[^a-z0-9._-]/gi, ''); }; /* file names / slugs used inside URLs */
+  var params = new URLSearchParams(location.search);
+  var KEYS = Object.keys(S.prices);
+  var PRE = EN ? '../' : '';
+  var LOGO = {}; (S.companies || []).forEach(function (c) { if (c.logo) LOGO[c.id] = c.logo; }); Object.keys(S.logos || {}).forEach(function (k) { LOGO[k] = S.logos[k]; });
+  var logo = function (id, sz) { return id && own(LOGO, id) ? '<img class="co-logo" src="' + PRE + 'assets/logos/' + safe(LOGO[id]) + '" alt="" width="' + sz + '" height="' + sz + '" loading="lazy" style="width:' + sz + 'px;height:' + sz + 'px">' : ''; };
+
+  function chg(r) {
+    if (r.dir === 'f' || !r.chg) return '<span class="flat">' + L('ثابت', 'Unchanged') + '</span>';
+    var v = '<bdi dir="ltr">' + Math.abs(r.chg).toFixed(2) + '%</bdi>';
+    return r.dir === 'u' ? '<span class="up">▲ ' + v + '</span>' : '<span class="down">▼ ' + v + '</span>';
+  }
+
+  /* header */
+  var mb = $('.menu-btn');
+  if (mb) mb.addEventListener('click', function () { var n = $('.main-nav'); n.classList.toggle('open'); mb.setAttribute('aria-expanded', n.classList.contains('open')); });
+  $$('[data-updated]').forEach(function (el) { el.textContent = T(S, 'updated'); });
+  $$('form[data-demo]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); var m = $('.form-msg', f); if (m) { m.textContent = f.getAttribute('data-demo'); m.hidden = false; } });
+  });
+
+  /* ticker: stock-exchange style, scrolling (green = up, red = down) */
+  $$('[data-ticker]').forEach(function (el) {
+    var items = [];
+    KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) {
+      var cls = r.dir === 'u' && r.chg ? 'tk-up' : r.dir === 'd' && r.chg ? 'tk-down' : 'tk-flat';
+      var v = r.chg ? '<bdi dir="ltr">' + (r.dir === 'u' ? '▲ +' : '▼ −') + Math.abs(r.chg).toFixed(2) + '%</bdi>' : '<bdi dir="ltr">● 0.00%</bdi>';
+      items.push('<a class="tk-item ' + cls + '" href="prices-' + safe(k) + '.html">' + logo(r.co || r.lg, 18) + '<span class="tk-name">' + esc(T(r, 'name')) + '</span> <b class="tk-price">' + fmt(r.price) + '</b> <span class="tk-chg">' + v + '</span></a>');
+    }); });
+    var half = items.join('');
+    el.innerHTML = '<div class="tk-track">' + half + half + '</div>';
+    el.classList.add('tk-live');
+    var tr = el.firstChild; tr.style.animationDuration = Math.max(40, items.length * 4) + 's';
+  });
+
+  /* price tables */
+  $$('[data-prices]').forEach(function (box) {
+    var full = box.getAttribute('data-prices') === 'full';
+    var tabs = $('[data-price-tabs]', box), body = $('tbody', box);
+    var fixed = box.getAttribute('data-m'); /* one page per material: prices-<k>.html */
+    var cur = own(S.prices, fixed) ? fixed : own(S.prices, params.get('m')) ? params.get('m') : 'steel';
+    function render() {
+      var c = S.prices[cur];
+      if (fixed) tabs.innerHTML = KEYS.map(function (k) { return '<a class="chip' + (k === cur ? ' active' : '') + '" href="prices-' + safe(k) + '.html"' + (k === cur ? ' aria-current="page"' : '') + ' style="display:inline-flex;align-items:center;text-decoration:none">' + esc(T(S.prices[k], 'label')) + '</a>'; }).join('');
+      else tabs.innerHTML = KEYS.map(function (k) { return '<button type="button" class="chip' + (k === cur ? ' active' : '') + '" data-k="' + safe(k) + '" aria-pressed="' + (k === cur) + '">' + esc(full ? T(S.prices[k], 'label') : T(S.prices[k], 'short')) + '</button>'; }).join('');
+      body.innerHTML = c.rows.map(function (r) {
+        var name = '<span class="co-name">' + logo(r.co || r.lg, 30) + (r.co ? '<a href="companies.html#' + safe(r.co) + '" style="color:inherit">' + esc(T(r, 'name')) + '</a>' : esc(T(r, 'name'))) + '</span>';
+        return full
+          ? '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'
+          : '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td></tr>';
+      }).join('');
+      var ps = c.rows.map(function (r) { return r.price; });
+      var avg = ps.reduce(function (a, b) { return a + b; }, 0) / ps.length;
+      $$('[data-price-unit]').forEach(function (el) { el.textContent = T(c, 'unit'); });
+      $$('[data-price-label]').forEach(function (el) { el.textContent = T(c, 'label'); });
+      $$('[data-stat="hi"]').forEach(function (el) { el.textContent = fmt(Math.max.apply(null, ps)); });
+      $$('[data-stat="lo"]').forEach(function (el) { el.textContent = fmt(Math.min.apply(null, ps)); });
+      $$('[data-stat="avg"]').forEach(function (el) { el.textContent = fmt(avg); });
+      $$('[data-stat="gap"]').forEach(function (el) { el.textContent = fmt(Math.max.apply(null, ps) - Math.min.apply(null, ps)); });
+    }
+    tabs.addEventListener('click', function (e) { if (fixed) return; var b = e.target.closest('[data-k]'); if (b) { cur = b.getAttribute('data-k'); render(); } });
+    render();
+  });
+
+  /* history chart (newest point on the reading-start side) */
+  $$('[data-history]').forEach(function (fig) {
+    var svg = $('svg', fig), pts = S.history.points;
+    if (Math.min.apply(null, pts) === Math.max.apply(null, pts)) {
+      /* no movement yet: a flat line says nothing, so state it in words */
+      var note = document.createElement('div');
+      note.style.cssText = 'padding:18px 0 6px';
+      note.innerHTML = '<p class="num" style="margin:0;font-size:30px;font-weight:700">' + fmt(pts[0]) + '</p>' +
+        '<p style="margin:6px 0 0" class="flat">' + L('السعر ثابت في آخر ' + pts.length + ' تحديثات', 'Unchanged over the last ' + pts.length + ' updates') + '</p>';
+      svg.replaceWith(note);
+      return;
+    }
+    function draw() {
+      var W = svg.clientWidth || 600, H = svg.clientHeight || 220, pad = 20, padL = 62;
+      var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), rg = (mx - mn) || 1, n = pts.length - 1;
+      /* time runs left→right in both languages, like most market charts */
+      var x = function (i) { return padL + i * (W - padL - pad) / n; };
+      var y = function (v) { return H - pad - (v - mn) / rg * (H - pad * 2); };
+      var lx = 2, anchor = 'start', gx1 = padL, gx2 = W - pad;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = '<line x1="' + gx1 + '" x2="' + gx2 + '" y1="' + y(mn) + '" y2="' + y(mn) + '" stroke="#E2DED6"/><line x1="' + gx1 + '" x2="' + gx2 + '" y1="' + y(mx) + '" y2="' + y(mx) + '" stroke="#E2DED6"/>' +
+        '<polyline points="' + pts.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '" fill="none" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>' +
+        '<circle cx="' + x(n) + '" cy="' + y(pts[n]) + '" r="5" fill="#C2410C"/>' +
+        '<text x="' + lx + '" y="' + (y(mx) + 4) + '" font-size="12" fill="#5B6068" text-anchor="' + anchor + '" direction="ltr">' + fmt(mx) + '</text>' +
+        '<text x="' + lx + '" y="' + (y(mn) + 4) + '" font-size="12" fill="#5B6068" text-anchor="' + anchor + '" direction="ltr">' + fmt(mn) + '</text>';
+    }
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
+    draw();
+  });
+
+  /* app page: phone mock-up and sample WhatsApp post use today's real prices */
+  var appRows = [S.prices.steel.rows[0], S.prices.steel.rows[1], S.prices.cement.rows[0], S.prices.brick.rows[0]];
+  $$('[data-app-mini]').forEach(function (el) {
+    el.innerHTML = appRows.map(function (r) { return '<div class="mini"><span class="co-name">' + logo(r.co || r.lg, 20) + esc(T(r, 'name')) + '</span><b class="num">' + fmt(r.price) + '</b></div>'; }).join('');
+  });
+  var arrow = function (r) { return r.dir === 'u' ? ' ▲' : r.dir === 'd' ? ' ▼' : ''; };
+  $$('[data-app-post]').forEach(function (el) {
+    var line = function (r) { return '• ' + esc(T(r, 'name')) + ': ' + fmt(r.price) + arrow(r); };
+    var head = function (c) { return esc(T(c, 'label')) + ' (' + esc(T(c, 'unit')) + ')'; };
+    el.innerHTML = [head(S.prices.steel), line(appRows[0]), line(appRows[1]), head(S.prices.cement), line(appRows[2])].join('<br>');
+  });
+
+  /* companies */
+  var co = $('[data-companies]');
+  if (co) {
+    var cf = 'all', clabels = { all: L('الكل', 'All'), steel: L('حديد', 'Steel'), cement: L('أسمنت', 'Cement') };
+    var priceOf = function (id) { var hit = null; KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) { if (r.co === id) hit = r; }); }); return hit; };
+    function renderCo() {
+      $('[data-co-chips]').innerHTML = Object.keys(clabels).map(function (k) { return '<button type="button" class="chip' + (k === cf ? ' active' : '') + '" data-k="' + safe(k) + '">' + clabels[k] + '</button>'; }).join('');
+      co.innerHTML = S.companies.filter(function (c) { return cf === 'all' || c.k === cf; }).map(function (c) {
+        var r = priceOf(c.id), nm = T(c, 'name'), ini = EN ? nm.replace(/^(El|Al)\s+/i, '')[0] : (c.name.split(' ')[1] || c.name).replace(/^ال/, '')[0];
+        return '<article class="card pad" id="' + safe(c.id) + '" style="display:flex;flex-direction:column;gap:10px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' + (own(LOGO, c.id) ? logo(c.id, 64) : '<div class="cat-ico k-' + safe(c.k) + '" style="width:52px;height:52px;font-size:22px">' + esc(ini) + '</div>') + '<span class="badge">' + esc(T(c, 'kind')) + '</span></div>' +
+          '<h3 style="margin:0;font-size:19px">' + esc(nm) + '</h3><p style="margin:0;font-size:14px" class="muted">' + esc(T(c, 'about')) + '</p>' +
+          (r ? '<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line2);padding-top:10px"><span class="muted2" style="font-size:13px">' + L('سعر المصنع النهارده', "Today's factory price") + '</span><span><b class="num" style="font-size:19px">' + fmt(r.price) + '</b> ' + chg(r) + '</span></div>' : '') +
+          '<a class="btn btn-line" style="min-height:44px;font-size:14px" href="prices-' + safe(c.k) + '.html">' + L('قارن بباقي الماركات', 'Compare with other brands') + '</a></article>';
+      }).join('');
+    }
+    $('[data-co-chips]').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { cf = b.getAttribute('data-k'); renderCo(); } });
+    renderCo();
+  }
+
+  /* compare two brands */
+  var cmp = $('form[data-compare]');
+  if (cmp) {
+    var steel = S.prices.steel.rows;
+    var opts = steel.map(function (r, i) { return '<option value="' + i + '">' + esc(T(r, 'name')) + '</option>'; }).join('');
+    cmp.a.innerHTML = opts; cmp.b.innerHTML = opts; cmp.b.value = '3';
+    function runCmp() {
+      var A = steel[cmp.a.value], B = steel[cmp.b.value], t = num(cmp.t.value);
+      var diff = Math.abs(A.price - B.price), cheap = A.price <= B.price ? A : B;
+      $('[data-cmp-out]').innerHTML = A === B ? L('اختار ماركتين مختلفين.', 'Pick two different brands.') :
+        L('الفرق في الطن: ', 'Difference per ton: ') + '<b class="num">' + fmt(diff) + L(' جنيه', ' EGP') + '</b> · ' + L('الأرخص: ', 'Cheaper: ') + '<b class="co-name">' + logo(cheap.co || cheap.lg, 24) + esc(T(cheap, 'name')) + '</b><br>' +
+        L('على ' + t + ' طن هتوفر حوالي ', 'On ' + t + ' tons you save about ') + '<b class="num">' + fmt(diff * t) + L(' جنيه', ' EGP') + '</b>' + L(' بسعر المصنع.', ' at factory prices.');
+    }
+    cmp.addEventListener('input', runCmp); cmp.addEventListener('submit', function (e) { e.preventDefault(); runCmp(); });
+    runCmp();
+  }
+
+  /* breakdown renderer */
+  function breakdown(rows, total, area, note) {
+    return '<table class="bd">' + rows.map(function (r) {
+      return '<tr><td>' + r[0] + (r[2] ? '<br><small class="muted2">' + r[2] + '</small>' : '') + '</td><td class="num">' + fmt(r[1]) + '</td></tr>';
+    }).join('') + '</table>' +
+      '<div class="bd-total"><span>' + L('الإجمالي التقريبي', 'Estimated total') + '</span><b class="num">' + fmt(total) + L(' جنيه', ' EGP') + '</b></div>' +
+      '<p class="bd-range">' + L('المدى المتوقع: ', 'Likely range: ') + '<b class="num">' + fmt(total * 0.9) + ' – ' + fmt(total * 1.15) + '</b>' + L(' جنيه · المتر حوالي ', ' EGP · about ') + '<b class="num">' + fmt(total / (area || 1)) + '</b>' + L(' جنيه', ' EGP per m²') + '</p>' +
+      '<p class="muted2" style="margin:0;font-size:13px">' + note + '</p>';
+  }
+  var M2 = L(' م²', ' m²'), TON = L(' طن', ' t');
+
+  /* house build */
+  var hf = $('form[data-calc="house"]');
+  if (hf) {
+    var B = S.calc.build, st = S.prices.steel.rows;
+    hf.steel.innerHTML = st.map(function (r, i) { return '<option value="' + i + '">' + esc(T(r, 'name')) + ' (' + fmt(r.price) + ')</option>'; }).join('');
+    $('[data-found-pct]').textContent = B.foundationPct;
+    var runHouse = function () {
+      var a = num(hf.area.value), f = Math.max(1, Math.round(num(hf.floors.value))), out = $('[data-house-out]');
+      if (!a) { out.innerHTML = '<p class="muted">' + L('اكتب مساحة الدور.', 'Enter the floor area.') + '</p>'; return; }
+      var m2 = a * f + (hf.found.checked ? a * B.foundationPct / 100 : 0);
+      var sp = st[hf.steel.value].price, cp = S.prices.cement.rows[0].price, bp = S.prices.brick.rows[0].price;
+      var sT = m2 * B.steelKg / 1000, cT = m2 * B.cementKg / 1000, br = m2 * B.bricks, sa = m2 * B.sandM3, gr = m2 * B.gravelM3;
+      var rows = [
+        [L('حديد التسليح', 'Rebar steel'), sT * sp, sT.toFixed(1) + TON + ' × ' + fmt(sp)],
+        [L('أسمنت', 'Cement'), cT * cp, cT.toFixed(1) + TON + ' (' + Math.round(cT * 20) + L(' شيكارة', ' bags') + ')'],
+        [L('طوب أحمر', 'Red bricks'), br / 1000 * bp, fmt(br) + L(' طوبة', ' bricks')],
+        [L('رمل', 'Sand'), sa * B.sandPrice, sa.toFixed(0) + L(' م³', ' m³')],
+        [L('زلط', 'Gravel'), gr * B.gravelPrice, gr.toFixed(0) + L(' م³', ' m³')],
+        [L('مصنعية الهيكل والمباني', 'Structure & masonry labour'), m2 * B.labour[hf.lvl.value], fmt(m2) + M2 + ' × ' + fmt(B.labour[hf.lvl.value])]
+      ];
+      var total = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+      out.innerHTML = '<h3 style="margin:0 0 10px;font-size:18px">' + L('تكلفة بيت ' + f + ' أدوار × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
+        breakdown(rows, total, a * f, L('الهيكل والطوب بس، من غير تشطيب أو ترخيص أو أرض. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والرمل والزلط والمصنعية تقديرية. المهندس الإنشائي هو المرجع للكميات.', "Structure and brickwork only — no finishing, permits or land. Steel, cement and bricks use today's factory prices; sand, gravel and labour are estimates. Your structural engineer has the final say on quantities."));
+    };
+    hf.addEventListener('input', runHouse); hf.addEventListener('change', runHouse); hf.addEventListener('submit', function (e) { e.preventDefault(); });
+    runHouse();
+  }
+
+  /* apartment finishing */
+  var ff = $('form[data-calc="finish"]');
+  if (ff) {
+    var F = S.calc.finish;
+    $('[data-finish-items]').innerHTML = F.items.map(function (it) {
+      return '<label class="opt"><input type="checkbox" name="it" value="' + esc(it.id) + '"' + (it.optional ? '' : ' checked') + '>' + esc(T(it, 'name')) + '</label>';
+    }).join('');
+    var runFinish = function () {
+      var a = num(ff.area.value), baths = Math.max(0, Math.round(num(ff.baths.value))), lvl = ff.lvl.value, out = $('[data-finish-out]');
+      if (!a) { out.innerHTML = '<p class="muted">' + L('اكتب مساحة الشقة.', 'Enter the apartment area.') + '</p>'; return; }
+      var on = $$('input[name="it"]:checked', ff).map(function (c) { return c.value; });
+      var rows = F.items.filter(function (it) { return on.indexOf(it.id) > -1; }).map(function (it) {
+        var r = it.rate[lvl], q = it.per === 'm2' ? a : it.per === 'bath' ? baths : it.per === 'wet' ? baths + 1 : 1;
+        var hint = it.per === 'm2' ? fmt(a) + M2 + ' × ' + fmt(r) : it.per === 'bath' ? baths + L(' حمام × ', ' bathrooms × ') + fmt(r) : it.per === 'wet' ? (baths + 1) + L(' (حمامات + مطبخ) × ', ' (bathrooms + kitchen) × ') + fmt(r) : '';
+        return [esc(T(it, 'name')), r * q, hint];
+      }).filter(function (r) { return r[1] > 0; });
+      var total = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+      out.innerHTML = '<h3 style="margin:0 0 10px;font-size:18px">' + L('تشطيب ' + esc(F.levels[lvl] || '') + ' لشقة ' + fmt(a) + ' م²', esc(F.levels_en[lvl] || '') + ' finish · ' + fmt(a) + ' m² apartment') + '</h3>' +
+        (rows.length ? breakdown(rows, total, a, L('الأسعار شاملة الخامات والمصنعية وتقديرية. بتختلف حسب المنطقة والماركات اللي هتختارها.', 'Includes materials and labour; estimates that vary by area and the brands you choose.')) : '<p class="muted">' + L('اختار بند واحد على الأقل.', 'Select at least one item.') + '</p>');
+    };
+    ff.addEventListener('input', runFinish); ff.addEventListener('change', runFinish); ff.addEventListener('submit', function (e) { e.preventDefault(); });
+    runFinish();
+  }
+
+  /* facade finishing */
+  var fc = $('form[data-calc="facade"]');
+  if (fc) {
+    var FA = S.calc.facade;
+    fc.type.innerHTML = FA.types.map(function (t, i) { return '<option value="' + i + '">' + esc(T(t, 'name')) + ' (' + fmt(t.rate) + L(' ج/م²', ' EGP/m²') + ')</option>'; }).join('');
+    fc.open.value = FA.openingsPct;
+    var runFacade = function () {
+      var w = num(fc.w.value), fl = Math.max(1, Math.round(num(fc.floors.value))), n = Number(fc.n.value), out = $('[data-facade-out]');
+      var op = Math.min(80, num(fc.open.value)), t = FA.types[fc.type.value];
+      fc.plaster.disabled = !t.needsPlaster; if (!t.needsPlaster) fc.plaster.checked = false;
+      if (!w) { out.innerHTML = '<p class="muted">' + L('اكتب عرض الواجهة.', 'Enter the facade width.') + '</p>'; return; }
+      var h = fl * FA.floorHeight, gross = w * h * n, net = gross * (1 - op / 100), nm = esc(T(t, 'name'));
+      var rows = [[nm, net * t.rate, fmt(net) + M2 + ' × ' + fmt(t.rate)]];
+      if (fc.plaster.checked) rows.push([L('محارة الواجهة', 'Facade plastering'), net * FA.plaster, fmt(net) + M2 + ' × ' + fmt(FA.plaster)]);
+      if (fc.ins.checked) rows.push([L('عزل رطوبة', 'Damp-proofing'), net * FA.insulation, fmt(net) + M2 + ' × ' + fmt(FA.insulation)]);
+      if (fc.cornice.checked) { var lm = w * n * fl; rows.push([L('كرانيش وبروفايلات', 'Cornices & profiles'), lm * FA.cornice, fmt(lm) + L(' م طولي × ', ' linear m × ') + fmt(FA.cornice)]); }
+      if (fc.scaffold.checked) rows.push([L('سقالات', 'Scaffolding'), gross * FA.scaffold, fmt(gross) + M2 + ' × ' + fmt(FA.scaffold)]);
+      var total = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+      out.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">' + L('واجهة ', 'Facade: ') + nm + '</h3>' +
+        '<p class="muted2" style="margin:0 0 10px;font-size:14px">' + L('الارتفاع ', 'Height ') + h + L(' م · المساحة ', ' m · area ') + fmt(gross) + M2 + L(' · بعد خصم الفتحات ', ' · after openings ') + fmt(net) + M2 + '</p>' +
+        breakdown(rows, total, net, L('شامل الخامات والمصنعية، وتقديري. السعر بيختلف حسب نوع الحجر أو الخامة ودرجة التفاصيل في التصميم.', 'Includes materials and labour; estimates only. Prices vary with the stone or material and the level of design detail.'));
+    };
+    fc.addEventListener('input', runFacade); fc.addEventListener('change', runFacade); fc.addEventListener('submit', function (e) { e.preventDefault(); });
+    runFacade();
+  }
+
+  /* rebar weight */
+  var rb = $('form[data-calc="rebar"]');
+  if (rb) {
+    var runRb = function () {
+      var d = num(rb.d.value), len = num(rb.len.value) || 12, n = num(rb.n.value);
+      var kgm = d * d / 162, bar = kgm * len, perTon = bar ? Math.floor(1000 / bar) : 0, out = $('[data-out]', rb);
+      out.hidden = false;
+      out.innerHTML = L('وزن المتر: ', 'Weight per metre: ') + '<b class="num">' + kgm.toFixed(3) + L(' كجم', ' kg') + '</b> · ' + L('وزن السيخ (' + len + ' م): ', 'Bar weight (' + len + ' m): ') + '<b class="num">' + bar.toFixed(2) + L(' كجم', ' kg') + '</b><br>' +
+        L('عدد الأسياخ في الطن: ', 'Bars per ton: ') + '<b class="num">' + perTon + '</b>' + (n ? ' · ' + L('وزن ' + n + ' سيخ: ', n + ' bars weigh: ') + '<b class="num">' + (bar * n / 1000).toFixed(3) + TON + '</b>' : '') +
+        '<br><small class="muted2">' + L('المعادلة: الوزن (كجم/م) = القطر² ÷ ١٦٢', 'Formula: weight (kg/m) = diameter² ÷ 162') + '</small>';
+    };
+    rb.addEventListener('input', runRb); rb.addEventListener('submit', function (e) { e.preventDefault(); runRb(); });
+    runRb();
+  }
+
+  /* cement bags */
+  var cb = $('form[data-calc="cement"]');
+  if (cb) {
+    var runCb = function () {
+      var tons = num(cb.tons.value), out = $('[data-out]', cb), pr = S.prices.cement.rows[0].price;
+      out.hidden = false;
+      out.innerHTML = tons ? '<b class="num">' + tons + TON + '</b> = <b class="num">' + Math.round(tons * 20) + L(' شيكارة', ' bags') + '</b>' + L(' (٥٠ كجم)', ' (50 kg)') + '<br>' +
+        L('التكلفة بسعر المصنع: ', 'Cost at factory price: ') + '<b class="num">' + fmt(tons * pr) + L(' جنيه', ' EGP') + '</b> · ' + L('الشيكارة حوالي ', 'about ') + '<b class="num">' + fmt(pr / 20) + L(' جنيه', ' EGP per bag') + '</b>' : L('اكتب عدد الأطنان.', 'Enter the number of tons.');
+    };
+    cb.addEventListener('input', runCb); cb.addEventListener('submit', function (e) { e.preventDefault(); runCb(); });
+    runCb();
+  }
+
+  /* qty (legacy quick calc) */
+  var q = $('form[data-calc="qty"]');
+  if (q) q.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = num(q.area.value), f = num(q.floors.value), out = $('[data-out]', q);
+    out.hidden = false;
+    if (!a || !f) { out.textContent = L('اكتب المساحة وعدد الأدوار بالأرقام.', 'Enter the area and number of floors.'); return; }
+    var m2 = a * f, stl = m2 * 0.05, ce = m2 * 0.2, cost = stl * S.prices.steel.rows[0].price + ce * S.prices.cement.rows[0].price;
+    out.innerHTML = L('حديد تقريبًا ', 'Steel ≈ ') + '<b class="num">' + stl.toFixed(1) + TON + '</b> · ' + L('أسمنت تقريبًا ', 'Cement ≈ ') + '<b class="num">' + ce.toFixed(1) + TON + '</b> (' + Math.round(ce * 20) + L(' شيكارة', ' bags') + ')<br>' +
+      L('التكلفة التقريبية بسعر المصنع: ', 'Estimated cost at factory prices: ') + '<b class="num">' + fmt(cost) + L(' جنيه', ' EGP') + '</b>';
+  });
+
+  /* blog */
+  var cats = EN ? S.postCats_en : S.postCats;
+  function postCard(p, i) {
+    return '<a class="pcard" href="article-' + safe(p.slug) + '.html"><img src="' + (document.documentElement.lang === 'en' ? '../' : '') + 'assets/banners/' + safe(p.banner || (p.slug + '-' + document.documentElement.lang + '.png')) + '" alt="" loading="lazy" width="1200" height="630" style="width:100%;height:auto;display:block;aspect-ratio:1200/630;object-fit:cover;background:#1C1F23"><div class="body">' +
+      '<span style="font-size:13px;color:var(--accent);font-weight:700">' + esc(own(cats, p.k) ? cats[p.k] : '') + '</span><h3 style="margin:0;font-size:18px">' + esc(T(p, 'title')) + '</h3>' +
+      '<p style="margin:0;font-size:14px" class="muted2">' + esc(T(p, 'excerpt')) + '</p><span style="font-size:13px" class="muted2">' + esc(T(p, 'date')) + ' · ' + esc(T(p, 'read')) + '</span></div></a>';
+  }
+  var blog = $('[data-blog]');
+  if (blog) {
+    var bc = own(cats, params.get('c')) ? params.get('c') : 'all';
+    var renderBlog = function () {
+      $('[data-blog-chips]').innerHTML = Object.keys(cats).map(function (k) { return '<button type="button" class="chip' + (k === bc ? ' active' : '') + '" data-k="' + esc(k) + '">' + esc(cats[k]) + '</button>'; }).join('');
+      blog.innerHTML = S.posts.slice(1).filter(function (p) { return bc === 'all' || p.k === bc; }).map(postCard).join('') || '<p class="muted">' + L('مفيش مقالات في القسم ده لسه.', 'No articles in this section yet.') + '</p>';
+    };
+    $('[data-blog-chips]').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { bc = b.getAttribute('data-k'); renderBlog(); } });
+    renderBlog();
+  }
+  $$('[data-latest]').forEach(function (el) {
+    var only = el.getAttribute('data-only'), not = el.getAttribute('data-not');
+    el.innerHTML = S.posts.filter(function (p) { return (!only || p.k === only) && p.slug !== not; }).slice(0, Number(el.getAttribute('data-latest')) || 3).map(postCard).join('');
+  });
+
+  /* WhatsApp daily post generator (Arabic channel) */
+  var wa = $('[data-wa-post]');
+  if (wa) {
+    var lines = ['*مؤشر البناء | سعر النهارده.. من المصنع* 🏗️', S.updated, ''];
+    KEYS.forEach(function (k) {
+      var c = S.prices[k];
+      lines.push('*' + c.label + '* (' + c.unit + ')');
+      c.rows.forEach(function (r) { lines.push('• ' + r.name + ': ' + fmt(r.price) + (r.dir === 'u' ? ' 🔺' : r.dir === 'd' ? ' 🔻' : ' ➖')); });
+      lines.push('');
+    });
+    lines.push('الأسعار أسعار أرض المصنع واسترشادية.', 'التفاصيل والحاسبات: [رابط الموقع]');
+    wa.value = lines.join('\n');
+    var cp = $('[data-copy]');
+    cp.addEventListener('click', function () {
+      var done = function () { cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'انسخ المنشور'; }, 1500); };
+      try { navigator.clipboard.writeText(wa.value).then(done, function () { wa.select(); }); } catch (e) { wa.select(); }
+    });
+  }
+
+  /* installable app (real hosting only) */
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $$('[data-install]').forEach(function (b) { b.hidden = false; }); });
+  $$('[data-install]').forEach(function (b) { b.addEventListener('click', function () { if (deferred) { deferred.prompt(); deferred = null; } }); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
+    try { navigator.serviceWorker.register(EN ? '../sw.js' : 'sw.js').catch(function () {}); } catch (e) {}
+  }
+})();
+
+/* cookie consent + ad/analytics trackers (loaded ONLY after the visitor accepts) */
+(function () {
+  var S = window.SITE || {}, EN = document.documentElement.lang === 'en';
+  var L = function (ar, en) { return EN ? en : ar; };
+  var KEY = 'bina_consent_v1';
+  var get = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+  var set = function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} };
+  var loaded = false;
+  function loadTrackers() {
+    if (loaded) return; loaded = true;
+    var t = S.tracking || {};
+    /* only accept well-formed IDs, so a bad value in data.js can never inject code */
+    var ok = function (v, re) { return typeof v === 'string' && re.test(v) ? v : ''; };
+    t = { ga4: ok(t.ga4, /^G-[A-Z0-9]{4,20}$/), meta: ok(t.meta, /^\d{6,20}$/), tiktok: ok(t.tiktok, /^[A-Z0-9]{10,30}$/) };
+    if (t.ga4) {
+      var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(t.ga4); document.head.appendChild(g);
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date()); window.gtag('config', t.ga4);
+    }
+    if (t.meta) {
+      !function (f, b, e, v, n, tt, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; tt = b.createElement(e); tt.async = !0; tt.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(tt, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', t.meta); window.fbq('track', 'PageView');
+    }
+    if (t.tiktok) {
+      !function (w, d, tn) { w.TiktokAnalyticsObject = tn; var q = w[tn] = w[tn] || []; q.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie']; q.setAndDefer = function (o, m) { o[m] = function () { o.push([m].concat(Array.prototype.slice.call(arguments, 0))); }; }; for (var i = 0; i < q.methods.length; i++) q.setAndDefer(q, q.methods[i]); q.instance = function (id) { for (var e = q._i[id] || [], n = 0; n < q.methods.length; n++) q.setAndDefer(e, q.methods[n]); return e; }; q.load = function (id, o) { var u = 'https://analytics.tiktok.com/i18n/pixel/events.js'; q._i = q._i || {}; q._i[id] = []; q._i[id]._u = u; q._t = q._t || {}; q._t[id] = +new Date(); q._o = q._o || {}; q._o[id] = o || {}; var s = d.createElement('script'); s.async = !0; s.src = u + '?sdkid=' + id + '&lib=' + tn; var a = d.getElementsByTagName('script')[0]; a.parentNode.insertBefore(s, a); }; q.load(t.tiktok); q.page(); }(window, document, 'ttq');
+    }
+  }
+  /* when the visitor says no after a yes: delete the analytics/ad cookies and reload, so no tracker keeps running */
+  function clearTrackerCookies() {
+    var h = location.hostname.split('.'), doms = [''];
+    for (var i = 0; i < h.length - 1; i++) { var d = h.slice(i).join('.'); doms.push('; domain=' + d, '; domain=.' + d); }
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (/^(_ga|_gid|_gat|_gcl|_fbp|_fbc|_ttp|_tt_|ttcsid|tt_)/.test(n)) doms.forEach(function (d) { document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d; });
+    });
+  }
+  function close(b) { if (b && b.parentNode) b.parentNode.removeChild(b); }
+  function banner() {
+    if (document.getElementById('cookie-bar')) return;
+    var pre = EN ? '' : '';
+    var b = document.createElement('div'); b.id = 'cookie-bar'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', L('إعدادات الكوكيز', 'Cookie settings'));
+    b.innerHTML = '<div class="cb-txt"><b>' + L('بنستخدم الكوكيز 🍪', 'We use cookies 🍪') + '</b><span>' +
+      L('بنستخدم كوكيز ضرورية عشان الموقع يشتغل، ولو وافقت هنستخدم كوكيز للتحليلات والإعلانات (زي جوجل وميتا وتيك توك) عشان نحسّن الموقع ونوصلك بمحتوى يهمك. ', 'We use essential cookies to run the site. If you agree, we also use analytics and advertising cookies (such as Google, Meta and TikTok) to improve the site and show you relevant content. ') +
+      '<a href="' + pre + 'privacy.html">' + L('سياسة الخصوصية', 'Privacy policy') + '</a></span></div>' +
+      '<div class="cb-btns"><button type="button" class="btn btn-line" data-c="no">' + L('الضروري بس', 'Essential only') + '</button><button type="button" class="btn btn-accent" data-c="yes">' + L('موافق على الكل', 'Accept all') + '</button></div>';
+    b.addEventListener('click', function (e) { var x = e.target.closest('[data-c]'); if (!x) return; var v = x.getAttribute('data-c'); set(v); close(b); if (v === 'yes') loadTrackers(); else if (loaded) { clearTrackerCookies(); location.reload(); } });
+    document.body.appendChild(b);
+  }
+  var c = get();
+  if (c === 'yes') loadTrackers(); else { if (c === 'no') clearTrackerCookies(); else banner(); }
+  /* footer link to change the choice later */
+  var f = document.querySelector('.site-footer');
+  if (f) { var a = document.createElement('a'); a.href = '#'; a.className = 'cb-reopen'; a.textContent = L('إعدادات الكوكيز', 'Cookie settings'); a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.removeItem(KEY); } catch (er) {} banner(); }); var p = document.createElement('p'); p.style.cssText = 'margin:8px 0 0;font-size:13px'; p.appendChild(a); (f.querySelector('.wrap') || f).appendChild(p); }
+})();

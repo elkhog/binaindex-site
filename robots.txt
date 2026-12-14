@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /whatsapp-post.html
+Sitemap: https://binaindex.com/sitemap.xml
