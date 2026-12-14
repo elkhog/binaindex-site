@@ -47,6 +47,31 @@
     var tr = el.firstChild; tr.style.animationDuration = Math.max(40, items.length * 4) + 's';
   });
 
+  /* country switcher: a strip of flags under the header on every page, so a visitor looking for another country's prices finds its section */
+  (function () {
+    var mainEl = $('main#main'), G = S.gulf || {};
+    if (!mainEl || !Object.keys(G).length) return;
+    var FLAG = { eg: '🇪🇬', sa: '🇸🇦', ae: '🇦🇪', kw: '🇰🇼', qa: '🇶🇦', bh: '🇧🇭', om: '🇴🇲' };
+    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)\//), here = m ? m[1] : (/\/gulf\.html$/.test(location.pathname) ? '' : 'eg');
+    var list = [{ k: 'eg', name: 'مصر', name_en: 'Egypt' }].concat(['sa', 'ae', 'kw', 'qa', 'bh', 'om'].filter(function (k) { return own(G, k); }).map(function (k) { return { k: k, name: G[k].name, name_en: G[k].name_en, soon: G[k].soon }; }));
+    var chip = 'display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:38px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap';
+    var nav = document.createElement('nav');
+    nav.className = 'wrap chips';
+    nav.setAttribute('data-country-bar', '');
+    nav.setAttribute('aria-label', L('أسعار الدول', 'Prices by country'));
+    nav.style.cssText = 'padding-top:14px;padding-bottom:4px;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none';
+    nav.innerHTML = '<span class="muted2" style="font-size:14px;margin-inline-end:4px;flex:none;white-space:nowrap">' + L('بتدوّر على أسعار بلدك؟', 'Looking for your country?') + '</span>' +
+      list.map(function (c) {
+        var label = '<span aria-hidden="true">' + (FLAG[c.k] || '') + '</span> ' + esc(L('أسعار ' + c.name, c.name_en + ' prices'));
+        if (c.soon) return '<span class="chip" style="' + chip + ';opacity:.6;cursor:default">' + label + ' <small>' + L('قريبًا', 'soon') + '</small></span>';
+        var href = UP + (c.k === 'eg' ? 'index.html' : safe(c.k) + '/index.html');
+        var on = c.k === here;
+        return '<a class="chip' + (on ? ' active' : '') + '" href="' + href + '"' + (on ? ' aria-current="page"' : '') + ' style="' + chip + '">' + label + '</a>';
+      }).join('') +
+      '<a href="' + UP + 'gulf.html" class="muted2" style="font-size:14px;margin-inline-start:4px;flex:none;white-space:nowrap">' + L('كل الدول ←', 'All countries →') + '</a>';
+    mainEl.parentNode.insertBefore(nav, mainEl);
+  })();
+
   /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
   var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var pv = function (r) { return r.price_max != null ? '<bdi dir="ltr">' + fmt2(r.price) + '–' + fmt2(r.price_max) + '</bdi>' : fmt2(r.price); };
