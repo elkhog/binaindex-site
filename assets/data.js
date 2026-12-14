@@ -116,5 +116,5 @@ window.SITE = {
   postCats: { all: 'الكل', prices: 'أسعار وتحليلات', compare: 'مقارنات', guide: 'دليل المشتري', news: 'أخبار السوق' },
   postCats_en: { all: 'All', prices: 'Prices & analysis', compare: 'Comparisons', guide: 'Buying guides', news: 'Market news' },
   logos: { madina: 'madina.png', gioushy: 'gioushy.png', helwan: 'helwan.png', makhsous: 'makhsous.png', askary: 'askary.png', sewedy: 'sewedy.png', grey: 'grey.png', brick: 'brick.png', cleopatra: 'cleopatra.png' },
-  tracking: { ga4: '', meta: '', tiktok: '' }
+  tracking: { ga4: 'G-S7HNP52VP1', meta: '', tiktok: '' }
 };
