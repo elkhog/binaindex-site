@@ -110,6 +110,40 @@
     var tr = el.firstChild; tr.style.animationDuration = Math.max(40, items.length * 4) + 's';
   });
 
+  /* countries list in the header menu (a dropdown) and as a footer column: flag + name, linking to each country's hub */
+  (function () {
+    var G = S.gulf || {};
+    if (!Object.keys(G).length) return;
+    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (/\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
+    var list = [{ k: 'eg', name: 'مصر', name_en: 'Egypt' }].concat(['sa', 'ae', 'kw', 'qa', 'bh', 'om'].filter(function (k) { return own(G, k); }).map(function (k) { return { k: k, name: G[k].name, name_en: G[k].name_en, soon: G[k].soon }; }));
+    var links = function (cls) {
+      return list.map(function (c) {
+        var label = flag(c.k) + '<span>' + esc(L(c.name, c.name_en)) + '</span>';
+        if (c.soon) return '<span class="' + cls + ' cty-soon">' + label + ' <small>' + L('قريبًا', 'soon') + '</small></span>';
+        var href = c.k === 'eg' ? (UP || './') : UP + safe(c.k) + '/';
+        return '<a class="' + cls + '" href="' + href + '"' + (c.k === here ? ' aria-current="page"' : '') + '>' + label + '</a>';
+      }).join('') + '<a class="' + cls + ' cty-all" href="' + UP + 'gulf">' + L('كل الدول', 'All countries') + '</a>';
+    };
+    var nav = $('.site-header .main-nav');
+    if (nav) {
+      var w = document.createElement('div'); w.className = 'nav-cty';
+      w.innerHTML = '<button type="button" class="nav-cty-btn" aria-expanded="false" aria-haspopup="true">' + L('الدول', 'Countries') + ' <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="cty-menu" hidden>' + links('cty-link') + '</div>';
+      nav.appendChild(w);
+      var bt = w.firstChild, mn = w.lastChild;
+      var set = function (o) { bt.setAttribute('aria-expanded', o ? 'true' : 'false'); mn.hidden = !o; };
+      bt.addEventListener('click', function (e) { e.stopPropagation(); set(mn.hidden); });
+      document.addEventListener('click', function (e) { if (!w.contains(e.target)) set(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    }
+    var cols = $('.site-footer .cols');
+    if (cols) {
+      var d = document.createElement('div'); d.className = 'foot-cty';
+      d.innerHTML = '<b>' + L('الدول', 'Countries') + '</b>' + links('cty-foot');
+      var last = cols.lastElementChild;
+      cols.insertBefore(d, last && cols.children.length > 2 ? last : null);
+    }
+  })();
+
   /* country switcher: a strip of flags under the header on every page, so a visitor looking for another country's prices finds its section */
   (function () {
     var mainEl = $('main#main'), G = S.gulf || {};
