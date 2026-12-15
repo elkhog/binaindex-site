@@ -9,8 +9,8 @@ window.SITE = {
   updated: 'الاثنين ١٤ ديسمبر ٢٠٢٦',
   updated_en: 'Mon 14 Dec 2026',
 
-  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026' },
-  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing' },
+  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
+  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing', 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء': 'Saudi Contractors Authority — materials price report', 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal — aggregate prices (QPMC framework)' },
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
@@ -112,11 +112,29 @@ window.SITE = {
           { name: 'خرسانة عادية ٣٥٠', name_en: 'Plain concrete grade 350', price: 212.3, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
           { name: 'خرسانة مقاومة ٣٥٠', name_en: 'Resistant concrete grade 350', price: 221.8, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
         ]},
-        { id: 'cables', label: 'الكابلات الكهربائية', label_en: 'Electrical cables', unit: 'ريال / متر', unit_en: 'SAR / m', rows: [
+        { id: 'cables', label: 'الأسلاك والكابلات الكهربائية', label_en: 'Electrical wires and cables', unit: 'ريال / متر', unit_en: 'SAR / m', rows: [
+          { name: 'سلك كهربائي ٢٫٥ مم', name_en: 'Electrical wire 2.5 mm', price: 1.5, chg: 0.7, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'سلك كهربائي ٤ مم', name_en: 'Electrical wire 4 mm', price: 2.2, chg: 0.9, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'سلك كهربائي ٦ مم', name_en: 'Electrical wire 6 mm', price: 3.4, chg: 1.2, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
           { name: 'كابل ١٠ مم', name_en: 'Cable 10 mm', price: 27.5, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
           { name: 'كابل ٢٥ مم', name_en: 'Cable 25 mm', price: 60.9, chg: 0.1, dir: 'd', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
           { name: 'كابل ٥٠ مم', name_en: 'Cable 50 mm', price: 113, chg: 0.4, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
-          { name: 'كابل ٩٥ مم', name_en: 'Cable 95 mm', price: 219.4, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+          { name: 'كابل ٧٠ مم', name_en: 'Cable 70 mm', price: 163.5, chg: 0.5, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٩٥ مم', name_en: 'Cable 95 mm', price: 219.4, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ١٢٠ مم', name_en: 'Cable 120 mm', price: 268, chg: 1.5, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'كابل ٣٠٠ مم', name_en: 'Cable 300 mm', price: 664.7, chg: 1, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { id: 'blocks', label: 'البلك الأسود', label_en: 'Black concrete block', unit: 'ريال / ١٠٠٠ بلكة', unit_en: 'SAR / 1,000 blocks', rows: [
+          { name: 'بلك أسود ١٥ سم', name_en: 'Black block 15 cm', price: 1678.98, chg: null, dir: 'f', upd: 'مايو ٢٠٢٦', src: 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء' },
+          { name: 'بلك أسود ٢٠ سم', name_en: 'Black block 20 cm', price: 1735.95, chg: null, dir: 'f', upd: 'مايو ٢٠٢٦', src: 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء' }
+        ]},
+        { id: 'tiles', label: 'البلاط', label_en: 'Tiles', unit: 'ريال / م²', unit_en: 'SAR / m²', rows: [
+          { name: 'بلاط رخام مجروش محلي', name_en: 'Local crushed-marble tiles', price: 23.3, chg: 0.5, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
+        ]},
+        { id: 'sand', label: 'الرمل', label_en: 'Sand', unit: 'ريال / م³', unit_en: 'SAR / m³', rows: [
+          { name: 'رمل أبيض ناعم', name_en: 'White fine sand', price: 79.3, chg: 3.7, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'رمل وبحص (مخلوط)', name_en: 'Sand and gravel (mixed)', price: 53.7, chg: 0.9, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' },
+          { name: 'رمل أحمر', name_en: 'Red sand', price: 39.2, chg: 0.9, dir: 'u', upd: 'أكتوبر ٢٠٢٦', src: 'متوسط الأسعار — الهيئة العامة للإحصاء' }
         ]}
       ]},
     qa: { name: 'قطر', name_en: 'Qatar', cur: 'ريال قطري', cur_en: 'QAR', period: 'يونيو ٢٠٢٦', period_en: 'June 2026',
@@ -125,6 +143,12 @@ window.SITE = {
         { id: 'steel', label: 'حديد التسليح', label_en: 'Rebar steel', unit: 'ريال قطري / طن', unit_en: 'QAR / ton', rows: [
           { name: 'حديد تسليح ٨ مم', name_en: 'Rebar 8 mm', price: 3125, chg: null, dir: 'f', upd: 'يونيو ٢٠٢٦', src: 'قائمة أسعار أشغال' },
           { name: 'حديد تسليح ١٠–٤٠ مم', name_en: 'Rebar 10–40 mm', price: 2990, chg: null, dir: 'f', upd: 'يونيو ٢٠٢٦', src: 'قائمة أسعار أشغال' }
+        ]},
+        { id: 'aggregates', label: 'الركام والرمل', label_en: 'Aggregates and sand', unit: 'ريال قطري / طن', unit_en: 'QAR / tonne', rows: [
+          { name: 'رمل للخرسانة', name_en: 'Sand for concrete', price: 18, chg: null, dir: 'f', upd: 'سارية منذ أبريل ٢٠٢٢', src: 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)' },
+          { name: 'جابرو ٠–٥ مم', name_en: 'Gabbro 0–5 mm', price: 67, chg: null, dir: 'f', upd: 'سارية منذ أبريل ٢٠٢٢', src: 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)' },
+          { name: 'جابرو (باقي المقاسات)', name_en: 'Gabbro (other grades)', price: 77, chg: null, dir: 'f', upd: 'سارية منذ أبريل ٢٠٢٢', src: 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)' },
+          { name: 'جابرو مقاس واحد خشن', name_en: 'Gabbro single-sized coarse', price: 85, chg: null, dir: 'f', upd: 'سارية منذ أبريل ٢٠٢٢', src: 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)' }
         ]}
       ]},
     ae: { name: 'الإمارات', name_en: 'UAE', cur: 'درهم', cur_en: 'AED', period: 'نوفمبر ٢٠٢٦', period_en: 'November 2026',
