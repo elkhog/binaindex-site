@@ -140,6 +140,19 @@
       var last = cols.lastElementChild;
       cols.insertBefore(d, last && cols.children.length > 2 ? last : null);
     }
+    /* footer: the site description sits under the logo and slogan; About/Methodology/Privacy/Terms/Contact, the contact email
+       and Cookie settings get their own column (foot-links), one per line */
+    if (cols) {
+      var ds = cols.querySelectorAll(':scope>div'), first = ds[0], ab = ds[ds.length - 1];
+      var sp = ab && ab !== first && !ab.className ? ab.querySelectorAll(':scope>span') : [];
+      if (sp.length >= 2) {
+        sp[0].className = 'foot-about'; first.appendChild(sp[0]);
+        ab.className = 'foot-links';
+        var hd = ab.querySelector(':scope>b'); if (hd) ab.removeChild(hd);
+        [].slice.call(sp[1].querySelectorAll('a')).forEach(function (a) { ab.insertBefore(a, sp[1]); });
+        ab.removeChild(sp[1]);
+      }
+    }
   })();
 
   /* country switcher: a strip of flags under the header on every page, so a visitor looking for another country's prices finds its section */
@@ -585,7 +598,7 @@
   if (c === 'yes') loadTrackers(); else { if (c === 'no') clearTrackerCookies(); else banner(); }
   /* footer link to change the choice later */
   var f = document.querySelector('.site-footer');
-  if (f) { var a = document.createElement('a'); a.href = '#'; a.className = 'cb-reopen'; a.textContent = L('إعدادات الكوكيز', 'Cookie settings'); a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.removeItem(KEY); } catch (er) {} banner(); }); var p = document.createElement('p'); p.style.cssText = 'margin:8px 0 0;font-size:13px'; p.appendChild(a); (f.querySelector('.wrap') || f).appendChild(p); }
+  if (f) { var a = document.createElement('a'); a.href = '#'; a.className = 'cb-reopen'; a.textContent = L('إعدادات الكوكيز', 'Cookie settings'); a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.removeItem(KEY); } catch (er) {} banner(); }); var p = document.createElement('p'); p.style.cssText = 'margin:8px 0 0;font-size:13px'; p.appendChild(a); (f.querySelector('.foot-links') || f.querySelector('.wrap') || f).appendChild(p); }
 })();
 
 /* clean URLs (/prices-steel, /sa/) are served by GitHub Pages on binaindex.com; anywhere else (preview, app bundle) map them back to the .html files */
