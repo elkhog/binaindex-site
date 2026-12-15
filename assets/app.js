@@ -14,7 +14,9 @@
   var safe = function (s) { return String(s == null ? '' : s).replace(/[^a-z0-9._-]/gi, ''); }; /* file names / slugs used inside URLs */
   var params = new URLSearchParams(location.search);
   var KEYS = Object.keys(S.prices);
-  var UP = (document.documentElement.getAttribute('data-up') === '../') ? '../' : ''; /* pages in a country folder (sa/, en/sa/) link up one level */
+  var UP = (document.documentElement.getAttribute('data-up') === '../') ? '../' : '';
+  var FLAGS = (function () { var sc = document.querySelector('script[src*="app.js"]'); return sc ? sc.src.replace(/app\.js(\?.*)?$/, 'flags/') : 'assets/flags/'; })(); /* pages in a country folder (sa/, en/sa/) link up one level */
+  var flag = function (k) { return '<img src="' + FLAGS + safe(k) + '.svg" alt="" width="24" height="18" decoding="async" style="width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none;display:block">'; };
   var PRE = (EN ? '../' : '') + UP;
   var MSA = !!UP || /\/gulf(\.html)?$/.test(location.pathname); /* Gulf pages are in Modern Standard Arabic */
   var LA = function (eg, msa, en) { return EN ? en : (MSA ? msa : eg); };
@@ -53,7 +55,6 @@
   (function () {
     var mainEl = $('main#main'), G = S.gulf || {};
     if (!mainEl || !Object.keys(G).length) return;
-    var FLAG = { eg: '🇪🇬', sa: '🇸🇦', ae: '🇦🇪', kw: '🇰🇼', qa: '🇶🇦', bh: '🇧🇭', om: '🇴🇲' };
     var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (/\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
     var list = [{ k: 'eg', name: 'مصر', name_en: 'Egypt' }].concat(['sa', 'ae', 'kw', 'qa', 'bh', 'om'].filter(function (k) { return own(G, k); }).map(function (k) { return { k: k, name: G[k].name, name_en: G[k].name_en, soon: G[k].soon }; }));
     var chip = 'display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:38px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap';
@@ -64,7 +65,7 @@
     nav.style.cssText = 'padding-top:14px;padding-bottom:4px;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none';
     nav.innerHTML = '<span class="muted2" style="font-size:14px;margin-inline-end:4px;flex:none;white-space:nowrap">' + LA('بتدوّر على أسعار بلدك؟', 'تبحث عن أسعار بلدك؟', 'Looking for your country?') + '</span>' +
       list.map(function (c) {
-        var label = '<span aria-hidden="true">' + (FLAG[c.k] || '') + '</span> ' + esc(L('أسعار ' + c.name, c.name_en + ' prices'));
+        var label = flag(c.k) + esc(L('أسعار ' + c.name, c.name_en + ' prices'));
         if (c.soon) return '<span class="chip" style="' + chip + ';opacity:.6;cursor:default">' + label + ' <small>' + L('قريبًا', 'soon') + '</small></span>';
         var href = c.k === 'eg' ? (UP || './') : UP + safe(c.k) + '/';
         var on = c.k === here;
@@ -97,8 +98,8 @@
     el.innerHTML = Object.keys(G).map(function (k) {
       var c = G[k];
       return c.soon
-        ? '<div class="card pad" style="display:flex;flex-direction:column;gap:6px;opacity:.75"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('قريبًا', 'Coming soon') + ' · ' + esc(T(c, 'cur')) + '</span></div>'
-        : '<a class="card pad tool-link" href="' + UP + safe(k) + '/" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:19px">' + esc(T(c, 'name')) + '</b><span class="muted2">' + L('أسعار ', 'Prices for ') + esc(T(c, 'period')) + ' · ' + esc(T(c, 'cur')) + ' ←</span></a>';
+        ? '<div class="card pad" style="display:flex;flex-direction:column;gap:6px;opacity:.75"><b style="font-size:19px;display:flex;align-items:center;gap:8px">' + flag(k) + esc(T(c, 'name')) + '</b><span class="muted2">' + L('قريبًا', 'Coming soon') + ' · ' + esc(T(c, 'cur')) + '</span></div>'
+        : '<a class="card pad tool-link" href="' + UP + safe(k) + '/" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:19px;display:flex;align-items:center;gap:8px">' + flag(k) + esc(T(c, 'name')) + '</b><span class="muted2">' + L('أسعار ', 'Prices for ') + esc(T(c, 'period')) + ' · ' + esc(T(c, 'cur')) + ' ←</span></a>';
     }).join('');
   });
 
