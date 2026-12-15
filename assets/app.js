@@ -560,7 +560,7 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $$('[data-install]').forEach(function (b) { b.hidden = false; }); });
   $$('[data-install]').forEach(function (b) { b.addEventListener('click', function () { if (deferred) { deferred.prompt(); deferred = null; } }); });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
-    try { navigator.serviceWorker.register(EN ? '../sw.js' : 'sw.js').catch(function () {}); } catch (e) {}
+    try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}
   }
 })();
 

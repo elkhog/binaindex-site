@@ -274,3 +274,5 @@ html[dir=ltr] .tk-track{animation-name:tk-ltr}
 @media (min-width:761px){.site-header .wrap{column-gap:12px}}
 @media (min-width:761px) and (max-width:1279px){.site-header .wa-cta{font-size:0;gap:0;padding:0;width:44px;justify-content:center}.site-header .wa-cta svg{width:20px;height:20px}}
 .site-footer .foot-mail{margin-top:2px;max-width:320px;overflow-wrap:anywhere}
+/* article comparison tables wider than a phone screen scroll inside themselves instead of moving the whole page */
+@media (max-width:760px){.prose table:not(.prices):not(.bd){display:block;max-width:100%;overflow-x:auto}}
