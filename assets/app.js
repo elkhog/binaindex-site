@@ -151,7 +151,27 @@
         var hd = ab.querySelector(':scope>b'); if (hd) ab.removeChild(hd);
         [].slice.call(sp[1].querySelectorAll('a')).forEach(function (a) { ab.insertBefore(a, sp[1]); });
         ab.removeChild(sp[1]);
+        /* the contact email goes under the description, in the first column */
+        var em = ab.querySelector(':scope>span'); if (em) { em.className = 'foot-mail'; first.appendChild(em); }
       }
+      /* after the cookie-settings link is added: in each column, items from shortest text to longest (headings stay on top,
+         "All countries" stays last); columns after the logo column from the most items to the fewest */
+      setTimeout(function () {
+        var items = function (c) { return [].slice.call(c.children).filter(function (e) { return e.tagName !== 'B'; }); };
+        var len = function (e) { return (e.textContent || '').replace(/\s+/g, ' ').trim().length; };
+        var cs = [].slice.call(cols.children).filter(function (e) { return e.tagName === 'DIV'; });
+        cs.slice(1).forEach(function (c) {
+          var it = items(c), keep = it.filter(function (e) { return /cty-all/.test(e.className); });
+          it.filter(function (e) { return keep.indexOf(e) < 0; })
+            .map(function (e, i) { return { e: e, i: i }; })
+            .sort(function (a, b) { return len(a.e) - len(b.e) || a.i - b.i; })
+            .concat(keep.map(function (e) { return { e: e }; }))
+            .forEach(function (o) { c.appendChild(o.e); });
+        });
+        cs.slice(1).map(function (c, i) { return { c: c, n: items(c).length, i: i }; })
+          .sort(function (a, b) { return b.n - a.n || a.i - b.i; })
+          .forEach(function (o) { cols.appendChild(o.c); });
+      }, 0);
     }
   })();
 
