@@ -6,22 +6,22 @@
    upd / src: بالعربي، والترجمة في UPD_EN و SRC_EN تحت
    ============================================================ */
 window.SITE = {
-  updated: 'الاثنين ١٤ ديسمبر ٢٠٢٦',
-  updated_en: 'Mon 14 Dec 2026',
+  updated: 'الثلاثاء ١٥ ديسمبر ٢٠٢٦',
+  updated_en: 'Tue 15 Dec 2026',
 
-  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
+  UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'لم يتأكد': 'Not reconfirmed', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
   SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing', 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء': 'Saudi Contractors Authority — materials price report', 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal — aggregate prices (QPMC framework)' },
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
-      { name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', co: 'ezz', price: 40850, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد بشاي', name_en: 'Beshay Steel', co: 'beshay', price: 40200, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 39950, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد المراكبي (أطوال)', name_en: 'El Marakby Steel (bars)', co: 'marakby', price: 39800, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد الجارحي', name_en: 'El Garhy Steel', co: 'garhy', price: 39200, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد المصريين', name_en: 'El Masreyeen Steel', co: 'masreyeen', price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد المدينة للصلب', lg: 'madina', name_en: 'El Madina Steel', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 36500, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' }
+      { name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', co: 'ezz', price: 43050, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد بشاي (سعر السوق)', name_en: 'Beshay Steel (market price)', co: 'beshay', price: 42300, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 41550, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد المراكبي (أطوال)', name_en: 'El Marakby Steel (bars)', co: 'marakby', price: 42500, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد الجارحي (سعر السوق)', name_en: 'El Garhy Steel (market price)', co: 'garhy', price: 39500, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المصريين (سعر السوق)', name_en: 'El Masreyeen Steel (market price)', co: 'masreyeen', price: 42000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المدينة للصلب (سعر السوق)', lg: 'madina', name_en: 'El Madina Steel (market price)', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 39450, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' }
     ]},
     cement: { label: 'الأسمنت', label_en: 'Cement', short: 'أسمنت', short_en: 'Cement', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'أسمنت السويس', name_en: 'Suez Cement', co: 'suezcem', price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
@@ -29,18 +29,18 @@ window.SITE = {
       { name: 'أسمنت المخصوص', lg: 'makhsous', name_en: 'El Makhsous Cement', co: null, price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت مصر بني سويف', name_en: 'Misr Beni Suef Cement', co: 'bsuef', price: 3780, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت العسكري', lg: 'askary', name_en: 'El Askary Cement', co: null, price: 3850, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت السويدي', lg: 'sewedy', name_en: 'El Sewedy Cement', co: null, price: 3650, chg: 0, dir: 'f', upd: 'امبارح', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4121, chg: 0, dir: 'f', upd: 'امبارح', src: 'متوسط السوق' }
+      { name: 'أسمنت السويدي', lg: 'sewedy', name_en: 'El Sewedy Cement', co: null, price: 3650, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4057, chg: 1.55, dir: 'd', upd: 'امبارح', src: 'متوسط السوق' }
     ]},
     brick: { label: 'الطوب', label_en: 'Bricks', short: 'طوب', short_en: 'Bricks', unit: 'جنيه / ألف طوبة', unit_en: 'EGP / 1,000 bricks', rows: [
-      { name: 'طوب أحمر طفلي مثقب ١٩×٩×٦', lg: 'brick', name_en: 'Hollow clay brick 19×9×6', co: null, price: 3160, chg: 0, dir: 'f', upd: 'امبارح', src: 'أسعار السوق (محاجر وتجار)' },
-      { name: 'طوب أحمر طفلي مثقب ١٩×٩×١٢', lg: 'brick', name_en: 'Hollow clay brick 19×9×12', co: null, price: 3375, chg: 0, dir: 'f', upd: 'امبارح', src: 'أسعار السوق (محاجر وتجار)' },
-      { name: 'طوب أحمر طفلي مثقب ٢٥×١٢×١٢', lg: 'brick', name_en: 'Hollow clay brick 25×12×12', co: null, price: 3425, chg: 0, dir: 'f', upd: 'امبارح', src: 'أسعار السوق (محاجر وتجار)' }
+      { name: 'طوب أحمر طفلي مثقب ١٩×٩×٦', lg: 'brick', name_en: 'Hollow clay brick 19×9×6', co: null, price: 3160, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'أسعار السوق (محاجر وتجار)' },
+      { name: 'طوب أحمر طفلي مثقب ١٩×٩×١٢', lg: 'brick', name_en: 'Hollow clay brick 19×9×12', co: null, price: 3375, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'أسعار السوق (محاجر وتجار)' },
+      { name: 'طوب أحمر طفلي مثقب ٢٥×١٢×١٢', lg: 'brick', name_en: 'Hollow clay brick 25×12×12', co: null, price: 3425, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'أسعار السوق (محاجر وتجار)' }
     ]},
     ceramic: { label: 'السيراميك', label_en: 'Ceramics', short: 'سيراميك', short_en: 'Ceramics', unit: 'جنيه / م²', unit_en: 'EGP / m²', rows: [
-      { name: 'سيراميك حوائط كليوباترا ٣٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra wall tiles 30×60, 1st grade', co: null, price: 208, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' },
-      { name: 'سيراميك أرضيات كليوباترا ٦٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra floor tiles 60×60, 1st grade', co: null, price: 244, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' },
-      { name: 'بورسلين ٦٠×١٢٠ فرز أول', name_en: 'Porcelain 60×120, 1st grade', co: null, price: 343, chg: 0, dir: 'f', upd: 'امبارح', src: 'سعر معرض تجزئة' }
+      { name: 'سيراميك حوائط كليوباترا ٣٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra wall tiles 30×60, 1st grade', co: null, price: 208, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'سعر معرض تجزئة' },
+      { name: 'سيراميك أرضيات كليوباترا ٦٠×٦٠ فرز أول', lg: 'cleopatra', name_en: 'Cleopatra floor tiles 60×60, 1st grade', co: null, price: 244, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'سعر معرض تجزئة' },
+      { name: 'بورسلين ٦٠×١٢٠ فرز أول', name_en: 'Porcelain 60×120, 1st grade', co: null, price: 343, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'سعر معرض تجزئة' }
     ]},
     /* الألومنيوم: قائمة مصر للألومنيوم الشهرية (أرض المصنع، نجع حمادي، من غير ضريبة القيمة المضافة ١٤٪). chg = التغير عن قائمة الشهر اللي فات */
     aluminium: { label: 'الألومنيوم', label_en: 'Aluminium', short: 'ألومنيوم', short_en: 'Aluminium', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
@@ -222,7 +222,37 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [40850, 40850, 40850, 40850, 40850, 40850, 40850, 40850] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [40850, 40850, 40850, 40850, 40850, 40850, 40850, 43050] },
+
+  /* ============ تاريخ الأسعار · Price history ============
+     قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
+     ممنوع نقط متخيلة أو محسوبة. المفتاح: مادة مصر (steel…) أو 'sa.steel' لمجموعة دولة خليجية.
+     ref: الصف اللي بنتابعه (co = كود الشركة، أو i = رقم الصف في الجدول). التحديث اليومي يضيف [تاريخ, سعر, null] لو السعر اتغير.
+     Real readings only: [ISO date, price, source URL or null = this site's own table that day]. Never invented or derived points. */
+  hist: {
+    steel: { ref: { co: 'ezz' }, name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', note: 'سعر أرض المصنع من قائمة الشركة', note_en: 'Ex-factory company list price', pts: [
+      ['2026-07-07', 39850, 'https://amwalalghad.com/2026/07/07/%d8%b9%d8%b2-%d8%b9%d9%86%d8%af-39850-%d8%ac%d9%86%d9%8a%d9%87%d9%8b%d8%a7-%d8%a7%d9%84%d9%82%d8%a7%d8%a6%d9%85%d8%a9-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d9%84%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1/'],
+      ['2026-08-01', 39850, 'https://www.youm7.com/story/2026/8/1/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-1-%D8%A3%D8%BA%D8%B3%D8%B7%D8%B3-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86/7499663'],
+      ['2026-09-01', 39850, 'https://banker.news/150719'],
+      ['2026-10-01', 39850, 'https://banker.news/154527'],
+      ['2026-10-22', 39850, 'https://banker.news/157121'],
+      ['2026-11-10', 40850, 'https://www.banker.news/159863'],
+      ['2026-11-26', 40850, 'https://www.banker.news/162926'],
+      ['2026-12-06', 40850, 'https://www.banker.news/164707'],
+      ['2026-12-14', 40850, null]
+    ]},
+    cement: { ref: { co: 'suezcem' }, name: 'أسمنت السويس', name_en: 'Suez Cement', pts: [
+      ['2026-11-05', 3880, 'https://www.banker.news/158997'],
+      ['2026-11-30', 3880, 'https://www.banker.news/163589'],
+      ['2026-12-07', 3880, 'https://www.banker.news/164919'],
+      ['2026-12-14', 3880, null]
+    ]},
+    aluminium: { ref: { i: 0 }, name: 'سلندرات ألومنيوم (قائمة مصر للألومنيوم)', name_en: 'Aluminium billets (Egyptalum list)', note: 'القائمة الشهرية، سارية من أول الشهر', note_en: 'Monthly list, valid from the 1st', pts: [
+      ['2026-10-01', 190000, 'https://www.egyin.com/article/151766/%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%8A%D8%AF%D8%AE%D9%84-%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1-%D9%85%D8%AA%D8%A3%D8%AB%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9-%C2%AB%D9%85%D8%B5%D8%B1'],
+      ['2026-11-01', 205000, 'https://www.egyin.com/article/157950/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D8%AE%D9%84%D8%A7%D9%84-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1-2026'],
+      ['2026-12-01', 195000, 'https://amwalalghad.com/ndn0']
+    ]}
+  },
 
   companies: [
     { id: 'ezz', "logo": "ezz.png", k: 'steel', name: 'حديد عز', name_en: 'Ezz Steel', kind: 'مصنع حديد', kind_en: 'Steel maker', about: 'من أكبر منتجي حديد التسليح في مصر، وسعره غالبًا بيتاخد كمرجع للسوق.', about_en: "One of Egypt's largest rebar producers; its price is often used as the market benchmark." },

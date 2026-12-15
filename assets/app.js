@@ -267,6 +267,134 @@
     af.addEventListener('input', runAlu); af.addEventListener('change', runAlu); af.addEventListener('submit', function (e) { e.preventDefault(); runAlu(); }); runAlu();
   }
 
+  /* price history chart (S.hist): real dated readings only, drawn as a step line (a list price holds until the next reading).
+     Time runs left→right in both languages. Shown under the stats on Egypt price pages, under each Gulf material page,
+     and in the home card [data-history]. With fewer than two readings it says so in words instead of drawing a line. */
+  var HIST = S.hist || {}, DAY = 864e5;
+  var MON = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var adig = function (n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); };
+  var dlab = function (t) { var d = new Date(t); return adig(d.getUTCDate()) + ' ' + MON[d.getUTCMonth()] + ' ' + adig(d.getUTCFullYear()); };
+  var fmtv = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+  var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  var nice = function (x) { var p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+  function histSeries(key, rows) {
+    var h = own(HIST, key) ? HIST[key] : null, ref = rows && rows[0];
+    if (h && h.ref && rows) rows.forEach(function (r, i) { if ((h.ref.co && r.co === h.ref.co) || h.ref.i === i) ref = r; });
+    var pts = h ? h.pts.map(function (p) { return { t: Date.parse(p[0] + 'T00:00:00Z'), v: p[1], u: p[2] }; }) : [];
+    /* the table moved but the log was not updated yet: end the line on the table's price, labelled with the table's update date */
+    if (pts.length && ref && typeof ref.price === 'number' && pts[pts.length - 1].v !== ref.price) {
+      var now = new Date();
+      pts.push({ t: Math.max(pts[pts.length - 1].t + DAY, Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())), v: ref.price, u: null, live: true });
+    }
+    return { h: h, ref: ref, pts: pts };
+  }
+  function histCard(box, key, rows, unit, opt) {
+    opt = opt || {};
+    var s = histSeries(key, rows), pts = s.pts, h = s.h || {}, months = 6;
+    var name = s.h ? T(h, 'name') : (s.ref ? T(s.ref, 'name') : '');
+    var head = '<h2 style="margin:0 0 4px;font-size:' + (opt.compact ? 18 : 20) + 'px">' + L('تاريخ السعر', 'Price history') + ': ' + esc(name) + '</h2>' +
+      '<p class="muted2" style="margin:0 0 10px;font-size:13px">' + esc(unit) + (s.h && h.note ? ' · ' + esc(T(h, 'note')) : '') + '</p>';
+    if (pts.length < 2) {
+      var since = pts.length ? dlab(pts[0].t) : (opt.period || T(S, 'updated'));
+      box.innerHTML = head + '<p class="num" style="margin:0;font-size:28px;font-weight:700">' + (s.ref ? fmtv(s.ref.price) : '—') + '</p>' +
+        '<p class="muted" style="margin:6px 0 0;font-size:14px">' + LA('بدأنا نسجل السعر ده من ' + since + '. الرسم هيظهر أول ما يبقى عندنا قراءة تانية منشورة، ومش بنحط أرقام قديمة من غير مصدر.',
+          'بدأنا تسجيل هذا السعر من ' + since + '. يظهر الرسم عند نشر القراءة التالية، ولا نضيف أرقامًا قديمة بلا مصدر.',
+          'We started recording this price on ' + since + '. The chart appears with the next published reading; we never add old figures without a source.') + '</p>';
+      return;
+    }
+    var srcCell = function (p) { return p.u ? '<a href="' + esc(p.u) + '" target="_blank" rel="noopener nofollow">' + esc(host(p.u)) + '</a>' : L('جدول مؤشر البناء', 'Bina Index table'); };
+    var dateOf = function (p) { return p.live ? T(S, 'updated') : dlab(p.t); };
+    box.innerHTML = head +
+      (opt.compact ? '' : '<div class="chips" role="group" aria-label="' + L('المدة', 'Period') + '" data-hr style="margin:0 0 10px">' + [3, 6].map(function (m) { return '<button type="button" class="chip" data-m="' + m + '" style="min-height:36px">' + LA('آخر ' + adig(m) + ' شهور', 'آخر ' + adig(m) + ' أشهر', 'Last ' + m + ' months') + '</button>'; }).join('') + '</div>') +
+      '<p data-hs style="margin:0 0 6px;font-size:14px"></p>' +
+      '<div style="position:relative" dir="ltr"><svg tabindex="0" style="width:100%;height:' + (opt.compact ? 170 : 220) + 'px;display:block;outline-offset:4px" role="img" aria-label="' + esc(L('منحنى تاريخ سعر ', 'Price history chart: ') + name) + '"></svg>' +
+      '<div data-tip hidden style="position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:nowrap" dir="' + (EN ? 'ltr' : 'rtl') + '"></div></div>' +
+      '<p class="muted2" style="margin:8px 0 0;font-size:12px">' + LA('كل نقطة = سعر اتنشر فعلًا في تاريخه، والخط بيفضل ثابت لحد القراءة اللي بعدها.', 'كل نقطة سعر نُشر فعلًا في تاريخه، ويبقى الخط ثابتًا حتى القراءة التالية.', 'Each dot is a price actually published on that date; the line holds until the next reading.') + '</p>' +
+      (opt.compact ? '<p style="margin:8px 0 0;font-size:13px"><a href="' + esc(opt.more) + '" style="font-weight:600">' + L('التفاصيل والمصادر ←', 'Details and sources →') + '</a></p>'
+        : '<details style="padding:10px 0 0;margin-top:10px"><summary>' + L('جدول القراءات والمصادر', 'Readings and sources') + '</summary><div class="tbl-box"><table class="prices" style="margin-top:8px"><thead><tr><th>' + L('التاريخ', 'Date') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
+          pts.slice().reverse().map(function (p) { return '<tr><td>' + esc(dateOf(p)) + '</td><td class="num">' + fmtv(p.v) + '</td><td class="muted2">' + srcCell(p) + '</td></tr>'; }).join('') + '</tbody></table></div></details>');
+    var svg = $('svg', box), tip = $('[data-tip]', box), sum = $('[data-hs]', box), sel = -1, geo = null;
+    function draw() {
+      var W = svg.clientWidth || 600, H = svg.clientHeight || 220, pT = 12, pB = 26, pL = 64, pR = 14;
+      var td = new Date(), end = Math.max(pts[pts.length - 1].t, Date.UTC(td.getFullYear(), td.getMonth(), td.getDate())), start = end - months * 30.44 * DAY, prev = null; /* the last price holds until today */
+      pts.forEach(function (p) { if (p.t < start) prev = p; });
+      var vis = pts.filter(function (p) { return p.t >= start; });
+      var line = (prev ? [{ t: start, v: prev.v, carry: true }] : []).concat(vis);
+      var t0 = line[0].t, t1 = Math.max(end, t0 + 7 * DAY);
+      var vs = line.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+      var span = (mx - mn) || mx * 0.04, step = nice(span / 3), lo = Math.floor((mn - span * 0.15) / step) * step, hi = Math.ceil((mx + span * 0.15) / step) * step;
+      var x = function (t) { return pL + (t - t0) / (t1 - t0) * (W - pL - pR); };
+      var y = function (v) { return pT + (hi - v) / (hi - lo) * (H - pT - pB); };
+      var g = '';
+      for (var v = lo; v <= hi + step / 2; v += step) g += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line2)"/><text x="' + (pL - 8) + '" y="' + (y(v) + 4) + '" font-size="12" text-anchor="end" style="fill:var(--muted2)">' + fmtv(v) + '</text>';
+      var d0 = new Date(t0), mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + (d0.getUTCDate() === 1 ? 0 : 1), 1), every = W < 480 && months > 3 ? 2 : 1, k = 0;
+      for (; mt <= t1; mt = Date.UTC(new Date(mt).getUTCFullYear(), new Date(mt).getUTCMonth() + 1, 1), k++) {
+        if (k % every) continue;
+        g += '<line x1="' + x(mt) + '" x2="' + x(mt) + '" y1="' + (H - pB) + '" y2="' + (H - pB + 4) + '" style="stroke:var(--field)"/><text x="' + x(mt) + '" y="' + (H - 6) + '" font-size="12" text-anchor="middle" style="fill:var(--muted2)">' + MON[new Date(mt).getUTCMonth()] + '</text>';
+      }
+      g += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + (H - pB) + '" y2="' + (H - pB) + '" style="stroke:var(--field)"/>';
+      var path = 'M' + x(line[0].t) + ',' + y(line[0].v);
+      line.forEach(function (p, i) { if (i) path += 'H' + x(p.t) + 'V' + y(p.v); });
+      path += 'H' + x(t1);
+      g += '<path d="' + path + '" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      g += '<line data-cx y1="' + pT + '" y2="' + (H - pB) + '" style="stroke:var(--muted2);visibility:hidden" stroke-dasharray="3 3"/>';
+      vis.forEach(function (p, i) { g += '<circle data-i="' + i + '" cx="' + x(p.t) + '" cy="' + y(p.v) + '" r="' + (p.live ? 5 : 4.5) + '" style="fill:' + (p.live ? 'var(--surface)' : 'var(--accent)') + ';stroke:' + (p.live ? 'var(--accent)' : 'var(--surface)') + '" stroke-width="2"/>'; });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = g;
+      geo = { vis: vis, x: x, y: y, W: W };
+      var a = line[0].v, b = line[line.length - 1].v, dv = b - a, from = line[0].carry ? dlab(line[0].t) : dateOf(line[0]);
+      sum.innerHTML = dv === 0 ? '<span class="flat">' + L('ثابت', 'Unchanged') + '</span> <span class="muted">' + L('من ' + from, 'since ' + from) + ' · ' + fmtv(b) + '</span>'
+        : '<span class="' + (dv > 0 ? 'up' : 'down') + '">' + (dv > 0 ? '▲ ' : '▼ ') + '<bdi dir="ltr">' + (dv > 0 ? '+' : '−') + fmtv(Math.abs(dv)) + ' (' + (dv > 0 ? '+' : '−') + Math.abs(dv / a * 100).toFixed(1) + '%)</bdi></span> <span class="muted">' + L('من ' + from + ' لحد ' + dateOf(line[line.length - 1]), 'from ' + from + ' to ' + dateOf(line[line.length - 1])) + '</span>';
+      $$('[data-hr] button', box).forEach(function (bt) { var on = +bt.getAttribute('data-m') === months; bt.classList.toggle('active', on); bt.setAttribute('aria-pressed', on); });
+      show(sel >= 0 && sel < vis.length ? sel : -1);
+    }
+    function show(i) {
+      sel = i; var cx = $('[data-cx]', svg);
+      $$('circle', svg).forEach(function (c) { c.setAttribute('r', +c.getAttribute('data-i') === i ? 7 : (geo.vis[+c.getAttribute('data-i')].live ? 5 : 4.5)); });
+      if (i < 0 || !geo) { tip.hidden = true; if (cx) cx.style.visibility = 'hidden'; return; }
+      var p = geo.vis[i], px = geo.x(p.t);
+      cx.setAttribute('x1', px); cx.setAttribute('x2', px); cx.style.visibility = 'visible';
+      tip.innerHTML = '<b>' + esc(dateOf(p)) + '</b><br><span class="num" style="font-weight:700">' + fmtv(p.v) + '</span> <span class="muted2">' + esc(unit) + '</span><br><span class="muted2">' + L('المصدر: ', 'Source: ') + (p.u ? esc(host(p.u)) : L('جدول مؤشر البناء', 'Bina Index table')) + '</span>';
+      tip.hidden = false;
+      var tw = tip.offsetWidth, left = px + 12 + tw > geo.W ? px - 12 - tw : px + 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, geo.y(p.v) - tip.offsetHeight - 8) + 'px';
+      svg.setAttribute('aria-label', L('منحنى تاريخ سعر ', 'Price history chart: ') + name + ' — ' + dateOf(p) + ': ' + fmtv(p.v));
+    }
+    var near = function (cx) { var best = -1, bd = 1e9; geo.vis.forEach(function (p, i) { var dd = Math.abs(geo.x(p.t) - cx); if (dd < bd) { bd = dd; best = i; } }); return best; };
+    svg.addEventListener('pointermove', function (e) { var r = svg.getBoundingClientRect(); show(near((e.clientX - r.left) * geo.W / r.width)); });
+    svg.addEventListener('pointerleave', function () { show(-1); });
+    svg.addEventListener('blur', function () { show(-1); });
+    svg.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); var n = geo.vis.length;
+      show(sel < 0 ? n - 1 : Math.min(n - 1, Math.max(0, sel + (e.key === 'ArrowRight' ? 1 : -1))));
+    });
+    box.addEventListener('click', function (e) { var bt = e.target.closest('[data-hr] button'); if (bt) { months = +bt.getAttribute('data-m'); sel = -1; draw(); } });
+    if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(svg);
+    draw();
+  }
+  /* home: Ezz card */
+  $$('[data-history]').forEach(function (card) { if (S.prices.steel) histCard(card, 'steel', S.prices.steel.rows, T(S.prices.steel, 'unit'), { compact: true, more: 'prices-steel' }); });
+  /* Gulf material pages: one card under the group, from S.hist['sa.steel'] etc. */
+  $$('[data-gulf][data-g]').forEach(function (gb) {
+    var cc = gb.getAttribute('data-gulf'), gid = gb.getAttribute('data-g'), C = (S.gulf || {})[cc];
+    if (!C || !C.groups) return;
+    var grp = C.groups.filter(function (x) { return x.id === gid; })[0];
+    if (!grp || !grp.rows || !grp.rows.length) return;
+    var card = document.createElement('div'); card.className = 'card pad'; card.setAttribute('data-hist', ''); card.style.margin = '0 0 20px';
+    var after = gb.nextElementSibling && gb.nextElementSibling.tagName === 'P' ? gb.nextElementSibling : gb;
+    after.parentNode.insertBefore(card, after.nextSibling);
+    histCard(card, cc + '.' + gid, grp.rows, T(grp, 'unit'), { period: T(C, 'period') });
+  });
+  /* Egypt price pages: under the stats; follows the material tab on prices.html */
+  var histMount = function (box, k) {
+    var st = $('.grid.stats', box); if (!st) return;
+    var old = $('[data-hist]', box), card = document.createElement('div'); /* a fresh card per tab, so listeners never pile up */
+    card.className = 'card pad'; card.setAttribute('data-hist', '');
+    if (old) old.parentNode.replaceChild(card, old); else st.parentNode.insertBefore(card, st.nextSibling);
+    var c = S.prices[k]; histCard(card, k, c.rows, T(c, 'unit'));
+  };
+
   /* price tables */
   $$('[data-prices]').forEach(function (box) {
     var full = box.getAttribute('data-prices') === 'full';
@@ -291,39 +419,10 @@
       $$('[data-stat="lo"]').forEach(function (el) { el.textContent = fmt(Math.min.apply(null, ps)); });
       $$('[data-stat="avg"]').forEach(function (el) { el.textContent = fmt(avg); });
       $$('[data-stat="gap"]').forEach(function (el) { el.textContent = fmt(Math.max.apply(null, ps) - Math.min.apply(null, ps)); });
+      if (full) histMount(box, cur);
     }
     tabs.addEventListener('click', function (e) { if (fixed) return; var b = e.target.closest('[data-k]'); if (b) { cur = b.getAttribute('data-k'); render(); } });
     render();
-  });
-
-  /* history chart (newest point on the reading-start side) */
-  $$('[data-history]').forEach(function (fig) {
-    var svg = $('svg', fig), pts = S.history.points;
-    if (Math.min.apply(null, pts) === Math.max.apply(null, pts)) {
-      /* no movement yet: a flat line says nothing, so state it in words */
-      var note = document.createElement('div');
-      note.style.cssText = 'padding:18px 0 6px';
-      note.innerHTML = '<p class="num" style="margin:0;font-size:30px;font-weight:700">' + fmt(pts[0]) + '</p>' +
-        '<p style="margin:6px 0 0" class="flat">' + L('السعر ثابت في آخر ' + pts.length + ' تحديثات', 'Unchanged over the last ' + pts.length + ' updates') + '</p>';
-      svg.replaceWith(note);
-      return;
-    }
-    function draw() {
-      var W = svg.clientWidth || 600, H = svg.clientHeight || 220, pad = 20, padL = 62;
-      var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), rg = (mx - mn) || 1, n = pts.length - 1;
-      /* time runs left→right in both languages, like most market charts */
-      var x = function (i) { return padL + i * (W - padL - pad) / n; };
-      var y = function (v) { return H - pad - (v - mn) / rg * (H - pad * 2); };
-      var lx = 2, anchor = 'start', gx1 = padL, gx2 = W - pad;
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      svg.innerHTML = '<line x1="' + gx1 + '" x2="' + gx2 + '" y1="' + y(mn) + '" y2="' + y(mn) + '" stroke="#E2DED6"/><line x1="' + gx1 + '" x2="' + gx2 + '" y1="' + y(mx) + '" y2="' + y(mx) + '" stroke="#E2DED6"/>' +
-        '<polyline points="' + pts.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '" fill="none" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>' +
-        '<circle cx="' + x(n) + '" cy="' + y(pts[n]) + '" r="5" fill="#C2410C"/>' +
-        '<text x="' + lx + '" y="' + (y(mx) + 4) + '" font-size="12" fill="#5B6068" text-anchor="' + anchor + '" direction="ltr">' + fmt(mx) + '</text>' +
-        '<text x="' + lx + '" y="' + (y(mn) + 4) + '" font-size="12" fill="#5B6068" text-anchor="' + anchor + '" direction="ltr">' + fmt(mn) + '</text>';
-    }
-    if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
-    draw();
   });
 
   /* app page: phone mock-up and sample WhatsApp post use today's real prices */
