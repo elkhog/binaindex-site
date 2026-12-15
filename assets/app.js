@@ -1,10 +1,9 @@
-/* dark theme: the page follows the device setting until the visitor picks light or dark with the header button; the choice is kept in localStorage (bina_theme) */
+/* dark theme: every visitor starts in light mode (the device setting is ignored); dark only after they pick it with the header or footer button; the choice is kept in localStorage (bina_theme) */
 (function () {
   var KEY = 'bina_theme', root = document.documentElement, saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var isDark = function () { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : !!(mq && mq.matches); };
+  var isDark = function () { return root.getAttribute('data-theme') === 'dark'; };
   var en = (root.lang || '').indexOf('en') === 0;
   var hdr = document.querySelector('.site-header .wrap');
   if (!hdr) return;
@@ -23,7 +22,6 @@
   label();
   var flip = function () { var next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); try { localStorage.setItem(KEY, next); } catch (e) {} label(); };
   b.addEventListener('click', flip); fb.addEventListener('click', flip);
-  if (mq && mq.addEventListener) mq.addEventListener('change', label);
   /* right next to the WhatsApp button when there is one, else before the language switch */
   var wa = hdr.querySelector('.wa-cta'), ls = hdr.querySelector('.lang-switch');
   if (wa) { b.className += ' theme-wa'; hdr.insertBefore(b, wa.nextSibling); } else hdr.insertBefore(b, ls || null);
