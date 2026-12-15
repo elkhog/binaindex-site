@@ -253,10 +253,21 @@ html[dir=ltr] .tk-track{animation-name:tk-ltr}
 .theme-btn{margin-inline-start:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;padding:0;flex:none}
 .theme-btn:hover{background:var(--soft)}
 .theme-btn+.lang-switch{margin-inline-start:0}
-:is(.theme-btn,.theme-nav) .ic-sun{display:none}
-:root[data-theme="dark"] :is(.theme-btn,.theme-nav) .ic-sun{display:block}:root[data-theme="dark"] :is(.theme-btn,.theme-nav) .ic-moon{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.theme-btn,.theme-nav) .ic-sun{display:block}:root:not([data-theme="light"]) :is(.theme-btn,.theme-nav) .ic-moon{display:none}}
-.theme-nav{display:none;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-weight:500;font-size:15px;cursor:pointer}
-@media (max-width:760px){.theme-btn{display:none}.theme-nav{display:inline-flex}}
+:is(.theme-btn,.theme-foot) .ic-sun{display:none}
+:root[data-theme="dark"] :is(.theme-btn,.theme-foot) .ic-sun{display:block}:root[data-theme="dark"] :is(.theme-btn,.theme-foot) .ic-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.theme-btn,.theme-foot) .ic-sun{display:block}:root:not([data-theme="light"]) :is(.theme-btn,.theme-foot) .ic-moon{display:none}}
+.theme-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 18px;min-height:44px;padding:0 18px;border:1px solid #3A3F46;border-radius:999px;background:transparent;color:var(--on-dark);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.theme-foot:hover{color:#fff;border-color:var(--on-dark)}
+@media (max-width:760px){.theme-btn{width:40px;height:40px}.theme-btn.theme-wa{order:0}}
+.wa-cta+.theme-btn{margin-inline-start:0}
 :root[data-theme="dark"] .btn-green{background:#15803D;color:#fff}:root[data-theme="dark"] .site-header svg[stroke="#1C1F23"]{stroke:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-green{background:#15803D;color:#fff}:root:not([data-theme="light"]) .site-header svg[stroke="#1C1F23"]{stroke:var(--ink)}}
+/* small phones: logo, menu, language, WhatsApp and dark-mode buttons stay on one row */
+@media (max-width:420px){
+  .site-header .wrap{gap:6px;padding-left:12px;padding-right:12px}
+  .site-header .logo svg{width:32px;height:32px}
+  .site-header .logo{gap:6px}
+  .site-header .logo-txt b{font-size:17px}
+  .site-header .menu-btn,.site-header .wa-cta,.site-header .theme-btn{width:38px;height:38px;min-height:38px}
+  .site-header .lang-switch{padding:0 10px;font-size:14px;min-height:38px}
+}

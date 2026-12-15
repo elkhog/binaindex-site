@@ -12,22 +12,23 @@
   b.type = 'button'; b.className = 'theme-btn';
   b.innerHTML = '<svg class="ic-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>' +
     '<svg class="ic-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  /* on phones the header has no room, so the same switch also sits in the menu (theme-nav) */
-  var nb = document.createElement('button');
-  nb.type = 'button'; nb.className = 'theme-nav';
+  /* the same switch also sits in the footer (theme-foot), with a text label */
+  var fb = document.createElement('button');
+  fb.type = 'button'; fb.className = 'theme-foot';
   var label = function () {
     var t = isDark() ? (en ? 'Light mode' : 'الوضع الفاتح') : (en ? 'Dark mode' : 'الوضع الليلي');
     b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
-    nb.innerHTML = b.innerHTML + '<span>' + t + '</span>'; nb.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+    fb.innerHTML = b.innerHTML + '<span>' + t + '</span>'; fb.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
   };
   label();
   var flip = function () { var next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); try { localStorage.setItem(KEY, next); } catch (e) {} label(); };
-  b.addEventListener('click', flip); nb.addEventListener('click', flip);
+  b.addEventListener('click', flip); fb.addEventListener('click', flip);
   if (mq && mq.addEventListener) mq.addEventListener('change', label);
-  var ls = hdr.querySelector('.lang-switch');
-  hdr.insertBefore(b, ls || null);
-  var nav = hdr.querySelector('.main-nav');
-  if (nav) nav.appendChild(nb);
+  /* right next to the WhatsApp button when there is one, else before the language switch */
+  var wa = hdr.querySelector('.wa-cta'), ls = hdr.querySelector('.lang-switch');
+  if (wa) { b.className += ' theme-wa'; hdr.insertBefore(b, wa.nextSibling); } else hdr.insertBefore(b, ls || null);
+  var copy = document.querySelector('.site-footer .copy');
+  if (copy) copy.parentNode.insertBefore(fb, copy);
 })();
 
 (function () {
@@ -69,9 +70,35 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); var m = $('.form-msg', f); if (m) { m.textContent = f.getAttribute('data-demo'); m.hidden = false; } });
   });
 
+  /* Gulf country pages: the same scrolling ticker on top, filled with that country's own published rows (S.gulf[cc]) */
+  (function () {
+    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), G = S.gulf || {};
+    if (!m || !own(G, m[1]) || !G[m[1]].groups || $('[data-ticker]')) return;
+    var hd = $('.site-header'); if (!hd) return;
+    var bar = document.createElement('div'); bar.className = 'topbar';
+    bar.innerHTML = '<div class="wrap ticker" data-ticker="' + m[1] + '"></div>';
+    hd.parentNode.insertBefore(bar, hd);
+  })();
+  var gnum = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: n < 100 ? 2 : 0 }); };
   /* ticker: stock-exchange style, scrolling (green = up, red = down) */
   $$('[data-ticker]').forEach(function (el) {
-    var items = [];
+    var items = [], cc = el.getAttribute('data-ticker');
+    if (cc && own(S.gulf || {}, cc)) {
+      var GP = { sa: 'aluminium steel cement concrete cables blocks tiles sand', ae: 'steel cement blocks', kw: 'steel', qa: 'steel aggregates', bh: 'steel' }[cc] || '';
+      (S.gulf[cc].groups || []).forEach(function (g) { (g.rows || []).forEach(function (r) {
+        var cls = r.dir === 'u' && r.chg ? 'tk-up' : r.dir === 'd' && r.chg ? 'tk-down' : 'tk-flat';
+        var v = r.chg ? '<bdi dir="ltr">' + (r.dir === 'u' ? '▲ +' : '▼ −') + Math.abs(r.chg).toFixed(2) + '%</bdi>' : '';
+        var pr = r.price_max != null ? '<bdi dir="ltr">' + gnum(r.price) + '–' + gnum(r.price_max) + '</bdi>' : gnum(r.price);
+        var href = (' ' + GP + ' ').indexOf(' ' + g.id + ' ') >= 0 ? 'prices-' + safe(g.id) : 'prices';
+        items.push('<a class="tk-item ' + cls + '" href="' + href + '"><span class="tk-name">' + esc(T(r, 'name')) + '</span> <b class="tk-price">' + pr + '</b> <span class="tk-cur" style="font-size:12px;opacity:.75">' + esc(T(g, 'unit') || (EN ? S.gulf[cc].cur_en : S.gulf[cc].cur) || '') + '</span>' + (v ? ' <span class="tk-chg">' + v + '</span>' : '') + '</a>');
+      }); });
+      var base = items.slice(); while (base.length && items.length < 8) items = items.concat(base); /* short lists repeat so the strip stays full */
+      var h = items.join('');
+      el.innerHTML = '<div class="tk-track">' + h + h + '</div>';
+      el.classList.add('tk-live');
+      el.firstChild.style.animationDuration = Math.max(40, items.length * 4) + 's';
+      return;
+    }
     KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) {
       var cls = r.dir === 'u' && r.chg ? 'tk-up' : r.dir === 'd' && r.chg ? 'tk-down' : 'tk-flat';
       var v = r.chg ? '<bdi dir="ltr">' + (r.dir === 'u' ? '▲ +' : '▼ −') + Math.abs(r.chg).toFixed(2) + '%</bdi>' : '<bdi dir="ltr">● 0.00%</bdi>';
