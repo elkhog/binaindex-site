@@ -279,4 +279,5 @@ html[dir=ltr] .tk-track{animation-name:tk-ltr}
 /* footer social icons */
 .site-footer a:has(.si){display:inline-flex;align-items:center;gap:8px}
 .site-footer .si{width:18px;height:18px;flex:none;fill:currentColor;opacity:.9}
+.site-footer .si-an+.si-ap{margin-inline-start:-4px}
 .site-footer a:hover .si{opacity:1}
