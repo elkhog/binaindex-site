@@ -222,7 +222,7 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [40850, 40850, 40850, 40850, 40850, 40850, 43050, 43050] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 43050, 43050, 43050] },
 
   /* ============ تاريخ الأسعار · Price history ============
      قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
@@ -234,18 +234,18 @@ window.SITE = {
       ['2026-07-07', 39850, 'https://amwalalghad.com/2026/07/07/%d8%b9%d8%b2-%d8%b9%d9%86%d8%af-39850-%d8%ac%d9%86%d9%8a%d9%87%d9%8b%d8%a7-%d8%a7%d9%84%d9%82%d8%a7%d8%a6%d9%85%d8%a9-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d9%84%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1/'],
       ['2026-08-01', 39850, 'https://www.youm7.com/story/2026/8/1/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-1-%D8%A3%D8%BA%D8%B3%D8%B7%D8%B3-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86/7499663'],
       ['2026-09-01', 39850, 'https://banker.news/150719'],
-      ['2026-10-01', 39850, 'https://banker.news/154527'],
-      ['2026-10-22', 39850, 'https://banker.news/157121'],
-      ['2026-11-10', 40850, 'https://www.banker.news/159863'],
-      ['2026-11-26', 40850, 'https://www.banker.news/162926'],
-      ['2026-12-06', 40850, 'https://www.banker.news/164707'],
-      ['2026-12-14', 40850, null]
+      ['2026-10-01', 40850, 'https://amwalalghad.com/2026/09/22/%D8%AD%D8%AF%D9%8A%D8%AF-%D8%B9%D8%B2-%D9%8A%D8%B1%D9%81%D8%B9-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-1000-%D8%AC%D9%86%D9%8A%D9%87-%D9%84%D9%84%D8%B7%D9%86-%D8%A8%D8%AF/'],
+      ['2026-10-25', 42050, 'https://amwalalghad.com/2026/10/24/%D8%B4%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%AA%D8%B1%D9%81%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-1200-%D8%AC%D9%86%D9%8A%D9%87-%D9%84%D9%84%D8%B7%D9%86-%D8%A8/'],
+      ['2026-11-09', 43050, 'https://www.shorouknews.com/news/view.aspx?cdate=09112026&id=4542a2eb-948e-4074-a56b-e485a36da39b'],
+      ['2026-12-14', 43050, 'https://www.egyin.com/article/166580/%D8%AD%D8%AF%D9%8A%D8%AF-%D8%B9%D8%B2-%D8%B9%D9%86%D8%AF-44-6-%D8%A3%D9%84%D9%81-%D8%AC%D9%86%D9%8A%D9%87'],
+      ['2026-12-16', 43050, null]
     ]},
     cement: { ref: { co: 'suezcem' }, name: 'أسمنت السويس', name_en: 'Suez Cement', pts: [
       ['2026-11-05', 3880, 'https://www.banker.news/158997'],
       ['2026-11-30', 3880, 'https://www.banker.news/163589'],
       ['2026-12-07', 3880, 'https://www.banker.news/164919'],
-      ['2026-12-14', 3880, null]
+      ['2026-12-14', 3880, null],
+      ['2026-12-16', 3880, null]
     ]},
     aluminium: { ref: { i: 0 }, name: 'سلندرات ألومنيوم (قائمة مصر للألومنيوم)', name_en: 'Aluminium billets (Egyptalum list)', note: 'القائمة الشهرية، سارية من أول الشهر', note_en: 'Monthly list, valid from the 1st', pts: [
       ['2026-10-01', 190000, 'https://www.egyin.com/article/151766/%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%8A%D8%AF%D8%AE%D9%84-%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1-%D9%85%D8%AA%D8%A3%D8%AB%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9-%C2%AB%D9%85%D8%B5%D8%B1'],

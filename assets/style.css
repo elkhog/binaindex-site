@@ -11,7 +11,7 @@ h1,h2,h3{line-height:1.35}
 .muted{color:var(--muted)}.muted2{color:var(--muted2)}
 .demo{color:var(--accent-d);font-weight:600}
 /* buyer's view: price up = red, price down = green */
-.up{color:var(--red);font-weight:600}.down{color:var(--green);font-weight:600}.flat{color:var(--muted);font-weight:600}
+.up{color:var(--green);font-weight:600}.down{color:var(--red);font-weight:600}.flat{color:var(--muted);font-weight:600}
 
 /* top + header */
 .topbar{background:var(--ink);color:#E7E5E0;font-size:13px}
@@ -125,7 +125,7 @@ summary{cursor:pointer;font-weight:600}
 fieldset{min-width:0}
 .ticker{display:flex!important;flex-wrap:nowrap!important;gap:28px!important;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .ticker a{color:#E7E5E0;text-decoration:none}.ticker b{color:#fff}
-.ticker .up{color:#FCA5A5}.ticker .down{color:#86EFAC}.ticker .flat{color:#C9C5BC}
+.ticker .up{color:#86EFAC}.ticker .down{color:#FCA5A5}.ticker .flat{color:#C9C5BC}
 .wa-cta{min-height:44px;gap:8px;font-size:15px;padding:0 16px}
 .ad{border:1px dashed var(--field);border-radius:12px;min-height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:13px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(28,31,35,.025) 12px 24px)}
 .tool-link{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
