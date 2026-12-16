@@ -6,8 +6,8 @@
    upd / src: بالعربي، والترجمة في UPD_EN و SRC_EN تحت
    ============================================================ */
 window.SITE = {
-  updated: 'الثلاثاء ١٥ ديسمبر ٢٠٢٦',
-  updated_en: 'Tue 15 Dec 2026',
+  updated: 'الأربعاء ١٦ ديسمبر ٢٠٢٦',
+  updated_en: 'Wed 16 Dec 2026',
 
   UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'لم يتأكد': 'Not reconfirmed', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
   SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing', 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء': 'Saudi Contractors Authority — materials price report', 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal — aggregate prices (QPMC framework)' },
@@ -16,21 +16,21 @@ window.SITE = {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', co: 'ezz', price: 43050, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
       { name: 'حديد بشاي (سعر السوق)', name_en: 'Beshay Steel (market price)', co: 'beshay', price: 42300, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 41550, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد المراكبي (أطوال)', name_en: 'El Marakby Steel (bars)', co: 'marakby', price: 42500, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 41550, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد المراكبي (أطوال)', name_en: 'El Marakby Steel (bars)', co: 'marakby', price: 42500, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
       { name: 'حديد الجارحي (سعر السوق)', name_en: 'El Garhy Steel (market price)', co: 'garhy', price: 39500, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
       { name: 'حديد المصريين (سعر السوق)', name_en: 'El Masreyeen Steel (market price)', co: 'masreyeen', price: 42000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
       { name: 'حديد المدينة للصلب (سعر السوق)', lg: 'madina', name_en: 'El Madina Steel (market price)', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 39450, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' }
+      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 39450, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' }
     ]},
     cement: { label: 'الأسمنت', label_en: 'Cement', short: 'أسمنت', short_en: 'Cement', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'أسمنت السويس', name_en: 'Suez Cement', co: 'suezcem', price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت حلوان', lg: 'helwan', name_en: 'Helwan Cement', co: null, price: 4030, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت المخصوص', lg: 'makhsous', name_en: 'El Makhsous Cement', co: null, price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت مصر بني سويف', name_en: 'Misr Beni Suef Cement', co: 'bsuef', price: 3780, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت العسكري', lg: 'askary', name_en: 'El Askary Cement', co: null, price: 3850, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت حلوان', lg: 'helwan', name_en: 'Helwan Cement', co: null, price: 4030, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت المخصوص', lg: 'makhsous', name_en: 'El Makhsous Cement', co: null, price: 3880, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت مصر بني سويف', name_en: 'Misr Beni Suef Cement', co: 'bsuef', price: 3780, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت العسكري', lg: 'askary', name_en: 'El Askary Cement', co: null, price: 3850, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت السويدي', lg: 'sewedy', name_en: 'El Sewedy Cement', co: null, price: 3650, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4057, chg: 1.55, dir: 'd', upd: 'امبارح', src: 'متوسط السوق' }
+      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4119, chg: 1.53, dir: 'u', upd: 'النهارده', src: 'متوسط السوق' }
     ]},
     brick: { label: 'الطوب', label_en: 'Bricks', short: 'طوب', short_en: 'Bricks', unit: 'جنيه / ألف طوبة', unit_en: 'EGP / 1,000 bricks', rows: [
       { name: 'طوب أحمر طفلي مثقب ١٩×٩×٦', lg: 'brick', name_en: 'Hollow clay brick 19×9×6', co: null, price: 3160, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'أسعار السوق (محاجر وتجار)' },
@@ -222,7 +222,7 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [40850, 40850, 40850, 40850, 40850, 40850, 40850, 43050] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [40850, 40850, 40850, 40850, 40850, 40850, 43050, 43050] },
 
   /* ============ تاريخ الأسعار · Price history ============
      قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
