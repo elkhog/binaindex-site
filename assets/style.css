@@ -276,3 +276,7 @@ html[dir=ltr] .tk-track{animation-name:tk-ltr}
 .site-footer .foot-mail{margin-top:2px;max-width:320px;overflow-wrap:anywhere}
 /* article comparison tables wider than a phone screen scroll inside themselves instead of moving the whole page */
 @media (max-width:760px){.prose table:not(.prices):not(.bd){display:block;max-width:100%;overflow-x:auto}}
+/* footer social icons */
+.site-footer a:has(.si){display:inline-flex;align-items:center;gap:8px}
+.site-footer .si{width:18px;height:18px;flex:none;fill:currentColor;opacity:.9}
+.site-footer a:hover .si{opacity:1}
