@@ -105,6 +105,7 @@ ITEMS = {
                ('fred', 'PCOPPUSDM', 'm', 'USD / tonne', 'دولار / طن', 'Copper, monthly average (IMF)', 'متوسط شهري للنحاس (صندوق النقد)')],
     'zinc': [('wm', 'LME_Zn_cash', 'd', 'USD / tonne', 'دولار / طن', 'LME zinc, cash settlement', 'زنك بورصة لندن للمعادن، تسوية نقدية'),
              ('fred', 'PZINCUSDM', 'm', 'USD / tonne', 'دولار / طن', 'Zinc, monthly average (IMF)', 'متوسط شهري للزنك (صندوق النقد)')],
+    'coal': [('fred', 'PCOALAUUSDM', 'm', 'USD / tonne', 'دولار / طن', 'Coal, Australian thermal (IMF)', 'الفحم الحراري الأسترالي (صندوق النقد)')],
     'brent': [('fred', 'DCOILBRENTEU', 'd', 'USD / barrel', 'دولار / برميل', 'Brent crude, Europe spot (EIA)', 'خام برنت، السعر الفوري (إدارة معلومات الطاقة)'),
               ('y', 'BZ=F', 'd', 'USD / barrel', 'دولار / برميل', 'Brent crude futures (ICE)', 'عقود خام برنت الآجلة')],
     'gas': [('fred', 'DHHNGSP', 'd', 'USD / MMBtu', 'دولار / مليون وحدة حرارية', 'Henry Hub natural gas spot (EIA)', 'الغاز الطبيعي هنري هب، السعر الفوري'),
