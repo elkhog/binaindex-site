@@ -1,0 +1,38 @@
+# Daily refresh of assets/inputs.json (input cost index: currencies, scrap, metals, Brent, gas, wood).
+# Fetches published data only (see tools/inputs_fetch.py) and commits the file if it changed.
+name: input-cost-index
+on:
+  schedule:
+    - cron: '0 4 * * *'   # 06:00 Cairo (before the 07:34 price update)
+  workflow_dispatch:
+  push:
+    branches: [claude/inputs-index]
+    paths: [tools/inputs_fetch.py, .github/workflows/inputs.yml]
+permissions:
+  contents: write
+concurrency:
+  group: input-cost-index
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch published data
+        env:
+          INPUTS_RAW_DIR: ${{ github.ref_name != 'main' && 'tools/raw' || '' }}
+        run: python3 tools/inputs_fetch.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/inputs.json
+          [ -d tools/raw ] && git add tools/raw || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Input cost index $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
