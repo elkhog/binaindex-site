@@ -358,7 +358,7 @@
       tip.hidden = false;
       var tw = tip.offsetWidth, left = px + 12 + tw > geo.W ? px - 12 - tw : px + 12;
       tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, geo.y(p.v) - tip.offsetHeight - 8) + 'px';
-      svg.setAttribute('aria-label', L('منحنى تاريخ سعر ', 'Price history chart: ') + name + ' — ' + dateOf(p) + ': ' + fmtv(p.v));
+      svg.setAttribute('aria-label', L('منحنى تاريخ سعر ', 'Price history chart: ') + name + ' | ' + dateOf(p) + ': ' + fmtv(p.v));
     }
     var near = function (cx) { var best = -1, bd = 1e9; geo.vis.forEach(function (p, i) { var dd = Math.abs(geo.x(p.t) - cx); if (dd < bd) { bd = dd; best = i; } }); return best; };
     svg.addEventListener('pointermove', function (e) { var r = svg.getBoundingClientRect(); show(near((e.clientX - r.left) * geo.W / r.width)); });

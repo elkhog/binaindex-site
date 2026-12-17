@@ -92,7 +92,7 @@ def yahoo(sym):
 
 
 SRC = {'fred': fred, 'wm': westmetall, 'y': yahoo}
-SRC_NAME = {'fred': 'FRED — Federal Reserve Bank of St. Louis', 'wm': 'LME cash settlement via Westmetall', 'y': 'Yahoo Finance (CME/ICE futures)'}
+SRC_NAME = {'fred': 'FRED | Federal Reserve Bank of St. Louis', 'wm': 'LME cash settlement via Westmetall', 'y': 'Yahoo Finance (CME/ICE futures)'}
 
 # id: (candidates [(source, code, freq, unit_en, unit_ar, note_en, note_ar)])
 ITEMS = {
