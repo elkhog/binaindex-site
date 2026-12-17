@@ -10,18 +10,27 @@ window.SITE = {
   updated_en: 'Thu 17 Dec 2026',
 
   UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'لم يتأكد': 'Not reconfirmed', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
-  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار | الهيئة العامة للإحصاء': 'Average prices | GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج | استطلاع الموردين والمقاولين': 'Al Khaleej | suppliers and contractors survey', 'كالانيش (Kallanish) | تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء | وزارة الإسكان': 'Building materials bulletin | Ministry of Housing', 'ملحق النشرة (المواد الحديثة) | وزارة الإسكان': 'Bulletin supplement (modern materials) | Ministry of Housing', 'هيئة المقاولين السعودية | تقرير أسعار مواد البناء': 'Saudi Contractors Authority | materials price report', 'أشغال | أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal | aggregate prices (QPMC framework)' },
+  SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار | الهيئة العامة للإحصاء': 'Average prices | GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج | استطلاع الموردين والمقاولين': 'Al Khaleej | suppliers and contractors survey', 'كالانيش (Kallanish) | تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء | وزارة الإسكان': 'Building materials bulletin | Ministry of Housing', 'ملحق النشرة (المواد الحديثة) | وزارة الإسكان': 'Bulletin supplement (modern materials) | Ministry of Housing', 'هيئة المقاولين السعودية | تقرير أسعار مواد البناء': 'Saudi Contractors Authority | materials price report', 'أشغال | أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal | aggregate prices (QPMC framework)', 'اليوم السابع | تسليم أرض المصنع': 'Youm7 | ex-factory delivery', 'بي تك (B.TECH) | سعر البيع المعلن': 'B.TECH | advertised selling price', '2B | سعر البيع المعلن': '2B | advertised selling price', 'المشرقي للسيراميك | سعر البيع المعلن': 'El Mashreqy Ceramics | advertised selling price' },
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
-      { name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', co: 'ezz', price: 43050, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد بشاي (سعر السوق)', name_en: 'Beshay Steel (market price)', co: 'beshay', price: 42300, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 41550, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد المراكبي (أطوال)', name_en: 'El Marakby Steel (bars)', co: 'marakby', price: 42500, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
-      { name: 'حديد الجارحي (سعر السوق)', name_en: 'El Garhy Steel (market price)', co: 'garhy', price: 39500, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد المصريين (سعر السوق)', name_en: 'El Masreyeen Steel (market price)', co: 'masreyeen', price: 42000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد المدينة للصلب (سعر السوق)', lg: 'madina', name_en: 'El Madina Steel (market price)', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
-      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 39450, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' }
+      { name: 'حديد عز الدخيلة | أطوال', name_en: 'Ezz Dekheila | straight bars', co: 'ezz', price: 40850, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد بشاي', name_en: 'Beshay Steel', co: 'beshay', price: 40200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 39950, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد المراكبي | أطوال مواصفة', name_en: 'El Marakby | straight bars (to spec)', co: 'marakby', price: 39800, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد الجارحي', name_en: 'El Garhy Steel', co: 'garhy', price: 39200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد المصريين', name_en: 'El Masreyeen Steel', co: 'masreyeen', price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد المدينة للصلب', lg: 'madina', name_en: 'El Madina Steel', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 36500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد عز الدخيلة | لفائف', name_en: 'Ezz Dekheila | coils', co: 'ezz', price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد المراكبي | لفائف', name_en: 'El Marakby | coils', co: 'marakby', price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد الجيوشي | مواصفة DWR', lg: 'gioushy', name_en: 'El Geyoushy | DWR spec', co: null, price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد المعادي | مواصفة DWR', name_en: 'El Maadi Steel | DWR spec', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد النوبارية', name_en: 'El Nubaria Steel', co: null, price: 37000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'العربية للصلب', name_en: 'Al Arabia Steel', co: null, price: 36200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد عنتر', name_en: 'Antar Steel', co: null, price: 36100, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'مصر ستيل', name_en: 'Misr Steel', co: null, price: 36000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد العلا', name_en: 'El Ola Steel', co: null, price: 35700, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' }
     ]},
     cement: { label: 'الأسمنت', label_en: 'Cement', short: 'أسمنت', short_en: 'Cement', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'أسمنت السويس', name_en: 'Suez Cement', co: 'suezcem', price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
@@ -81,6 +90,45 @@ window.SITE = {
         { label: 'الزجاج', label_en: 'Glass', unit: 'جنيه / م²', unit_en: 'EGP / m²', rows: [
           { name: 'زجاج شفاف ٦ مم', name_en: 'Clear glass 6 mm', price: 661, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء | وزارة الإسكان' },
           { name: 'زجاج سيكوريت شفاف ٦ مم', name_en: 'Toughened clear glass 6 mm', price: 798, chg: 0, dir: 'f', upd: 'يوليو ٢٠٢٦', src: 'نشرة أسعار مواد البناء | وزارة الإسكان' }
+        ]}
+    ]},
+
+  /* ============ التكييفات · Air conditioners (Egypt) — سعر البيع المعلن عند موزعين معتمدين، شامل الضريبة ومن غير التركيب. مفيش سعر أرض مصنع منشور للتكييفات ============ */
+  ac: { name: 'التكييفات', name_en: 'Air conditioners', cur: 'جنيه', cur_en: 'EGP', period: 'ديسمبر ٢٠٢٦', period_en: 'December 2026',
+    groups: [
+        { label: 'تكييف سبليت ١٫٥ حصان بارد/ساخن (١٢ ألف وحدة)', label_en: 'Split AC 1.5 HP cool/heat (12,000 BTU)', unit: 'جنيه / جهاز', unit_en: 'EGP / unit', rows: [
+          { name: 'كاريير أوبتيماكس برو 53QHCT12N | عادي', name_en: 'Carrier Optimax Pro 53QHCT12N | non-inverter', price: 26985, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: '2B | سعر البيع المعلن' },
+          { name: 'شارب AY-AP12ZHE | عادي', name_en: 'Sharp AY-AP12ZHE | non-inverter', price: 28390, chg: null, dir: 'f', upd: 'أكتوبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' },
+          { name: 'إل جي DualCool S4-W12JA2MA | إنفرتر', name_en: 'LG DualCool S4-W12JA2MA | inverter', price: 31288, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' }
+        ]},
+        { label: 'تكييف سبليت ٢٫٢٥ حصان بارد/ساخن (١٨ ألف وحدة)', label_en: 'Split AC 2.25 HP cool/heat (18,000 BTU)', unit: 'جنيه / جهاز', unit_en: 'EGP / unit', rows: [
+          { name: 'كاريير أوبتيماكس QHCT18N | عادي', name_en: 'Carrier Optimax QHCT18N | non-inverter', price: 40348, chg: null, dir: 'f', upd: 'أكتوبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' },
+          { name: 'شارب AY-AP18ZHE | عادي', name_en: 'Sharp AY-AP18ZHE | non-inverter', price: 43458, chg: null, dir: 'f', upd: 'أكتوبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' },
+          { name: 'إل جي DualCool S4-W18KL2MA | إنفرتر', name_en: 'LG DualCool S4-W18KL2MA | inverter', price: 48199, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' }
+        ]},
+        { label: 'تكييف سبليت ٣ حصان بارد/ساخن (٢٤ ألف وحدة)', label_en: 'Split AC 3 HP cool/heat (24,000 BTU)', unit: 'جنيه / جهاز', unit_en: 'EGP / unit', rows: [
+          { name: 'كاريير 38QHCT24 | عادي', name_en: 'Carrier 38QHCT24 | non-inverter', price: 43999, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' },
+          { name: 'إل جي DualCool S4-W24K22ME | إنفرتر', name_en: 'LG DualCool S4-W24K22ME | inverter', price: 52710, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'بي تك (B.TECH) | سعر البيع المعلن' }
+        ]}
+    ]},
+
+  /* ============ الأدوات الصحية · Sanitary ware (Egypt) — سعر البيع المعلن في معارض المشرقي، الأبيض، من غير التركيب ============ */
+  sanitary: { name: 'الأدوات الصحية', name_en: 'Sanitary ware', cur: 'جنيه', cur_en: 'EGP', period: 'ديسمبر ٢٠٢٦', period_en: 'December 2026',
+    groups: [
+        { label: 'أطقم حمام (قاعدة + حوض) أبيض', label_en: 'Bathroom sets (toilet + basin), white', unit: 'جنيه / طقم', unit_en: 'EGP / set', rows: [
+          { name: 'إيديال ستاندرد Space | حوض ٥٥ سم | معلّق', name_en: 'Ideal Standard Space | 55 cm basin | wall-hung', price: 6189, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'إيديال ستاندرد Plan | حوض ٦٥ سم | عمود طويل', name_en: 'Ideal Standard Plan | 65 cm basin | full pedestal', price: 7966, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'ديورافيت D-Code Plus | حوض ٥٠ سم', name_en: 'Duravit D-Code Plus | 50 cm basin', price: 10590, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'ديورافيت D-Code Plus | حوض ٤٥ سم | معلّق', name_en: 'Duravit D-Code Plus | 45 cm basin | wall-hung', price: 11855, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'ديورافيت DuraStyle | حوض ٦٠ سم | معلّق', name_en: 'Duravit DuraStyle | 60 cm basin | wall-hung', price: 16895, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'روكا New Gap | حوض ٦٥ سم', name_en: 'Roca New Gap | 65 cm basin', price: 10969, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'روكا Gap | حوض ٦٥ سم | عمود طويل', name_en: 'Roca Gap | 65 cm basin | full pedestal', price: 11099, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'روكا Meridian | حوض ٦٥ سم', name_en: 'Roca Meridian | 65 cm basin', price: 13532, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' }
+        ]},
+        { label: 'قواعد وخزانات دفن أبيض', label_en: 'Toilets and concealed cisterns, white', unit: 'جنيه / قطعة', unit_en: 'EGP / piece', rows: [
+          { name: 'قاعدة معلّقة ديورافيت DuraStyle ٣٧×٦٢ سم', name_en: 'Duravit DuraStyle wall-hung toilet 37×62 cm', price: 7900, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'خزان دفن ديورافيت + قاعدة معلّقة D-Neo بغطاء هادئ', name_en: 'Duravit concealed cistern + D-Neo wall-hung toilet, soft-close', price: 14825, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' },
+          { name: 'قاعدة كومبينيشن ديورافيت DuraStyle Comfort بغطاء هادئ', name_en: 'Duravit DuraStyle Comfort close-coupled toilet, soft-close', price: 15140, chg: null, dir: 'f', upd: 'ديسمبر ٢٠٢٦', src: 'المشرقي للسيراميك | سعر البيع المعلن' }
         ]}
     ]},
 

@@ -216,7 +216,7 @@
     var only = box.getAttribute('data-g'), c = G[id];
     box.innerHTML = groupsHtml(only ? { groups: (c.groups || []).filter(function (g) { return g.id === only; }) } : c);
   });
-  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if (k === 'modern' && S.modern) box.innerHTML = groupsHtml(S.modern); });
+  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary') && S[k]) box.innerHTML = groupsHtml(S[k]); });
   $$('[data-gulf-list]').forEach(function (el) {
     var G = S.gulf || {};
     el.innerHTML = Object.keys(G).map(function (k) {
@@ -279,7 +279,7 @@
   var nice = function (x) { var p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
   function histSeries(key, rows) {
     var h = own(HIST, key) ? HIST[key] : null, ref = rows && rows[0];
-    if (h && h.ref && rows) rows.forEach(function (r, i) { if ((h.ref.co && r.co === h.ref.co) || h.ref.i === i) ref = r; });
+    if (h && h.ref && rows) { var got = false; rows.forEach(function (r, i) { if (!got && ((h.ref.co && r.co === h.ref.co) || h.ref.i === i)) { ref = r; got = true; } }); }
     var pts = h ? h.pts.map(function (p) { return { t: Date.parse(p[0] + 'T00:00:00Z'), v: p[1], u: p[2] }; }) : [];
     /* the table moved but the log was not updated yet: end the line on the table's price, labelled with the table's update date */
     if (pts.length && ref && typeof ref.price === 'number' && pts[pts.length - 1].v !== ref.price) {
@@ -441,7 +441,7 @@
   var co = $('[data-companies]');
   if (co) {
     var cf = 'all', clabels = { all: L('الكل', 'All'), steel: L('حديد', 'Steel'), cement: L('أسمنت', 'Cement') };
-    var priceOf = function (id) { var hit = null; KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) { if (r.co === id) hit = r; }); }); return hit; };
+    var priceOf = function (id) { var hit = null; KEYS.forEach(function (k) { S.prices[k].rows.forEach(function (r) { if (!hit && r.co === id) hit = r; }); }); return hit; };
     function renderCo() {
       $('[data-co-chips]').innerHTML = Object.keys(clabels).map(function (k) { return '<button type="button" class="chip' + (k === cf ? ' active' : '') + '" data-k="' + safe(k) + '">' + clabels[k] + '</button>'; }).join('');
       co.innerHTML = S.companies.filter(function (c) { return cf === 'all' || c.k === cf; }).map(function (c) {
