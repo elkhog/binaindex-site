@@ -6,8 +6,8 @@
    upd / src: بالعربي، والترجمة في UPD_EN و SRC_EN تحت
    ============================================================ */
 window.SITE = {
-  updated: 'الأربعاء ١٦ ديسمبر ٢٠٢٦',
-  updated_en: 'Wed 16 Dec 2026',
+  updated: 'الخميس ١٧ ديسمبر ٢٠٢٦',
+  updated_en: 'Thu 17 Dec 2026',
 
   UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'لم يتأكد': 'Not reconfirmed', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
   SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار — الهيئة العامة للإحصاء': 'Average prices — GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج — استطلاع الموردين والمقاولين': 'Al Khaleej — suppliers and contractors survey', 'كالانيش (Kallanish) — تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء — وزارة الإسكان': 'Building materials bulletin — Ministry of Housing', 'ملحق النشرة (المواد الحديثة) — وزارة الإسكان': 'Bulletin supplement (modern materials) — Ministry of Housing', 'هيئة المقاولين السعودية — تقرير أسعار مواد البناء': 'Saudi Contractors Authority — materials price report', 'أشغال — أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal — aggregate prices (QPMC framework)' },
@@ -28,9 +28,9 @@ window.SITE = {
       { name: 'أسمنت حلوان', lg: 'helwan', name_en: 'Helwan Cement', co: null, price: 4030, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت المخصوص', lg: 'makhsous', name_en: 'El Makhsous Cement', co: null, price: 3880, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت مصر بني سويف', name_en: 'Misr Beni Suef Cement', co: 'bsuef', price: 3780, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت العسكري', lg: 'askary', name_en: 'El Askary Cement', co: null, price: 3850, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'قائمة أسعار الشركة' },
+      { name: 'أسمنت العسكري', lg: 'askary', name_en: 'El Askary Cement', co: null, price: 3850, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
       { name: 'أسمنت السويدي', lg: 'sewedy', name_en: 'El Sewedy Cement', co: null, price: 3650, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
-      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4119, chg: 1.53, dir: 'u', upd: 'النهارده', src: 'متوسط السوق' }
+      { name: 'أسمنت رمادي (متوسط السوق)', lg: 'grey', name_en: 'Grey cement (market average)', co: null, price: 4119, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' }
     ]},
     brick: { label: 'الطوب', label_en: 'Bricks', short: 'طوب', short_en: 'Bricks', unit: 'جنيه / ألف طوبة', unit_en: 'EGP / 1,000 bricks', rows: [
       { name: 'طوب أحمر طفلي مثقب ١٩×٩×٦', lg: 'brick', name_en: 'Hollow clay brick 19×9×6', co: null, price: 3160, chg: 0, dir: 'f', upd: 'لم يتأكد', src: 'أسعار السوق (محاجر وتجار)' },
