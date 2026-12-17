@@ -1,5 +1,5 @@
 /* يخلي الموقع يشتغل كتطبيق ويفتح حتى لو النت ضعيف. غيّر رقم النسخة لما تعدّل الملفات. */
-var CACHE = 'bina-v7';
+var CACHE = 'bina-v8';
 var FILES = ['index.html', 'prices.html', 'calculators.html', 'companies.html', 'blog.html', 'app.html', 'en/index.html', 'en/prices.html', 'en/calculators.html',
   'assets/style.css', 'assets/fonts.css', 'assets/app.js', 'assets/data.js', 'assets/icon-192.png', 'manifest.json'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
