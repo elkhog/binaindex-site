@@ -10,7 +10,7 @@ self.addEventListener('fetch', function (e) {
   /* بنتعامل بس مع طلبات GET من نفس الموقع. أي حاجة من برّه (جوجل، ميتا، تيك توك، الخطوط) بتعدّي من غير ما نخزّنها */
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   /* ملفات الأسعار والتصميم: نسأل السيرفر كل مرة لو فيه نسخة أحدث، ومانستناش كاش المتصفح (١٠ دقايق) */
-  var fresh = /\/(assets\/(data|app)\.js|assets\/style\.css|prices\.json)$/.test(new URL(req.url).pathname);
+  var fresh = /\/(assets\/(data|app)\.js|assets\/style\.css|assets\/inputs\.json|prices\.json)$/.test(new URL(req.url).pathname);
   e.respondWith((fresh ? fetch(req.url, { cache: 'no-cache' }) : fetch(req)).then(function (r) {
     /* بنخزّن الردود السليمة بس (200 من نفس الموقع)، عشان صفحة خطأ ما تتحفظش مكان الصفحة الحقيقية */
     if (r && r.ok && r.type === 'basic') { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }

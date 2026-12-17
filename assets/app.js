@@ -736,3 +736,96 @@
     location.href = p + m[2];
   });
 })();
+
+/* input cost index [data-inputs="eg|sa|ae|kw|qa|bh"]: exchange rates and world prices of what factories buy (scrap, metals, energy, wood).
+   Reads assets/inputs.json, which .github/workflows/inputs.yml refreshes every morning from the publishers (see tools/inputs_fetch.py).
+   Nothing here is typed by hand: a card is drawn only when the file has readings for it, and the note under the cards is built from those readings. */
+(function () {
+  var boxes = [].slice.call(document.querySelectorAll('[data-inputs]'));
+  if (!boxes.length || !window.fetch) return;
+  var EN = document.documentElement.lang === 'en';
+  var sc = document.querySelector('script[src*="app.js"]');
+  var url = sc ? sc.src.replace(/app\.js(\?.*)?$/, 'inputs.json') : 'assets/inputs.json';
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var adig = function (n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); };
+  var MON = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var dlab = function (iso, monthly) { var d = new Date(iso + 'T00:00:00Z'); return monthly ? MON[d.getUTCMonth()] + ' ' + adig(d.getUTCFullYear()) : adig(d.getUTCDate()) + ' ' + MON[d.getUTCMonth()]; };
+  var nf = function (v) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: v < 20 ? 2 : v < 1000 ? 1 : 0, maximumFractionDigits: v < 20 ? (v < 1 ? 4 : 3) : v < 1000 ? 1 : 0 }); };
+  var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  var CUR = { eg: ['egp', 'جنيه', 'EGP'], sa: ['sar', 'ريال', 'SAR'], ae: ['aed', 'درهم', 'AED'], kw: ['kwd', 'دينار', 'KWD'], qa: ['qar', 'ريال', 'QAR'], bh: ['bhd', 'دينار', 'BHD'], om: ['omr', 'ريال', 'OMR'] };
+  var NAME = {
+    scrap: ['الخردة', 'Steel scrap'], iron_ore: ['خام الحديد', 'Iron ore'], hrc: ['الصاج المدرفل', 'Hot-rolled coil'],
+    aluminium: ['الألومنيوم', 'Aluminium'], copper: ['النحاس', 'Copper'], zinc: ['الزنك', 'Zinc'],
+    coal: ['الفحم', 'Coal'], brent: ['خام برنت', 'Brent crude'], gas: ['الغاز الطبيعي', 'Natural gas'], wood: ['الخشب', 'Lumber']
+  };
+  var ORDER = ['scrap', 'iron_ore', 'hrc', 'aluminium', 'copper', 'zinc', 'coal', 'brent', 'gas', 'wood'];
+  var PER = [[30, 'شهر', 'شهر', '1 month'], [90, '٣ شهور', '٣ أشهر', '3 months'], [180, '٦ شهور', '٦ أشهر', '6 months']];
+
+  function since(pts, days) { /* readings from `days` ago until the last one; the change compares with the last reading on/before the start */
+    if (!pts.length) return { pts: [], pct: null };
+    var end = Date.parse(pts[pts.length - 1][0]), start = end - days * 864e5, base = null, vis = [];
+    pts.forEach(function (p) { var t = Date.parse(p[0]); if (t <= start) base = p; else vis.push(p); });
+    if (base) vis.unshift(base);
+    var a = vis[0][1], b = vis[vis.length - 1][1];
+    return { pts: vis, pct: vis.length > 1 && a ? (b - a) / a * 100 : null };
+  }
+  function spark(pts, cls) {
+    if (pts.length < 2) return '';
+    var vs = pts.map(function (p) { return p[1]; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), sp = (mx - mn) || 1;
+    var t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]) || t0 + 1;
+    var xy = pts.map(function (p) { return ((Date.parse(p[0]) - t0) / ((t1 - t0) || 1) * 100).toFixed(2) + ',' + (27 - (p[1] - mn) / sp * 24).toFixed(2); });
+    var col = cls === 'up' ? 'var(--red)' : cls === 'dn' ? 'var(--green)' : 'var(--muted2)';
+    return '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" dir="ltr"><polyline points="' + xy.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  var cls = function (p) { return p == null ? 'fl' : p >= 0.5 ? 'up' : p <= -0.5 ? 'dn' : 'fl'; };
+  var pctTxt = function (p) { return p == null ? '—' : '<bdi dir="ltr">' + (p > 0 ? '▲ +' : p < 0 ? '▼ −' : '') + Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0) + '%</bdi>'; };
+
+  function render(box, D, days) {
+    var cc = box.getAttribute('data-inputs'), MSA = cc !== 'eg', L = function (eg, msa, en) { return EN ? en : (MSA ? msa : eg); };
+    var cur = CUR[cc] || CUR.eg, fx = (D.fx || {})[cur[0]] || {}, items = D.items || {}, cards = [], ch = {};
+    ['usd', 'eur'].forEach(function (b) {
+      var pts = fx[b] || []; if (pts.length < 2) return;
+      var s = since(pts, days), last = pts[pts.length - 1], k = cls(s.pct); ch[b] = s.pct;
+      cards.push('<div class="inp"><h3>' + (b === 'usd' ? L('الدولار الأمريكي', 'الدولار الأمريكي', 'US dollar') : L('اليورو', 'اليورو', 'Euro')) + '</h3>' +
+        '<div class="v"><b>' + nf(last[1]) + '</b><span class="ch ' + k + '">' + pctTxt(s.pct) + '</span></div>' +
+        '<span class="u">' + (EN ? cur[2] + ' per 1 ' + b.toUpperCase() : cur[1] + ' ' + L('لكل', 'لكل', '') + ' ' + (b === 'usd' ? 'دولار' : 'يورو')) + '</span>' +
+        spark(s.pts, k) + '<span class="meta">' + L('سعر السوق', 'سعر السوق', 'Market rate') + ' · ' + dlab(last[0]) + '</span></div>');
+    });
+    ORDER.forEach(function (key) {
+      var it = items[key]; if (!it || !it.pts || it.pts.length < 2) return;
+      var m = it.freq === 'm', s = since(it.pts, m ? Math.max(days, 35) : days), sp = m ? since(it.pts, Math.max(days, 186)) : s, last = it.pts[it.pts.length - 1], k = cls(s.pct); ch[key] = s.pct;
+      cards.push('<div class="inp"><h3>' + esc(NAME[key][EN ? 1 : 0]) + (m ? '<small>' + L('شهري', 'شهري', 'monthly') + '</small>' : '') + '</h3>' +
+        '<div class="v"><b>' + nf(last[1]) + '</b><span class="ch ' + k + '">' + pctTxt(s.pct) + '</span></div>' +
+        '<span class="u">' + esc(EN ? it.unit : it.unit_ar) + '</span>' + spark(sp.pts, k) +
+        '<span class="meta">' + esc(EN ? it.note : it.note_ar) + ' · ' + dlab(last[0], m) + (it.stale ? ' · ' + L('مستني تحديث المصدر', 'بانتظار تحديث المصدر', 'awaiting source update') : '') +
+        ' · <a href="' + esc(it.url) + '" target="_blank" rel="noopener nofollow">' + esc(host(it.url)) + '</a></span></div>');
+    });
+    if (!cards.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var dir = function (p) { return p == null ? null : p >= 2 ? 1 : p <= -2 ? -1 : 0; };
+    var pv = function (key) { var p = ch[key]; return p == null ? '' : esc(NAME[key] ? NAME[key][EN ? 1 : 0] : '') + ' <bdi dir="ltr">' + (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(1) + '%</bdi>'; };
+    var word = function (d) { return d === 2 ? L('متباينة', 'متباينة', 'mixed') : d === 1 ? L('طالعة', 'في ارتفاع', 'rising') : d === -1 ? L('نازلة', 'في انخفاض', 'falling') : L('مستقرة تقريبًا', 'مستقرة تقريبًا', 'roughly flat'); };
+    var avg = function (ks) { var a = ks.filter(function (k) { return ch[k] != null; }), ds = a.map(function (k) { return dir(ch[k]); }); return a.length ? { d: ds.indexOf(1) >= 0 && ds.indexOf(-1) >= 0 ? 2 : ds.indexOf(1) >= 0 ? 1 : ds.indexOf(-1) >= 0 ? -1 : 0, list: a.map(pv).join(EN ? ', ' : '، ') } : null; };
+    var lines = [], st = avg(['scrap', 'iron_ore', 'hrc']), en = avg(['coal', 'gas', 'brent']), al = avg(['aluminium']), cu = avg(['copper', 'zinc']);
+    if (st) lines.push(L('<b>الحديد:</b> مدخلاته ' + word(st.d) + ' (' + st.list + ').', '<b>الحديد:</b> مدخلاته ' + word(st.d) + ' (' + st.list + ').', '<b>Rebar:</b> its inputs are ' + word(st.d) + ' (' + st.list + ').'));
+    if (en) lines.push(L('<b>الطاقة (للأسمنت والحديد):</b> ' + word(en.d) + ' (' + en.list + ').', '<b>الطاقة (للأسمنت والحديد):</b> ' + word(en.d) + ' (' + en.list + ').', '<b>Energy (for cement and steel):</b> ' + word(en.d) + ' (' + en.list + ').'));
+    if (al) lines.push(L('<b>قطاعات الألومنيوم:</b> المعدن ' + word(al.d) + ' (' + al.list + ').', '<b>قطاعات الألمنيوم:</b> المعدن ' + word(al.d) + ' (' + al.list + ').', '<b>Aluminium sections:</b> the metal is ' + word(al.d) + ' (' + al.list + ').'));
+    if (cu) lines.push(L('<b>الكابلات والصاج المجلفن:</b> ' + word(cu.d) + ' (' + cu.list + ').', '<b>الكابلات والصاج المجلفن:</b> ' + word(cu.d) + ' (' + cu.list + ').', '<b>Cables and galvanised sheet:</b> ' + word(cu.d) + ' (' + cu.list + ').'));
+    var fxl = ch.usd == null ? '' : MSA
+      ? L('', 'العملة المحلية مربوطة بالدولار، فتغيّر الأسعار العالمية ينتقل إلى السعر المحلي كما هو تقريبًا؛ وارتفاع اليورو يرفع كلفة ما يُستورد من أوروبا.', 'The local currency is pegged to the dollar, so world price moves pass through almost one-to-one; a stronger euro raises the cost of imports from Europe.')
+      : L('الدولار ' + (['نازل', 'ثابت تقريبًا', 'طالع'])[dir(ch.usd) + 1] + ' قصاد الجنيه (<bdi dir="ltr">' + (ch.usd > 0 ? '+' : ch.usd < 0 ? '−' : '') + Math.abs(ch.usd).toFixed(1) + '%</bdi>)، وده بيضاعف أو بيقلل أثر الأسعار العالمية على المصانع اللي بتستورد خردة وبليت وألومنيوم.', '', 'The dollar is ' + word(dir(ch.usd)) + ' against the pound (<bdi dir="ltr">' + (ch.usd > 0 ? '+' : ch.usd < 0 ? '−' : '') + Math.abs(ch.usd).toFixed(1) + '%</bdi>), which amplifies or softens world prices for mills that import scrap, billets and aluminium.');
+    var per = PER.filter(function (p) { return p[0] === days; })[0];
+    box.innerHTML = '<div class="sec-head"><div><h2>' + L('مؤشر مدخلات البناء', 'مؤشر مدخلات البناء', 'Building input cost index') + '</h2>' +
+      '<p class="muted2" style="margin:4px 0 0;font-size:14px">' + L('الأسعار العالمية والعملة اللي بتحدد تكلفة الطن على المصنع', 'الأسعار العالمية وسعر الصرف التي تحدد تكلفة الطن على المصنع', 'World prices and exchange rates behind what a tonne costs the factory') + '</p></div>' +
+      '<div class="chips" role="group" aria-label="' + L('المدة', 'المدة', 'Period') + '">' + PER.map(function (p) { return '<button type="button" class="chip' + (p[0] === days ? ' active' : '') + '" data-d="' + p[0] + '" aria-pressed="' + (p[0] === days) + '" style="min-height:36px">' + (EN ? p[3] : (MSA ? p[2] : p[1])) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="inp-grid">' + cards.join('') + '</div>' +
+      '<div class="inp-note"><p><b>' + L('يعني إيه ده لأسعار ', 'ماذا يعني ذلك للأسعار في ', 'What it means for prices in ') + esc(L('مصر', ({ sa: 'السعودية', ae: 'الإمارات', kw: 'الكويت', qa: 'قطر', bh: 'البحرين', om: 'عُمان' })[cc] || '', ({ eg: 'Egypt', sa: 'Saudi Arabia', ae: 'the UAE', kw: 'Kuwait', qa: 'Qatar', bh: 'Bahrain', om: 'Oman' })[cc] || '')) +
+      L('؟', '؟', '?') + '</b> ' + L('خلال آخر ', 'خلال آخر ', 'Over the last ') + (EN ? per[3] : (MSA ? per[2] : per[1])) + L(' (المؤشرات الشهرية: مقارنة بالشهر اللي قبله على الأقل)', ' (المؤشرات الشهرية: مقارنة بالشهر السابق على الأقل)', ' (monthly series: against at least the previous month)') + ':</p>' + (fxl ? '<p>' + fxl + '</p>' : '') + lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') +
+      '<p class="muted2" style="font-size:13px">' + L('ده مش توقع لسعر بكرة: المصانع بتعدّل قوايمها بعد أسابيع وعلى حسب المخزون والعقود. الأحمر = تكلفة طالعة، والأخضر = نازلة.', 'هذا ليس توقعًا لسعر الغد: تعدّل المصانع قوائمها بعد أسابيع وحسب المخزون والعقود. الأحمر = كلفة مرتفعة، والأخضر = منخفضة.', 'This is not a forecast: factories adjust their lists weeks later, depending on stock and contracts. Red = cost rising, green = falling.') + '</p></div>' +
+      '<p class="inp-foot">' + L('المصادر: ', 'المصادر: ', 'Sources: ') + 'FRED (St. Louis Fed: EIA, IMF, BLS), LME via Westmetall, Yahoo Finance (CME), ' + L('أسعار الصرف من ', 'أسعار الصرف من ', 'exchange rates from ') + '<a href="' + esc(D.fx_url || '#') + '" target="_blank" rel="noopener nofollow">currency-api</a>. ' +
+      L('بتتحدث أوتوماتيك كل يوم الساعة ٦ الصبح بتوقيت القاهرة من المصدر مباشرة، من غير ما حد يكتب رقم بإيده. آخر تحديث: ', 'تُحدَّث تلقائيًا كل يوم الساعة ٦ صباحًا بتوقيت القاهرة من المصدر مباشرة، دون إدخال يدوي. آخر تحديث: ', 'Refreshed automatically every day at 06:00 Cairo time straight from the source, with no figures typed by hand. Last update: ') +
+      '<bdi dir="ltr">' + esc(String(D.updated || '').slice(0, 10)) + '</bdi></p>';
+    [].slice.call(box.querySelectorAll('[data-d]')).forEach(function (b) { b.addEventListener('click', function () { render(box, D, +b.getAttribute('data-d')); }); });
+  }
+  fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (D) { if (D) boxes.forEach(function (b) { render(b, D, 30); }); }).catch(function () {});
+})();
