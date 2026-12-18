@@ -270,7 +270,7 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 43050, 43050, 43050] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 43050, 43050, 40850] },
 
   /* ============ تاريخ الأسعار · Price history ============
      قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
@@ -286,7 +286,8 @@ window.SITE = {
       ['2026-10-25', 42050, 'https://amwalalghad.com/2026/10/24/%D8%B4%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%AA%D8%B1%D9%81%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-1200-%D8%AC%D9%86%D9%8A%D9%87-%D9%84%D9%84%D8%B7%D9%86-%D8%A8/'],
       ['2026-11-09', 43050, 'https://www.shorouknews.com/news/view.aspx?cdate=09112026&id=4542a2eb-948e-4074-a56b-e485a36da39b'],
       ['2026-12-14', 43050, 'https://www.egyin.com/article/166580/%D8%AD%D8%AF%D9%8A%D8%AF-%D8%B9%D8%B2-%D8%B9%D9%86%D8%AF-44-6-%D8%A3%D9%84%D9%81-%D8%AC%D9%86%D9%8A%D9%87'],
-      ['2026-12-16', 43050, null]
+      ['2026-12-16', 43050, null],
+      ['2026-12-18', 40850, 'https://www.youm7.com/story/2026/12/18/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9-18-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D9%84%D8%AF%D9%89-%D8%A7%D9%84%D9%85%D9%88%D8%B2%D8%B9%D9%8A%D9%86/7659290']
     ]},
     cement: { ref: { co: 'suezcem' }, name: 'أسمنت السويس', name_en: 'Suez Cement', pts: [
       ['2026-11-05', 3880, 'https://www.banker.news/158997'],
