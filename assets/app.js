@@ -54,6 +54,29 @@
   var LOGO = {}; (S.companies || []).forEach(function (c) { if (c.logo) LOGO[c.id] = c.logo; }); Object.keys(S.logos || {}).forEach(function (k) { LOGO[k] = S.logos[k]; });
   var logo = function (id, sz) { return id && own(LOGO, id) ? '<img class="co-logo" src="' + PRE + 'assets/logos/' + safe(LOGO[id]) + '" alt="" width="' + sz + '" height="' + sz + '" loading="lazy" style="width:' + sz + 'px;height:' + sz + 'px">' : ''; };
 
+  /* home = country picker (html[data-home]); country page = material picker (html[data-hub="eg|sa|..."]) */
+  var HOME = document.documentElement.hasAttribute('data-home'), HUB = document.documentElement.getAttribute('data-hub');
+  (function () {
+    var KEY = 'bina_country', last = null;
+    if (HUB) { try { localStorage.setItem(KEY, HUB); } catch (e) {} }
+    if (HOME) {
+      try { last = localStorage.getItem(KEY); } catch (e) {}
+      var el = /^[a-z]{2}$/.test(last || '') && $('.pick[data-cc="' + last + '"]');
+      if (el) { el.classList.add('pick-last'); $('small', el).textContent = L('آخر اختيار لك', 'Your last choice'); }
+    }
+    /* price range under each material: lowest and highest published price of the group */
+    $$('[data-range]').forEach(function (el) {
+      var p = el.getAttribute('data-range').split(':'), g = null;
+      if (p[0] === 'eg') g = own(S.prices, p[1]) ? S.prices[p[1]] : null;
+      else if (own(S.gulf || {}, p[0])) g = (S.gulf[p[0]].groups || []).filter(function (x) { return x.id === p[1]; })[0];
+      if (!g || !g.rows || !g.rows.length || String(g.unit).indexOf('/') < 0) return;
+      var v = []; g.rows.forEach(function (r) { [r.price, r.price_max].forEach(function (n) { if (typeof n === 'number') v.push(n); }); });
+      if (!v.length) return;
+      var f = function (n) { return n.toLocaleString('en-US', { maximumFractionDigits: n < 1000 ? 2 : 0 }); }, lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+      el.innerHTML = '<bdi dir="ltr">' + f(lo) + (hi > lo ? ' – ' + f(hi) : '') + '</bdi> ' + esc(T(g, 'unit'));
+    });
+  })();
+
   function chg(r) {
     if (r.dir === 'f' || !r.chg) return '<span class="flat">' + L('ثابت', 'Unchanged') + '</span>';
     var v = '<bdi dir="ltr">' + Math.abs(r.chg).toFixed(2) + '%</bdi>';
@@ -112,13 +135,13 @@
   (function () {
     var G = S.gulf || {};
     if (!Object.keys(G).length) return;
-    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (/\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
+    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (HOME || /\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
     var list = [{ k: 'eg', name: 'مصر', name_en: 'Egypt' }].concat(['sa', 'ae', 'kw', 'qa', 'bh', 'om'].filter(function (k) { return own(G, k); }).map(function (k) { return { k: k, name: G[k].name, name_en: G[k].name_en, soon: G[k].soon }; }));
     var links = function (cls) {
       return list.map(function (c) {
         var label = flag(c.k) + '<span>' + esc(L(c.name, c.name_en)) + '</span>';
         if (c.soon) return '<span class="' + cls + ' cty-soon">' + label + ' <small>' + L('قريبًا', 'soon') + '</small></span>';
-        var href = c.k === 'eg' ? (UP || './') : UP + safe(c.k) + '/';
+        var href = c.k === 'eg' ? UP + 'egypt' : UP + safe(c.k) + '/';
         return '<a class="' + cls + '" href="' + href + '"' + (c.k === here ? ' aria-current="page"' : '') + '>' + label + '</a>';
       }).join('') + '<a class="' + cls + ' cty-all" href="' + UP + 'gulf">' + L('كل الدول', 'All countries') + '</a>';
     };
@@ -178,8 +201,8 @@
   /* country switcher: a strip of flags under the header on every page, so a visitor looking for another country's prices finds its section */
   (function () {
     var mainEl = $('main#main'), G = S.gulf || {};
-    if (!mainEl || !Object.keys(G).length) return;
-    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (/\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
+    if (!mainEl || !Object.keys(G).length || HOME || HUB) return; /* home and country pages are pickers themselves */
+    var m = location.pathname.match(/\/(sa|ae|kw|qa|bh)(\/|$)/), here = m ? m[1] : (HOME || /\/gulf(\.html)?$/.test(location.pathname) ? '' : 'eg');
     var list = [{ k: 'eg', name: 'مصر', name_en: 'Egypt' }].concat(['sa', 'ae', 'kw', 'qa', 'bh', 'om'].filter(function (k) { return own(G, k); }).map(function (k) { return { k: k, name: G[k].name, name_en: G[k].name_en, soon: G[k].soon }; }));
     var chip = 'display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:38px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap';
     var nav = document.createElement('nav');
@@ -191,7 +214,7 @@
       list.map(function (c) {
         var label = flag(c.k) + esc(L('أسعار ' + c.name, c.name_en + ' prices'));
         if (c.soon) return '<span class="chip" style="' + chip + ';opacity:.6;cursor:default">' + label + ' <small>' + L('قريبًا', 'soon') + '</small></span>';
-        var href = c.k === 'eg' ? (UP || './') : UP + safe(c.k) + '/';
+        var href = c.k === 'eg' ? UP + 'egypt' : UP + safe(c.k) + '/';
         var on = c.k === here;
         return '<a class="chip' + (on ? ' active' : '') + '" href="' + href + '"' + (on ? ' aria-current="page"' : '') + ' style="' + chip + '">' + label + '</a>';
       }).join('') +
