@@ -30,7 +30,8 @@ window.SITE = {
       { name: 'العربية للصلب', name_en: 'Al Arabia Steel', co: null, price: 36200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
       { name: 'حديد عنتر', name_en: 'Antar Steel', co: null, price: 36100, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
       { name: 'مصر ستيل', name_en: 'Misr Steel', co: null, price: 36000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد العلا', name_en: 'El Ola Steel', co: null, price: 35700, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' }
+      { name: 'حديد العلا', name_en: 'El Ola Steel', co: null, price: 35700, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
+      { name: 'حديد بيانكو', name_en: 'Bianco Steel', co: null, price: 36000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' }
     ]},
     cement: { label: 'الأسمنت', label_en: 'Cement', short: 'أسمنت', short_en: 'Cement', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'أسمنت السويس', name_en: 'Suez Cement', co: 'suezcem', price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
