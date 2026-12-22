@@ -1,14 +1,14 @@
 /* Turns the calculator's inputs into geometry: width, floors, number of finished facades, openings %, finish type. */
 import {
-  BufferGeometry, Float32BufferAttribute, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape, Vector2,
+  BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, Path, Shape, Vector2,
 } from 'three';
-import { material } from './textures.js';
+import { drawn, photo } from './textures.js';
 
 export const FLOOR = 3, PARAPET = 0.9, SKIN = 0.05;
 
 /* Collects boxes in one geometry, so that a building with hundreds of windows stays a few draw calls. */
 export class Boxes {
-  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
+  constructor(unit) { this.p = []; this.n = []; this.c = []; this.t = []; this.i = []; this.unit = unit; } /* unit: uv 0–1 on each side instead of metres */
   add(x, y, z, w, h, d, colour) { /* x, y, z = centre */
     const a = w / 2, b = h / 2, e = d / 2, col = colour || [1, 1, 1];
     const faces = [
@@ -18,7 +18,11 @@ export class Boxes {
     ];
     for (const [n, ...vs] of faces) {
       const k = this.p.length / 3;
-      for (const v of vs) { this.p.push(x + v[0], y + v[1], z + v[2]); this.n.push(...n); this.c.push(...col); }
+      for (const v of vs) {
+        const X = x + v[0], Y = y + v[1], Z = z + v[2];
+        if (this.unit) this.t.push(v[0] / w + 0.5, v[1] / h + 0.5); else this.t.push(n[0] ? Z : X, n[1] ? Z : Y);
+        this.p.push(x + v[0], y + v[1], z + v[2]); this.n.push(...n); this.c.push(...col);
+      }
       this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
     return this;
@@ -28,6 +32,7 @@ export class Boxes {
     g.setAttribute('position', new Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new Float32BufferAttribute(this.c, 3));
+    g.setAttribute('uv', new Float32BufferAttribute(this.t, 2));
     g.setIndex(this.i);
     const m = new Mesh(g, mat);
     m.castShadow = cast; m.receiveShadow = true;
@@ -39,7 +44,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rand = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 /* Size and place of each opening. Their total area follows the percentage the visitor typed. */
-export function openings(width, floors, pct, front, flat) {
+export function openings(width, floors, pct, front, flat) { /* flat: a modern front without balconies */
   const bays = Math.max(1, Math.round(width / 3.4)), bw = width / bays, area = bw * FLOOR * pct / 100, mid = Math.floor(bays / 2);
   const list = [];
   for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
@@ -94,15 +99,14 @@ const UPLIGHT = `
     totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .72, .42) * up * uNight; }`;
 
 /* Brick infill in a concrete frame; damp-proofing and then plaster climb over it. */
-export function baseMaterial(u, bay, aniso) {
-  const t = material('brick', '#A8512F', aniso);
-  return patch(new MeshStandardMaterial({ ...t, roughness: 0.95 }), { uIns: u.ins, uPla: u.pla, uH: u.h, uNight: u.night, uBay: { value: bay } },
+export function baseMaterial(u, bay, brick) {
+  return patch(new MeshStandardMaterial({ ...brick, roughness: 0.95, envMapIntensity: 0.2 }), { uIns: u.ins, uPla: u.pla, uH: u.h, uNight: u.night, uBay: { value: bay } },
     `uniform float uIns, uPla, uH, uNight, uBay; float vCov;`,
     `float fy = mod(vWall.y, 3.), fx = abs(fract(vWall.x / uBay + .5) - .5) * uBay;
      float frame = max(step(2.62, fy), step(fx, .17));
      frame = max(frame, step(uH - .12, vWall.y));
      float grain = fnoise(vWall.xy * 14.) * .5 + fnoise(vWall.xy * 3.) * .5;
-     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .35, .33) * (.8 + .35 * grain), frame);
+     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30, .29, .27) * (.75 + .45 * grain), frame);
      float edge = vWall.y + (fnoise(vWall.xy * vec2(1.6, 3.)) - .5) * .9;
      float ins = step(edge, uIns * (uH + 1.) - .5), pla = step(edge, uPla * (uH + 1.) - .5);
      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.035, .045, .06) * (.8 + .5 * grain), ins);
@@ -111,25 +115,41 @@ export function baseMaterial(u, bay, aniso) {
     `normal = normalize(mix(normal, nonPerturbedNormal, vCov * .9));`, UPLIGHT);
 }
 
-/* What each finish is laid in: block size for units, 0 for paint, which comes down from the top. */
+/* What each finish is laid in: block size for units, 0 for paint, which comes down from the top.
+   file/size/avg: the photograph, its size in metres and its average colour, so that a shade can be applied to it. */
 export const FINISH = {
-  paint: { cell: [0, 0], roughness: 0.82, metalness: 0, env: 0.5 },
-  graffiti: { cell: [0, 0], roughness: 0.95, metalness: 0, env: 0.4 },
-  hashemi: { cell: [0.6, 0.3], roughness: 0.85, metalness: 0, env: 0.5, bond: 1 },
-  stone: { cell: [0.6, 0.25], roughness: 0.92, metalness: 0, env: 0.45, bond: 1 },
-  marble: { cell: [1.2, 0.6], roughness: 0.18, metalness: 0, env: 0.9 },
-  cladding: { cell: [1.8, 1], roughness: 0.38, metalness: 0.3, env: 1.1 },
-  glass: { cell: [1.2, 3], roughness: 0.06, metalness: 0.6, env: 1.6 },
+  paint: { cell: [0, 0], roughness: 0.85, metalness: 0, env: 0.2 },
+  graffiti: { cell: [0, 0], roughness: 0.95, metalness: 0, env: 0.15 },
+  hashemi: { cell: [0.5, 0.375], roughness: 0.8, metalness: 0, env: 0.25, bond: 1, file: 'hashemi', normal: true, contrast: 1.9, size: [1.5, 1.5], avg: [0.442, 0.337, 0.194] },
+  stone: { cell: [0.6, 0.43], roughness: 0.92, metalness: 0, env: 0.2, bond: 1, file: 'stone', normal: true, size: [3, 3], avg: [0.438, 0.339, 0.238] },
+  marble: { cell: [1.2, 0.6], roughness: 0.14, metalness: 0, env: 0.75, file: 'marble', contrast: 1.4, size: [3.6, 3], avg: [0.655, 0.633, 0.598] },
+  granite: { cell: [1.2, 0.6], roughness: 0.16, metalness: 0, env: 0.75, file: 'granite', size: [3.6, 3], avg: [0.21, 0.21, 0.21] },
+  cladding: { cell: [1.8, 1], roughness: 0.3, metalness: 0.45, env: 1 },
+  glass: { cell: [1.2, 3], roughness: 0.03, metalness: 0.92, env: 1.15 },
 };
 
-export function finishMaterial(u, kind, tone, bay, bareBrick, aniso) {
-  const f = FINISH[kind], t = material(kind, tone, aniso);
-  const normalMap = bareBrick ? material('brick', '#A8512F', aniso).normalMap : t.normalMap;
-  const glass = kind === 'glass';
-  return patch(new MeshStandardMaterial({ map: t.map, normalMap, roughness: f.roughness, metalness: f.metalness, envMapIntensity: f.env }),
+/* the pictures one finish needs, ready to use */
+export async function finishMaps(kind, tone, bareBrick, aniso) {
+  const f = FINISH[kind], maps = { color: new Color('#fff') };
+  if (f.file) {
+    const [map, normalMap] = await Promise.all([photo(f.file, ...f.size, aniso), f.normal ? photo(f.file + '_n', ...f.size, aniso, false) : null]);
+    const c = new Color(tone);
+    maps.color.setRGB(c.r / f.avg[0], c.g / f.avg[1], c.b / f.avg[2]); maps.map = map;
+    if (normalMap) maps.normalMap = normalMap;
+  } else if (kind === 'paint') {
+    maps.color.set(tone); maps.normalMap = await photo('stucco_n', 1.8, 1.8, aniso, false);
+  } else Object.assign(maps, drawn(kind, tone, aniso));
+  if (bareBrick) maps.normalMap = await photo('brick_n', 1.4, 1.4, aniso, false);
+  return maps;
+}
+
+export function finishMaterial(u, kind, maps, bay) {
+  const f = FINISH[kind], glass = kind === 'glass', weather = kind === 'paint' || kind === 'graffiti';
+  return patch(new MeshStandardMaterial({ ...maps, roughness: f.roughness, metalness: f.metalness, envMapIntensity: f.env }),
     { uP: u.fin, uH: u.h, uW: u.w, uNight: u.night, uBay: { value: bay }, uCell: { value: new Vector2(...f.cell) } },
-    `uniform float uP, uH, uW, uNight, uBay; uniform vec2 uCell; float vEdge;`,
+    `uniform float uP, uH, uW, uNight, uBay; uniform vec2 uCell; float vEdge; vec2 vCell;`,
     `float r;
+     ${f.contrast ? `{ vec3 avg = diffuse * vec3(${f.avg.map((v) => v.toFixed(3))}); diffuseColor.rgb = avg * pow(max(diffuseColor.rgb / avg, 0.), vec3(${f.contrast.toFixed(2)})); } /* clearer joints and veins */` : ''}
      vec2 cell = vec2(0.);
      if (uCell.x > 0.) {
        cell.y = floor(vWall.y / uCell.y + .001);
@@ -137,55 +157,58 @@ export function finishMaterial(u, kind, tone, bay, bareBrick, aniso) {
        float rows = ceil(uH / uCell.y), cols = max(1., uW / uCell.x);
        float across = mod(cell.y, 2.) < 1. ? cell.x / cols : 1. - cell.x / cols;
        r = clamp((cell.y + clamp(across, 0., 1.) * 2.2 + fh(cell) * .8) / (rows + 3.), 0., 1.);
-       diffuseColor.rgb *= ${glass ? '1.' : '.93 + .14 * fh(cell + 7.)'};
      } else {
        r = clamp(1. - vWall.y / uH + (fnoise(vWall.xy * vec2(2.2, 1.2)) - .5) * .12, 0., 1.);
      }
-     ${glass ? `{ vec2 g = vec2(vWall.x + vWall.y * .3, vWall.y * 1.7) * 2.2 / max(uH, uW); /* clouds mirrored in the panes */
-       float cloud = smoothstep(.42, .8, fnoise(g) * .65 + fnoise(g * 2.7 + 4.) * .35);
-       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .74, .82), smoothstep(.035, .3, diffuseColor.b) * (cloud * .45 + .25 * vWall.y / uH) * (1. - uNight)); }` : ''}
+     vCell = cell;
      if (r > uP * 1.12 - .06) discard;
      vEdge = smoothstep(.05, 0., uP * 1.12 - .06 - r) * step(uP, .985);
-     diffuseColor.rgb *= .95 + .1 * fnoise(vWall.xy * .45);`,
-    '',
-    `totalEmissiveRadiance += vec3(.95, .32, .06) * vEdge * .5;` + (glass
+     diffuseColor.rgb *= .92 + .16 * fnoise(vWall.xy * .4 + 3.);
+     ${weather ? `/* rain streaks and street dust */
+     diffuseColor.rgb *= 1. - .13 * smoothstep(.45, .9, fnoise(vec2(vWall.x * 5., vWall.y * .3))) * fnoise(vWall.xy * .7);
+     diffuseColor.rgb *= mix(vec3(1.), vec3(.86, .80, .72), exp(-max(vWall.y, 0.) * 1.6) * .8);` : ''}`,
+    f.bond || weather ? '' : `/* no two panels hang perfectly straight, so each mirrors a slightly different piece of the street */
+     normal = normalize(normal + vec3(fh(vCell + 1.) - .5, fh(vCell + 9.) - .5, 0.) * ${glass ? '.022' : '.01'}
+       ${glass ? '+ vec3(fnoise(vWall.xy * 1.3) - .5, fnoise(vWall.xy * 1.1 + 8.) - .5, 0.) * .012' : ''});`,
+    `totalEmissiveRadiance += vec3(.95, .32, .06) * vEdge * .35;` + (glass
       ? `{ vec2 pane = vec2(floor(vWall.x / 1.2), floor(vWall.y / 3.)); vec2 q = fract(vWall.xy / vec2(1.2, 3.));
-          float inside = step(.04, q.x) * step(q.x, .96) * step(.3, q.y);
-          float lit = step(.42, fh(floor(pane / vec2(2., 1.)) + 3.)) * step(vWall.y, uH - .9);
-          totalEmissiveRadiance += vec3(1., .74, .42) * inside * lit * uNight * (.35 + .4 * fh(pane)); }`
+          float inside = step(.04, q.x) * step(q.x, .96) * step(.02, q.y) * step(q.y, .7);
+          float lit = step(.45, fh(floor(pane / vec2(2., 1.)) + 3.)) * step(vWall.y, uH - .9);
+          float ceil_ = smoothstep(.45, .68, q.y);
+          totalEmissiveRadiance += vec3(1., .72, .4) * inside * lit * uNight * (.16 + .5 * ceil_) * (.6 + .5 * fh(pane)); }`
       : UPLIGHT));
 }
 
 /* One side of the building. Local x runs along the wall, y up, z out. */
 export function buildFace(o, mats, u) {
-  const { width, floors, pct, kind, front, finished, wrapEnds, bareBrick, tone, aniso } = o;
+  const { width, floors, pct, kind, front, finished, wrapEnds, maps } = o;
   const g = new Group(), h = floors * FLOOR + PARAPET;
   const glass = kind === 'glass', flat = glass || kind === 'cladding';
   const op = finished ? openings(width, floors, pct, front, flat) : { list: [], bw: width / Math.max(1, Math.round(width / 3.4)) };
   const bay = op.bw, e = wrapEnds ? SKIN : 0;
 
-  const base = new Mesh(wall(width, h, op.list, 0.01, 0, width, -0.22, 0.22), finished ? baseMaterial(u, bay, aniso) : mats.party(bay));
+  const base = new Mesh(wall(width, h, op.list, 0.01, 0, width, -0.22, 0.22), finished ? baseMaterial(u, bay, mats.brick) : mats.party(bay));
   base.castShadow = base.receiveShadow = true;
   g.add(base);
-  if (!finished) return { group: g, cornice: null };
+  if (!finished) return { group: g, cornice: null, later: [], units: [] };
 
   const doors = op.list.filter((x) => x.kind === 'door');
   const skin = new Mesh(glass
     ? wall(width, h, doors, 0, -e * 2, width + e * 2, 0, SKIN * 2)
-    : wall(width, h, op.list, 0, -e, width + e, -0.14, 0.14 + SKIN), finishMaterial(u, kind, tone, bay, bareBrick, aniso));
+    : wall(width, h, op.list, 0, -e, width + e, -0.14, 0.14 + SKIN), finishMaterial(u, kind, maps, bay));
   skin.receiveShadow = true; skin.castShadow = true;
   g.add(skin);
 
-  const frame = new Boxes(), pane = new Boxes(), slab = new Boxes(), rail = new Boxes();
+  const frame = new Boxes(), pane = new Boxes(true), slab = new Boxes(), rail = new Boxes();
   for (const w of op.list) {
-    const z = -0.13, cy = w.y + w.h / 2, t = 0.07;
+    const z = -0.1, cy = w.y + w.h / 2, t = 0.07;
     if (glass && w.kind !== 'door') continue;
     frame.add(w.x, w.y + t / 2, z, w.w, t, 0.08).add(w.x, w.y + w.h - t / 2, z, w.w, t, 0.08)
       .add(w.x - w.w / 2 + t / 2, cy, z, t, w.h, 0.08).add(w.x + w.w / 2 - t / 2, cy, z, t, w.h, 0.08);
     const sashes = Math.max(1, Math.round(w.w / 0.95));
     for (let i = 1; i < sashes; i++) frame.add(w.x - w.w / 2 + (w.w * i) / sashes, cy, z, 0.05, w.h, 0.07);
-    const lit = w.kind === 'door' ? 0.9 : rand(w.f, w.b, width) > 0.4 ? 0.55 + 0.45 * rand(w.b, w.f, 3) : 0;
-    pane.add(w.x, cy, -0.16, w.w, w.h, 0.02, [lit, lit * 0.72, lit * 0.4]);
+    const lit = w.kind === 'door' ? 0.9 : rand(w.f, w.b, width) > 0.45 ? 0.45 + 0.55 * rand(w.b, w.f, 3) : 0;
+    pane.add(w.x, cy, -0.12, w.w, w.h, 0.02, [lit, w.kind === 'door' ? -1 : rand(w.b, w.f, 9), w.w]);
     if (w.kind === 'balcony') {
       const bwid = Math.min(op.bw * 0.96, Math.max(w.w + 0.7, 2.2)), dep = 1.15, y = w.f * FLOOR;
       slab.add(w.x, y - 0.02, dep / 2 + SKIN, bwid, 0.16, dep);
@@ -228,7 +251,23 @@ export function buildFace(o, mats, u) {
       cornice.push(m); g.add(m);
     }
   }
-  return { group: g, cornice };
+  /* added at the very end of the job: a dark stone skirting and air-conditioning units */
+  const later = [], units = [];
+  if (!glass) {
+    const skirt = new Boxes(), x0 = wrapEnds ? -SKIN - 0.02 : 0, x1 = width - x0, cuts = op.list.filter((x) => x.y < 0.45).sort((a, b) => a.x - b.x);
+    let x = x0;
+    for (const c of [...cuts, null]) {
+      const to = c ? c.x - c.w / 2 - 0.02 : x1;
+      if (to - x > 0.05) skirt.add((x + to) / 2, 0.21, SKIN + 0.015, to - x, 0.42, 0.05);
+      if (c) x = c.x + c.w / 2 + 0.02;
+    }
+    const m = skirt.mesh(mats.skirt); later.push(m); g.add(m);
+  }
+  if (!flat) for (const w of op.list) {
+    const room = (op.bw - w.w) / 2;
+    if (w.kind === 'window' && w.f > 0 && room > 0.62 && rand(w.b, w.f, 5) > 0.62) units.push([w.x + w.w / 2 + room / 2 + 0.12, w.y + 0.02, SKIN + 0.05]);
+  }
+  return { group: g, cornice, later, units };
 }
 
 /* Tube scaffolding in front of one side. */

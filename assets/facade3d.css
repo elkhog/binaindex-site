@@ -2,15 +2,18 @@
 .f3{padding:0;overflow:hidden}
 .f3-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;padding:18px 20px 12px}
 .f3-head h2{margin:0;font-size:20px}.f3-head p{margin:0;font-size:14px}
-.f3-stage{position:relative;height:clamp(320px,44vw,520px);background:linear-gradient(#C4DAEA,#EAF0EE 58%,#F3F1EC);overflow:hidden}
+.f3-stage{position:relative;height:clamp(320px,44vw,520px);background:linear-gradient(#5C86B8,#C9D9E6 62%,#A9A39A);overflow:hidden}
 .f3-stage.night{background:linear-gradient(#0B1220,#1B2740 60%,#2B2B36)}
 .f3-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .4s}
 .f3.ready .f3-stage canvas{opacity:1}
+.f3-stage::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:right;opacity:0}
+.f3-stage.busy::after{opacity:1;animation:f3load 1.6s ease-out forwards}
+@keyframes f3load{to{transform:scaleX(.9)}}
 .f3-stage canvas:active{cursor:grabbing}
 .f3-stage canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .f3-step{position:absolute;top:12px;inset-inline-start:12px;margin:0;background:rgba(28,31,35,.86);color:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;pointer-events:none}
 .f3-hint{position:absolute;bottom:12px;inset-inline-start:12px;margin:0;color:#3A3F46;font-size:13px;pointer-events:none;transition:opacity .3s}
-.f3-stage.night .f3-hint{color:#D6DBE4}.f3-stage.touched .f3-hint{opacity:0}
+.f3-hint{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.4)}.f3-stage.touched .f3-hint{opacity:0}
 .f3-btns{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:8px}
 .f3-btns button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(28,31,35,.16);background:#fff;color:#1C1F23;font-size:14px;font-weight:600;cursor:pointer}
 .f3-btns button:hover{border-color:#1C1F23}
