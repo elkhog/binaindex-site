@@ -141,7 +141,7 @@ export function drawn(kind, base, anisotropy) {
 }
 
 /* Photographed materials (Poly Haven, CC0) in assets/facade3d. w × h = the size of the picture in metres. */
-const BASE = new URL('facade3d/', import.meta.url).href, VER = '?v=20261222b';
+const BASE = new URL('facade3d/', import.meta.url).href, VER = '?v=20261223a';
 export const file = (name) => BASE + name + VER;
 const loader = new TextureLoader();
 export function photo(name, w, h, anisotropy, colour = true) {

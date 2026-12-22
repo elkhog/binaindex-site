@@ -44,15 +44,15 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rand = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 /* Size and place of each opening. Their total area follows the percentage the visitor typed. */
-export function openings(width, floors, pct, front, flat) { /* flat: a modern front without balconies */
+export function openings(width, floors, pct, front, flat, house) { /* flat: a modern front without balconies */
   const bays = Math.max(1, Math.round(width / 3.4)), bw = width / bays, area = bw * FLOOR * pct / 100, mid = Math.floor(bays / 2);
   const list = [];
   for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
     const cx = (b + 0.5) * bw;
     if (front && f === 0 && b === mid) { list.push({ kind: 'door', x: cx, y: 0.02, w: Math.min(1.8, bw * 0.7), h: 2.45, f, b }); continue; }
     if (pct <= 0) continue;
-    const balcony = !flat && f > 0 && bays > 1 && (bays < 4 ? b === mid : b % 3 === 1);
-    let h = balcony ? 2.3 : 1.5, w = area / h;
+    const balcony = !flat && f > 0 && bays > 1 && (house ? front && (b === 0 || b === mid + 1) : bays < 4 ? b === mid : b % 3 === 1);
+    let h = balcony ? 2.3 : 1.5, w = area / h * (house && balcony ? 1.25 : 1);
     if (w < 0.6) { w = 0.6; h = Math.max(0.4, area / w); }
     if (w > bw * 0.88) { w = bw * 0.88; h = Math.min(2.8, area / w); }
     const y = balcony && h > 1.9 ? 0.06 : clamp(2.55 - h, 0.1, 1.05);
@@ -184,13 +184,14 @@ export function buildFace(o, mats, u) {
   const { width, floors, pct, kind, front, finished, wrapEnds, maps } = o;
   const g = new Group(), h = floors * FLOOR + PARAPET;
   const glass = kind === 'glass', flat = glass || kind === 'cladding';
-  const op = finished ? openings(width, floors, pct, front, flat) : { list: [], bw: width / Math.max(1, Math.round(width / 3.4)) };
+  const op = o.op || (finished ? openings(width, floors, pct, front, flat, o.house) : { list: [], bw: width / Math.max(1, Math.round(width / 3.4)) });
   const bay = op.bw, e = wrapEnds ? SKIN : 0;
 
   const base = new Mesh(wall(width, h, op.list, 0.01, 0, width, -0.22, 0.22), finished ? baseMaterial(u, bay, mats.brick) : mats.party(bay));
   base.castShadow = base.receiveShadow = true;
+  if (o.clip) { base.material.clippingPlanes = o.clip; base.material.clipShadows = true; }
   g.add(base);
-  if (!finished) return { group: g, cornice: null, later: [], units: [] };
+  if (!finished) return { group: g, cornice: null, later: [], units: [], fit: [] };
 
   const doors = op.list.filter((x) => x.kind === 'door');
   const skin = new Mesh(glass
@@ -198,9 +199,11 @@ export function buildFace(o, mats, u) {
     : wall(width, h, op.list, 0, -e, width + e, -0.14, 0.14 + SKIN), finishMaterial(u, kind, maps, bay));
   skin.receiveShadow = true; skin.castShadow = true;
   g.add(skin);
+  const fit = [skin], fix = (...m) => { fit.push(...m); g.add(...m); }; /* fit: what comes with the finish, not with the brickwork */
 
   const frame = new Boxes(), pane = new Boxes(true), slab = new Boxes(), rail = new Boxes();
   for (const w of op.list) {
+    if (w.kind === 'void') continue;
     const z = -0.1, cy = w.y + w.h / 2, t = 0.07;
     if (glass && w.kind !== 'door') continue;
     frame.add(w.x, w.y + t / 2, z, w.w, t, 0.08).add(w.x, w.y + w.h - t / 2, z, w.w, t, 0.08)
@@ -230,9 +233,9 @@ export function buildFace(o, mats, u) {
     for (const s of [-1, 1]) frame.add(w.x + s * (w.w / 2 - 0.02), w.y + w.h / 2, -0.05, 0.06, w.h, 0.34);
     frame.add(w.x, w.y + w.h - 0.02, -0.05, w.w, 0.06, 0.34);
   }
-  if (frame.p.length) g.add(frame.mesh(mats.frame), pane.mesh(mats.pane, false));
-  if (slab.p.length) g.add(slab.mesh(mats.slab));
-  if (rail.p.length) g.add(rail.mesh(mats.rail));
+  if (frame.p.length) fix(frame.mesh(mats.frame), pane.mesh(mats.pane, false));
+  if (slab.p.length) fix(slab.mesh(mats.slab));
+  if (rail.p.length) fix(rail.mesh(mats.rail));
 
   /* cornices: one band for each floor, as in the calculator (width × floors), plus window surrounds */
   let cornice = null;
@@ -267,7 +270,7 @@ export function buildFace(o, mats, u) {
     const room = (op.bw - w.w) / 2;
     if (w.kind === 'window' && w.f > 0 && room > 0.62 && rand(w.b, w.f, 5) > 0.62) units.push([w.x + w.w / 2 + room / 2 + 0.12, w.y + 0.02, SKIN + 0.05]);
   }
-  return { group: g, cornice, later, units };
+  return { group: g, cornice, later, units, fit };
 }
 
 /* Tube scaffolding in front of one side. */

@@ -152,11 +152,12 @@ export function buildStreet({ w, d, n, floors }, m, pane, carShape) {
   }
   g.add(road.mesh(m.asphalt, false), pave.mesh(m.paving, false), curb.mesh(m.trim), trim.mesh(m.trim, false), post.mesh(m.lampPost), head.mesh(m.lampHead, false));
 
-  const tree = (x, z, k, i) => {
+  const plant = (to, x, z, k, i) => {
     const t = new Mesh(new PlaneGeometry(1, 1).translate(0, 0.5, 0), m.tree[i]);
     t.scale.set((i ? 5 : 5.1) * k, (i ? 4 : 4.2) * k, 1); t.position.set(x, -0.03, z); t.castShadow = true;
-    trees.push(t); g.add(t);
+    trees.push(t); to.add(t);
   };
+  const tree = (...a) => plant(g, ...a);
   const zt = F + 1.9, x1 = n >= 2 ? R + 3 : w / 2 + 4;
   tree(-w / 2 - 3.6, zt, 1.15, 0); tree(-w / 2 - 12, zt, 1.3, 1); tree(-w / 2 - 21, zt, 1.2, 0);
   tree(x1, zt, 1.1, 1); tree(x1 + 9, zt, 1.3, 0); tree(x1 + 18, zt, 1.2, 1);
@@ -166,5 +167,5 @@ export function buildStreet({ w, d, n, floors }, m, pane, carShape) {
   const zc = F + PAVE + 1.15;
   car(-w / 2 - 5, zc, 1.57, m.car); car(-w / 2 - 15.5, zc, 1.55, m.car2); car(x1 + 6, zc, 1.59, m.car2);
   if (n >= 2) { car(w / 2 + SIDE + 1.15, F - 5.5, 0.02, m.car); car(w / 2 + SIDE + 1.15, F - 16, 3.12, m.car2); }
-  return { group: g, blocks, trees, lamps };
+  return { group: g, blocks, trees, lamps, tree: plant };
 }

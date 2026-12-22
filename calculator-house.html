@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css?v=20261223est">
+<link rel="stylesheet" href="assets/facade3d.css?v=20261223a">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -51,6 +52,20 @@
 </div>
 <nav class="wrap chips" aria-label="حاسبة البناء" style="padding-top:18px"><a class="chip active" href="calculator-house" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">بناء بيت</a><a class="chip" href="calculator-finishing" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب شقة</a><a class="chip" href="calculator-facade" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب الواجهات</a><a class="chip" href="calculator-rebar-weight" style="display:inline-flex;align-items:center;text-decoration:none">وزن الحديد</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت بالشيكارة</a></nav>
 
+<section class="wrap" id="house-preview" style="padding-top:22px">
+<div class="card f3" data-facade3d>
+<div class="f3-head"><h2>شوف بيتك وهو بيتبني</h2><p class="muted2">البيت بيترسم بمساحة الدور وعدد الأدوار اللي بتكتبهم.</p></div>
+<div class="f3-stage" data-f3-stage>
+<img class="f3-poster" data-f3-poster src="assets/facade3d/house-hashemi.webp?v=20261223a" alt="" width="1230" height="520">
+<p class="f3-step" data-f3-step></p>
+<div class="f3-btns"><button type="button" data-f3-bare aria-pressed="false">على الطوب</button><button type="button" data-f3-night aria-pressed="false">ليل</button><button type="button" data-f3-replay>شغّل من الأول</button></div>
+<p class="f3-hint">اسحب عشان تلف حوالين المبنى</p>
+</div>
+<ul class="f3-steps" data-f3-steps></ul>
+<div class="f3-mats" data-f3-mats role="group" aria-label="اختار الخامة"></div>
+<div class="f3-foot"><span>درجة اللون</span><div class="f3-tones" data-f3-tones role="group" aria-label="درجة اللون"></div><p><span data-f3-cap></span>تصميم تخيّلي للتوضيح. السعر تحت لحد الطوب الأحمر بس، وتشطيب الواجهة احسبه من <a href="calculator-facade">حاسبة الواجهات</a>.</p></div>
+</div>
+</section>
 <section class="wrap row" id="house" style="padding-top:22px">
 <form class="card pad calc grow" data-calc="house" style="flex-basis:520px">
 <h2>حاسبة تكلفة بناء بيت</h2><p class="muted2">الهيكل الخرساني والمباني بالطوب (على الطوب الأحمر)، بأسعار المصانع النهارده.</p>
@@ -82,5 +97,6 @@
 <nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices">الأسعار</a><a href="calculators" class="active">حاسبة البناء</a><a href="companies">الشركات</a><a href="blog">المقالات</a></nav>
 <script src="assets/data.js"></script>
 <script src="assets/app.js?v=20261223est"></script>
+<script type="module" src="assets/facade3d.js?v=20261223a"></script>
 </body>
 </html>

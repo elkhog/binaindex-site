@@ -66,6 +66,14 @@ export class Pipeline {
     }
   }
 
+  /* can this device draw into the pictures that are averaged? */
+  works() {
+    const gl = this.renderer.getContext();
+    const ok = [this.live, this.one, this.sum].every((t) => { this.renderer.setRenderTarget(t); return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; });
+    this.renderer.setRenderTarget(null);
+    return ok && !gl.isContextLost();
+  }
+
   reset() { this.n = 0; }
   get done() { return this.n >= SAMPLES; }
 
