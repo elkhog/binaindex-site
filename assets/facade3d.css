@@ -1,0 +1,36 @@
+/* facade calculator: animated 3D preview (built from tools/facade3d) */
+.f3{padding:0;overflow:hidden}
+.f3-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;padding:18px 20px 12px}
+.f3-head h2{margin:0;font-size:20px}.f3-head p{margin:0;font-size:14px}
+.f3-stage{position:relative;height:clamp(320px,44vw,520px);background:linear-gradient(#C4DAEA,#EAF0EE 58%,#F3F1EC);overflow:hidden}
+.f3-stage.night{background:linear-gradient(#0B1220,#1B2740 60%,#2B2B36)}
+.f3-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .4s}
+.f3.ready .f3-stage canvas{opacity:1}
+.f3-stage canvas:active{cursor:grabbing}
+.f3-stage canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.f3-step{position:absolute;top:12px;inset-inline-start:12px;margin:0;background:rgba(28,31,35,.86);color:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;pointer-events:none}
+.f3-hint{position:absolute;bottom:12px;inset-inline-start:12px;margin:0;color:#3A3F46;font-size:13px;pointer-events:none;transition:opacity .3s}
+.f3-stage.night .f3-hint{color:#D6DBE4}.f3-stage.touched .f3-hint{opacity:0}
+.f3-btns{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:8px}
+.f3-btns button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(28,31,35,.16);background:#fff;color:#1C1F23;font-size:14px;font-weight:600;cursor:pointer}
+.f3-btns button:hover{border-color:#1C1F23}
+.f3-btns button[aria-pressed=true]{background:#1C1F23;color:#fff;border-color:#4B5058}
+.f3-steps{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:12px 20px 0;font-size:13px;color:var(--muted2);min-height:33px}
+.f3-steps li{display:flex;align-items:center;gap:6px}
+.f3-steps li::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--field)}
+.f3-steps .on{color:var(--accent);font-weight:700}.f3-steps .on::before{border-color:var(--accent)}
+.f3-steps .ok{color:var(--ink)}.f3-steps .ok::before{background:var(--accent);border-color:var(--accent)}
+.f3-mats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px 20px 4px;min-height:98px}
+.f3-mat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:2px solid transparent;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;line-height:1.35;cursor:pointer}
+.f3-mat img{border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.f3-mat:hover{border-color:var(--field)}.f3-mat[aria-pressed=true]{border-color:var(--accent);font-weight:700}
+.f3-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 20px 16px;font-size:13px;color:var(--muted2)}
+.f3-tones{display:flex;gap:4px;align-items:center;min-height:44px}
+.f3-tones button{width:44px;height:44px;border:9px solid var(--surface);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);background-clip:padding-box!important;cursor:pointer;padding:0}
+.f3-tones button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-6px}
+.f3-foot p{margin:0;flex:1 1 280px}
+@media (max-width:760px){
+.f3-head{padding:14px 16px 10px}.f3-stage{height:clamp(300px,92vw,420px)}
+.f3-btns{top:auto;bottom:12px}.f3-btns button{padding:0 12px}.f3-hint{bottom:auto;top:50px}.f3-steps,.f3-foot{padding-inline:16px}
+.f3-mats{display:flex;overflow-x:auto;padding:12px 16px 6px;scroll-snap-type:x proximity}.f3-mat{flex:0 0 96px;scroll-snap-align:center}
+}

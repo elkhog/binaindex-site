@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css?v=20261217pr">
+<link rel="stylesheet" href="assets/facade3d.css?v=20261222a">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -51,6 +52,19 @@
 </div>
 <nav class="wrap chips" aria-label="الحاسبات" style="padding-top:18px"><a class="chip" href="calculator-house" style="display:inline-flex;align-items:center;text-decoration:none">بناء بيت</a><a class="chip" href="calculator-finishing" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب شقة</a><a class="chip active" href="calculator-facade" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب الواجهات</a><a class="chip" href="calculator-rebar-weight" style="display:inline-flex;align-items:center;text-decoration:none">وزن الحديد</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت بالشيكارة</a></nav>
 
+<section class="wrap" id="facade-preview" style="padding-top:22px">
+<div class="card f3" data-facade3d>
+<div class="f3-head"><h2>شوف واجهتك قبل ما تشطبها</h2><p class="muted2">المبنى بيترسم بالمقاسات والخامة اللي بتختارها.</p></div>
+<div class="f3-stage" data-f3-stage>
+<p class="f3-step" data-f3-step></p>
+<div class="f3-btns"><button type="button" data-f3-night aria-pressed="false">ليل</button><button type="button" data-f3-replay>شغّل من الأول</button></div>
+<p class="f3-hint">اسحب عشان تلف حوالين المبنى</p>
+</div>
+<ul class="f3-steps" data-f3-steps></ul>
+<div class="f3-mats" data-f3-mats role="group" aria-label="اختار الخامة"></div>
+<div class="f3-foot"><span>درجة اللون</span><div class="f3-tones" data-f3-tones role="group" aria-label="درجة اللون"></div><p><span data-f3-cap></span>الشكل تقريبي للتوضيح، ودرجة الخامة الحقيقية بتختلف حسب المورد. تغيير الدرجة هنا مش بيغيّر السعر.</p></div>
+</div>
+</section>
 <section class="wrap row" id="facade" style="padding-top:22px">
 <form class="card pad calc grow" data-calc="facade" style="flex-basis:520px">
 <h2>حاسبة تشطيب الواجهات</h2><p class="muted2">احسب مساحة الواجهة وتكلفة تشطيبها حسب النوع.</p>
@@ -89,5 +103,6 @@
 <nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices">الأسعار</a><a href="calculators" class="active">الحاسبات</a><a href="companies">الشركات</a><a href="blog">المقالات</a></nav>
 <script src="assets/data.js"></script>
 <script src="assets/app.js?v=20261217pr"></script>
+<script type="module" src="assets/facade3d.js?v=20261222a"></script>
 </body>
 </html>
