@@ -344,3 +344,5 @@ html[data-home] .site-footer{margin-top:64px}
   .pick-more{gap:10px;padding-top:10px}.pick-more a{flex-direction:column;gap:4px;font-size:13px;padding:10px 6px}
   html[data-home] body{padding-bottom:0}
 }
+.calc-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3c97a;color:#5b4200;font-size:14px;line-height:1.7}
+:root[data-theme="dark"] .calc-note{background:#3a2e12;border-color:#7a5d1e;color:#f6e3b4}

@@ -864,3 +864,41 @@
   }
   fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (D) { if (D) boxes.forEach(function (b) { render(b, D, 30); }); }).catch(function () {});
 })();
+
+/* تنبيه "النتيجة تقديرية" تحت كل حاسبة + خانة "اطلب سعر خامة" في صفحات الأسعار */
+(function () {
+  var EN = document.documentElement.lang === 'en';
+  var MSA = document.documentElement.getAttribute('data-up') === '../' || /\/gulf(\.html)?$/.test(location.pathname);
+  var L = function (eg, msa, en) { return EN ? en : (MSA ? msa : eg); };
+  var outs = document.querySelectorAll('.calc-out,[data-alu-out],[data-cmp-out],[data-cost-out],[data-facade-out],[data-finish-out],[data-house-out]');
+  [].slice.call(outs).forEach(function (o) {
+    if (o.nextElementSibling && o.nextElementSibling.className === 'calc-note') return;
+    var p = document.createElement('p');
+    p.className = 'calc-note';
+    p.setAttribute('role', 'note');
+    p.innerHTML = '<b>' + L('⚠️ الرقم ده تقديري:', '⚠️ هذا الرقم تقديري:', '⚠️ This is an estimate:') + '</b> ' +
+      L('الحاسبة بتحسب أوتوماتيك من متوسطات وأسعار المصانع، عشان تعرف الميزانية التقريبية. السعر الفعلي بيختلف حسب التاجر والمنطقة والكمية والتصميم، والمهندس هو المرجع النهائي.',
+        'تحسب الحاسبة تلقائياً من متوسطات وأسعار منشورة لتقدير الميزانية التقريبية. يختلف السعر الفعلي حسب المورّد والمنطقة والكمية والتصميم، والمهندس هو المرجع النهائي.',
+        'The calculator works it out automatically from averages and published prices, to give you a rough budget. Real prices vary by supplier, area, quantity and design; your engineer has the final say.');
+    o.parentNode.insertBefore(p, o.nextSibling);
+  });
+
+  if (!/\/prices(-[a-z]+)?(\.html)?$/.test(location.pathname)) return;
+  var main = document.getElementById('main');
+  if (!main || main.querySelector('.ask-price')) return;
+  var m = location.pathname.match(/\/(sa|ae|kw|qa|bh|om)\//), cc = m ? m[1] : 'eg';
+  var NAMES = { eg: ['مصر', 'Egypt'], sa: ['السعودية', 'Saudi Arabia'], ae: ['الإمارات', 'UAE'], kw: ['الكويت', 'Kuwait'], qa: ['قطر', 'Qatar'], bh: ['البحرين', 'Bahrain'], om: ['عُمان', 'Oman'] };
+  var country = NAMES[cc][EN ? 1 : 0];
+  var subj = (EN ? 'Price request - ' : 'طلب سعر خامة - ') + country;
+  var body = EN ? 'Material:\nSize / grade / brand:\nQuantity:\nCity:\n' : 'الخامة:\nالمقاس / النوع / الماركة:\nالكمية:\nالمدينة:\n';
+  var href = 'mailto:binaindex.mena@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  var s = document.createElement('section');
+  s.className = 'wrap ask-price';
+  s.style.paddingTop = '22px';
+  s.innerHTML = '<div class="card pad"><h2 style="margin:0 0 8px;font-size:19px">' +
+    L('مش لاقي الخامة اللي بتدور عليها؟', 'لم تجد الخامة التي تبحث عنها؟', "Can't find the material you need?") + '</h2>' +
+    '<p style="margin:0 0 12px">' + L('ابعتلنا اسم الخامة والمقاس والكمية والمدينة على الإيميل، وهنرد عليك بسعرها.', 'أرسل لنا اسم الخامة والمقاس والكمية والمدينة عبر البريد الإلكتروني، وسنرد عليك بسعرها.', "Email us the material, size, quantity and city, and we'll reply with a price.") + '</p>' +
+    '<p class="calc-note" style="margin:0 0 14px">' + L('السعر اللي هنرد بيه <b>تقديري</b> من السوق، مش سعر مصنع بيتحدث كل يوم زي الحديد والأسمنت والطوب.', 'السعر الذي نرد به <b>تقديري</b> من السوق، وليس سعر مصنع يُحدَّث يومياً مثل الحديد والأسمنت.', 'The price we send is a <b>market estimate</b>, not a daily-updated factory price like steel, cement and bricks.') + '</p>' +
+    '<a class="btn btn-accent" href="' + href + '">' + L('اطلب سعر خامة', 'اطلب سعر خامة', 'Request a price') + '</a></div>';
+  main.appendChild(s);
+})();
