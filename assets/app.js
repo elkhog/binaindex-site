@@ -225,11 +225,19 @@
   /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
   var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var pv = function (r) { return r.price_max != null ? '<bdi dir="ltr">' + fmt2(r.price) + '–' + fmt2(r.price_max) + '</bdi>' : fmt2(r.price); };
+  /* rows with srcs: list each seller's price under the item name (the price cell shows the lowest–highest range) */
+  function srcList(r) {
+    if (!r.srcs || !r.srcs.length) return '';
+    return '<ol class="srcs muted2" style="margin:6px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.6">' + r.srcs.map(function (x) {
+      var nm = EN ? (x.n_en || x.n) : x.n;
+      return '<li>' + (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener nofollow">' + esc(nm) + '</a>' : esc(nm)) + ': <bdi dir="ltr">' + fmt2(x.p) + '</bdi></li>';
+    }).join('') + '</ol>';
+  }
   function groupsHtml(c) {
     return (c.groups || []).map(function (g) {
       return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
         '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
-        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + '</td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
+        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + srcList(r) + '</td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
         '</tbody></table></div>';
     }).join('');
   }
@@ -239,7 +247,7 @@
     var only = box.getAttribute('data-g'), c = G[id];
     box.innerHTML = groupsHtml(only ? { groups: (c.groups || []).filter(function (g) { return g.id === only; }) } : c);
   });
-  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary') && S[k]) box.innerHTML = groupsHtml(S[k]); });
+  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary' || k === 'electrical') && S[k]) box.innerHTML = groupsHtml(S[k]); });
   $$('[data-gulf-list]').forEach(function (el) {
     var G = S.gulf || {};
     el.innerHTML = Object.keys(G).map(function (k) {
