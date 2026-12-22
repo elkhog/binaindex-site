@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-up="../">
+<html data-hub="qa" lang="ar" dir="rtl" data-up="../">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.google.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com https://analytics.tiktok.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://www.facebook.com https://googleads.g.doubleclick.net https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/style.css?v=20261217pr">
+<link rel="stylesheet" href="../assets/style.css?v=20261222home">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -32,7 +32,7 @@
 <button type="button" class="menu-btn" aria-label="القائمة" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1F23" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="main-nav" aria-label="القائمة الرئيسية">
 <a href="prices" class="active" aria-current="page">أسعار اليوم</a>
-<a href="calculators">الحاسبات</a>
+<a href="calculators">حاسبة البناء</a>
 <a href="sources">المصادر والمنهجية</a>
 <a href="blog">المقالات</a>
 <a href="../app">التطبيق</a>
@@ -42,26 +42,21 @@
 </div></header>
 <main id="main">
 
-<div class="wrap" style="padding-top:28px">
+<div class="wrap pick-head">
 <p class="crumb"><a href="../">الرئيسية</a> / <a href="../gulf">الخليج</a> / قطر</p>
-<h1 style="margin:0 0 6px;font-size:36px">مؤشر البناء | قطر</h1>
-<p style="margin:0" class="muted">قائمة أسعار رسمية · بالريال القطري · يونيو ٢٠٢٦</p>
-<p style="margin:10px 0 0;max-width:820px">سعر طن حديد التسليح في قطر من قائمة أسعار المواد التي تنشرها هيئة الأشغال العامة (أشغال)، وهو آخر شهر منشور للحديد في القائمة.</p>
+<h1>أسعار مواد البناء في قطر</h1>
+<p class="muted">اختر المادة التي تريد معرفة سعرها.</p>
+<p class="muted2 pick-upd">قائمة أسعار رسمية · بالريال القطري · يونيو ٢٠٢٦</p>
 </div>
-<nav class="wrap chips" aria-label="صفحات قطر" style="padding-top:18px"><a class="chip active" href="../qa/" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">قطر</a><a class="chip" href="../qa/prices" style="display:inline-flex;align-items:center;text-decoration:none">كل الأسعار</a><a class="chip" href="../qa/prices-steel" style="display:inline-flex;align-items:center;text-decoration:none">الحديد</a><a class="chip" href="../qa/prices-aggregates" style="display:inline-flex;align-items:center;text-decoration:none">الركام والرمل</a><a class="chip" href="../qa/calculators" style="display:inline-flex;align-items:center;text-decoration:none">الحاسبات</a><a class="chip" href="../qa/blog" style="display:inline-flex;align-items:center;text-decoration:none">المقالات</a><a class="chip" href="../qa/sources" style="display:inline-flex;align-items:center;text-decoration:none">المصادر</a></nav>
-<section class="wrap" style="padding-top:22px">
-<div class="sec-head"><h2>سعر الحديد في قطر</h2></div>
-<div data-gulf="qa" data-g="steel"></div>
-<p style="margin:0"><a class="btn" href="../qa/prices">كل أسعار قطر ←</a></p>
-</section>
-<section class="wrap sec" data-inputs="qa" hidden></section>
-<section class="wrap sec"><div class="sec-head"><h2>الأسعار حسب المادة</h2></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../qa/prices-steel"><b>سعر الحديد في قطر</b><span class="muted2">الجدول والمصدر ←</span></a><a class="card pad tool-link" href="../qa/prices-aggregates"><b>سعر الركام والرمل في قطر</b><span class="muted2">الجدول والمصدر ←</span></a></div></section>
-<section class="wrap sec"><div class="sec-head"><h2>الحاسبات</h2></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../qa/calculator-cost"><b>حاسبة تكلفة المواد</b><span class="muted2">اجمع تكلفة الكميات التي تحتاجها بالأسعار المنشورة ←</span></a><a class="card pad tool-link" href="../qa/calculator-rebar-weight"><b>حاسبة وزن الحديد</b><span class="muted2">وزن المتر والسيخ وعدد الأسياخ في الطن ←</span></a><a class="card pad tool-link" href="../qa/calculator-aluminium"><b>حاسبة نافذة الألمنيوم</b><span class="muted2">تكلفة النافذة بسعر الكيلو الذي عرضه المورّد ←</span></a></div></section>
-<section class="wrap sec"><div class="sec-head"><h2>أحدث المقالات</h2><a href="../qa/blog" style="font-weight:600">كل المقالات ←</a></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../qa/article-qatar-rebar-grade-b500b-markings" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-rebar-grade-b500b-markings.jpg" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>حديد B500B في قطر: ماذا تعني الدرجة وكيف تقرأ علامات السيخ وشهادة المصنع</b><span class="muted2">دليل مبسط لدرجات حديد التسليح حسب المواصفة البريطانية BS 4449 المعتمدة في مشاريع قطر: معنى B500B، وعلامات السيخ، وشهادة المصنع، وما تفحصه عند الاستلام، مع أسعار أشغال (يونيو ٢٠٢٦).</span><span class="muted2">٦ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../qa/article-qatar-summer-work-hours-concrete-pours" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-summer-work-hours-concrete-pours.jpg" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>ساعات العمل الصيفية في قطر وصبّ الخرسانة: كيف تخطط لمشروعك بين يونيو وسبتمبر</b><span class="muted2">ما يعنيه قرار ساعات العمل الصيفية في قطر (لا عمل في الأماكن المكشوفة من ١٠ صباحًا إلى ٣:٣٠ عصرًا من ١ يونيو إلى ١٥ سبتمبر) لمشروع البناء، وكيف تخطط لصبات الخرسانة والمعالجة والجدول الزمني.</span><span class="muted2">٦ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../qa/article-qatar-building-permits-2026" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-building-permits-2026.jpg" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>رخص البناء في قطر ٢٠٢٦: اشتراطات الفلل الجديدة (القرار ١٠٨) وأرقام التراخيص</b><span class="muted2">ما الذي تغير في اشتراطات بناء الفلل والقصور في قطر بالقرار الوزاري ١٠٨ لسنة ٢٠٢٦: الارتفاعات والميزانين والارتدادات والأسوار، مع أرقام رخص البناء في الربع الثاني ونصائح قبل التقديم.</span><span class="muted2">٧ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../qa/article-qatar-aggregate-prices-gabbro-sand" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-aggregate-prices-gabbro-sand.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>أسعار الركام في قطر: الجابرو والرمل وفق الاتفاقية الإطارية مع QPMC</b><span class="muted2">سعر الطن من رمل الخرسانة والجابرو بمقاساته في قطر كما تنشره هيئة الأشغال العامة وفق اتفاقيتها الإطارية مع شركة قطر للمواد الأولية، وما يعنيه ذلك لتكلفة الخرسانة.</span><span class="muted2">٤ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../qa/article-qatar-aggregates-per-cubic-metre" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-aggregates-per-cubic-metre.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>كم طنًا من الركام تحتاج لصب متر مكعب من الخرسانة في قطر؟</b><span class="muted2">طريقة تقدير كمية الجابرو والرمل في المتر المكعب من الخرسانة وتكلفتها بأسعار أشغال وفق اتفاقية QPMC، مع التنبيه إلى أن تصميم الخلطة هو المرجع.</span><span class="muted2">٥ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../qa/article-qatar-rebar-8mm-vs-larger-diameters" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/qatar-rebar-8mm-vs-larger-diameters.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>لماذا يزيد سعر حديد ٨ مم عن ١٠–٤٠ مم في قائمة أشغال؟ وكم يكلّف الفرق فعليًا</b><span class="muted2">مقارنة سعر طن حديد التسليح ٨ مم (٣١٢٥ ريالًا) بالأقطار ١٠–٤٠ مم (٢٩٩٠ ريالًا) في قائمة أشغال لشهر يونيو ٢٠٢٦، وأثر الفرق على تكلفة الكانات.</span><span class="muted2">٤ دقائق قراءة ←</span></a></div></section>
-<section class="wrap sec"><div class="card pad">
-<h2 style="margin:0 0 8px;font-size:20px">مصدر الأسعار</h2>
-<p class="muted" style="margin:0">كل سعر هنا منشور من مصدر محدد ومؤرَّخ. المصدر الحالي: <a href="https://www.ashghal.gov.qa/en/Services/Pages/PriceList.aspx?category=2" target="_blank" rel="noopener">هيئة الأشغال العامة (أشغال)</a>. <a href="../qa/sources">التفاصيل والمنهجية</a>.</p>
-</div></section>
+<div class="wrap">
+<nav class="picks picks-mat" aria-label="المواد">
+<a class="pick" href="prices-steel"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#steel"/></svg><b>الحديد</b><small data-range="qa:steel"></small></a>
+<a class="pick" href="prices-aggregates"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#aggregates"/></svg><b>الركام والرمل</b><small data-range="qa:aggregates"></small></a>
+</nav>
+</div>
+<nav class="wrap pick-more"><a href="calculators"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#calc"/></svg><span>حاسبة البناء</span></a><a href="prices"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#compare"/></svg><span>كل الأسعار في صفحة</span></a><a href="blog"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#articles"/></svg><span>المقالات</span></a></nav>
+<section class="wrap"><details class="card pick-det"><summary>أسعار العملات والمواد العالمية</summary><div data-inputs="qa" hidden></div></details>
+<details class="card pick-det"><summary>مصدر الأسعار</summary><p>سعر طن حديد التسليح في قطر من قائمة أسعار المواد التي تنشرها هيئة الأشغال العامة (أشغال)، وهو آخر شهر منشور للحديد في القائمة.</p><p>كل سعر هنا منشور من مصدر محدد ومؤرَّخ. المصدر الحالي: <a href="https://www.ashghal.gov.qa/en/Services/Pages/PriceList.aspx?category=2" target="_blank" rel="noopener">هيئة الأشغال العامة (أشغال)</a>. <a href="../qa/sources">التفاصيل والمنهجية</a>.</p></details></section>
 
 </main>
 <footer class="site-footer">
@@ -74,8 +69,8 @@
 </div>
 <p class="copy">حقوق النشر © 2026 مؤشر البناء | جميع الحقوق محفوظة</p>
 </footer>
-<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">الحاسبات</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
+<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">حاسبة البناء</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
 <script src="../assets/data.js"></script>
-<script src="../assets/app.js?v=20261217pr"></script>
+<script src="../assets/app.js?v=20261222home"></script>
 </body>
 </html>

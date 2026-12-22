@@ -1,7 +1,7 @@
 /* يخلي الموقع يشتغل كتطبيق ويفتح حتى لو النت ضعيف. غيّر رقم النسخة لما تعدّل الملفات. */
-var CACHE = 'bina-v10';
-var FILES = ['index.html', 'prices.html', 'calculators.html', 'companies.html', 'blog.html', 'app.html', 'en/index.html', 'en/prices.html', 'en/calculators.html',
-  'assets/style.css', 'assets/fonts.css', 'assets/app.js', 'assets/data.js', 'assets/icon-192.png', 'manifest.json'];
+var CACHE = 'bina-v11';
+var FILES = ['index.html', 'egypt.html', 'prices.html', 'calculators.html', 'companies.html', 'blog.html', 'app.html', 'en/index.html', 'en/egypt.html', 'en/prices.html', 'en/calculators.html',
+  'assets/style.css', 'assets/icons.svg', 'assets/fonts.css', 'assets/app.js', 'assets/data.js', 'assets/icon-192.png', 'manifest.json'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 /* الشبكة الأول (عشان الأسعار تبقى جديدة)، ولو مفيش نت نرجع للنسخة المحفوظة */

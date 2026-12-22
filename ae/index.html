@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-up="../">
+<html data-hub="ae" lang="ar" dir="rtl" data-up="../">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.google.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com https://analytics.tiktok.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://www.facebook.com https://googleads.g.doubleclick.net https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/style.css?v=20261217pr">
+<link rel="stylesheet" href="../assets/style.css?v=20261222home">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -32,7 +32,7 @@
 <button type="button" class="menu-btn" aria-label="القائمة" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1F23" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="main-nav" aria-label="القائمة الرئيسية">
 <a href="prices" class="active" aria-current="page">أسعار اليوم</a>
-<a href="calculators">الحاسبات</a>
+<a href="calculators">حاسبة البناء</a>
 <a href="sources">المصادر والمنهجية</a>
 <a href="blog">المقالات</a>
 <a href="../app">التطبيق</a>
@@ -42,26 +42,22 @@
 </div></header>
 <main id="main">
 
-<div class="wrap" style="padding-top:28px">
+<div class="wrap pick-head">
 <p class="crumb"><a href="../">الرئيسية</a> / <a href="../gulf">الخليج</a> / الإمارات</p>
-<h1 style="margin:0 0 6px;font-size:36px">مؤشر البناء | الإمارات</h1>
-<p style="margin:0" class="muted">أسعار السوق · بالدرهم الإماراتي · نوفمبر ٢٠٢٦</p>
-<p style="margin:10px 0 0;max-width:820px">سعر طن حديد التسليح (وفق تسعيرة حديد الإمارات)، والأسمنت، والخرسانة الجاهزة، والبلوك في الإمارات، ومنه البلوك الحراري العازل، من الاستطلاع الشهري الذي تنشره صحيفة الخليج لأسعار موردي ومقاولي البناء.</p>
+<h1>أسعار مواد البناء في الإمارات</h1>
+<p class="muted">اختر المادة التي تريد معرفة سعرها.</p>
+<p class="muted2 pick-upd">أسعار السوق · بالدرهم الإماراتي · نوفمبر ٢٠٢٦</p>
 </div>
-<nav class="wrap chips" aria-label="صفحات الإمارات" style="padding-top:18px"><a class="chip active" href="../ae/" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">الإمارات</a><a class="chip" href="../ae/prices" style="display:inline-flex;align-items:center;text-decoration:none">كل الأسعار</a><a class="chip" href="../ae/prices-steel" style="display:inline-flex;align-items:center;text-decoration:none">الحديد</a><a class="chip" href="../ae/prices-cement" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت</a><a class="chip" href="../ae/prices-blocks" style="display:inline-flex;align-items:center;text-decoration:none">البلوك</a><a class="chip" href="../ae/calculators" style="display:inline-flex;align-items:center;text-decoration:none">الحاسبات</a><a class="chip" href="../ae/blog" style="display:inline-flex;align-items:center;text-decoration:none">المقالات</a><a class="chip" href="../ae/sources" style="display:inline-flex;align-items:center;text-decoration:none">المصادر</a></nav>
-<section class="wrap" style="padding-top:22px">
-<div class="sec-head"><h2>سعر الحديد في الإمارات</h2></div>
-<div data-gulf="ae" data-g="steel"></div>
-<p style="margin:0"><a class="btn" href="../ae/prices">كل أسعار الإمارات ←</a></p>
-</section>
-<section class="wrap sec" data-inputs="ae" hidden></section>
-<section class="wrap sec"><div class="sec-head"><h2>الأسعار حسب المادة</h2></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../ae/prices-steel"><b>سعر الحديد في الإمارات</b><span class="muted2">الجدول والمصدر ←</span></a><a class="card pad tool-link" href="../ae/prices-cement"><b>سعر الأسمنت في الإمارات</b><span class="muted2">الجدول والمصدر ←</span></a><a class="card pad tool-link" href="../ae/prices-blocks"><b>سعر البلوك في الإمارات</b><span class="muted2">الجدول والمصدر ←</span></a></div></section>
-<section class="wrap sec"><div class="sec-head"><h2>الحاسبات</h2></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../ae/calculator-cost"><b>حاسبة تكلفة المواد</b><span class="muted2">اجمع تكلفة الكميات التي تحتاجها بالأسعار المنشورة ←</span></a><a class="card pad tool-link" href="../ae/calculator-rebar-weight"><b>حاسبة وزن الحديد</b><span class="muted2">وزن المتر والسيخ وعدد الأسياخ في الطن ←</span></a><a class="card pad tool-link" href="../ae/calculator-aluminium"><b>حاسبة نافذة الألمنيوم</b><span class="muted2">تكلفة النافذة بسعر الكيلو الذي عرضه المورّد ←</span></a><a class="card pad tool-link" href="../ae/calculator-cement-bags"><b>حاسبة الأسمنت بالكيس</b><span class="muted2">من الطن إلى الأكياس بسعر الكيس المنشور ←</span></a></div></section>
-<section class="wrap sec"><div class="sec-head"><h2>أحدث المقالات</h2><a href="../ae/blog" style="font-weight:600">كل المقالات ←</a></div><div class="grid g-3" style="gap:16px"><a class="card pad tool-link" href="../ae/article-uae-cement-bags-per-cubic-metre" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-cement-bags-per-cubic-metre.jpg" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>كم كيس أسمنت في المتر المكعب من الخرسانة؟ الخلط في الموقع مقابل الخرسانة الجاهزة في الإمارات</b><span class="muted2">كيف تحسب عدد أكياس الأسمنت في المتر المكعب من الخرسانة وتكلفتها بالدرهم بسعر الكيس في استطلاع صحيفة الخليج (نوفمبر ٢٠٢٦)، ومتى تكون الخرسانة الجاهزة (٢٧٥ و٣٠٠ درهم للمتر) هي الخيار الأفضل.</span><span class="muted2">٦ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../ae/article-uae-building-permits-2026" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-building-permits-2026.jpg" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>رخص البناء في الإمارات ٢٠٢٦: دبي تختصر الإصدار بالذكاء الاصطناعي وأبوظبي تشدد شهادات الإشغال</b><span class="muted2">آخر مستجدات رخص البناء في الإمارات: نظام بلدية دبي للإصدار الآلي، خدمة فلل ٢٠٢٧، مسار المساجد السريع، شهادات الإشغال في أبوظبي وغراماتها، ونصائح للملاك قبل البناء.</span><span class="muted2">٨ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../ae/article-uae-block-types-hollow-solid-thermal" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-block-types-hollow-solid-thermal.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>البلوك المفرغ أم المصمت أم الحراري؟ مقارنة الأسعار والاستخدامات في الإمارات</b><span class="muted2">مقارنة بين البلوك المفرغ والمصمت والحراري العازل في الإمارات: سعر البلوكة بالدرهم من استطلاع صحيفة الخليج لنوفمبر ٢٠٢٦، وتكلفة المتر المربع، ومتى تختار كل نوع.</span><span class="muted2">٥ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../ae/article-uae-ready-mix-plain-vs-reinforced" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-ready-mix-plain-vs-reinforced.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>الخرسانة الجاهزة في الإمارات: العادية والمسلحة وكيف تحسب تكلفة الصبّة بالدرهم</b><span class="muted2">سعر المتر المكعب من الخرسانة الجاهزة العادية والمسلحة في الإمارات من استطلاع صحيفة الخليج لنوفمبر ٢٠٢٦، مع أمثلة لحساب تكلفة القواعد والسقف والأرضية.</span><span class="muted2">٤ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../ae/article-uae-hot-weather-concreting" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-hot-weather-concreting.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>صبّ الخرسانة في صيف الإمارات: ما الذي يتغير في الحرارة العالية وكيف تحمي صبّتك؟</b><span class="muted2">دليل عملي لصب الخرسانة في الطقس الحار في الإمارات: أثر الحرارة على الخلطة، وتوقيت الصب، والمعالجة بعده، وما تسأل عنه محطة الخرسانة.</span><span class="muted2">٥ دقائق قراءة ←</span></a><a class="card pad tool-link" href="../ae/article-uae-rebar-storage-coastal-sites" style="display:flex;flex-direction:column;gap:8px"><img src="../assets/banners/uae-rebar-storage-coastal-sites.jpg?v=2" alt="" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;display:block"><b>تخزين حديد التسليح في المواقع الساحلية بالإمارات: كيف تحميه من الصدأ قبل الصب؟</b><span class="muted2">نصائح عملية لتخزين حديد التسليح في مواقع البناء القريبة من البحر في الإمارات: الرطوبة والأملاح، والرفع عن الأرض، والتغطية، ومتى يكون الصدأ مقبولًا.</span><span class="muted2">٤ دقائق قراءة ←</span></a></div></section>
-<section class="wrap sec"><div class="card pad">
-<h2 style="margin:0 0 8px;font-size:20px">مصدر الأسعار</h2>
-<p class="muted" style="margin:0">كل سعر هنا منشور من مصدر محدد ومؤرَّخ. المصدر الحالي: <a href="https://www.alkhaleej.ae/2026-11-03/%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF/%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1-%D8%AA%D8%AA%D9%85%D8%A7%D8%B3%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA-%D8%AE%D9%84%D8%A7%D9%84-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1" target="_blank" rel="noopener">صحيفة الخليج</a>. <a href="../ae/sources">التفاصيل والمنهجية</a>.</p>
-</div></section>
+<div class="wrap">
+<nav class="picks picks-mat" aria-label="المواد">
+<a class="pick" href="prices-steel"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#steel"/></svg><b>الحديد</b><small data-range="ae:steel"></small></a>
+<a class="pick" href="prices-cement"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#cement"/></svg><b>الأسمنت</b><small>أسمنت وخرسانة جاهزة</small></a>
+<a class="pick" href="prices-blocks"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#blocks"/></svg><b>البلوك</b><small data-range="ae:blocks"></small></a>
+</nav>
+</div>
+<nav class="wrap pick-more"><a href="calculators"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#calc"/></svg><span>حاسبة البناء</span></a><a href="prices"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#compare"/></svg><span>كل الأسعار في صفحة</span></a><a href="blog"><svg class="pick-ico" aria-hidden="true"><use href="../assets/icons.svg#articles"/></svg><span>المقالات</span></a></nav>
+<section class="wrap"><details class="card pick-det"><summary>أسعار العملات والمواد العالمية</summary><div data-inputs="ae" hidden></div></details>
+<details class="card pick-det"><summary>مصدر الأسعار</summary><p>سعر طن حديد التسليح (وفق تسعيرة حديد الإمارات)، والأسمنت، والخرسانة الجاهزة، والبلوك في الإمارات، ومنه البلوك الحراري العازل، من الاستطلاع الشهري الذي تنشره صحيفة الخليج لأسعار موردي ومقاولي البناء.</p><p>كل سعر هنا منشور من مصدر محدد ومؤرَّخ. المصدر الحالي: <a href="https://www.alkhaleej.ae/2026-11-03/%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF/%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1-%D8%AA%D8%AA%D9%85%D8%A7%D8%B3%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA-%D8%AE%D9%84%D8%A7%D9%84-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1" target="_blank" rel="noopener">صحيفة الخليج</a>. <a href="../ae/sources">التفاصيل والمنهجية</a>.</p></details></section>
 
 </main>
 <footer class="site-footer">
@@ -74,8 +70,8 @@
 </div>
 <p class="copy">حقوق النشر © 2026 مؤشر البناء | جميع الحقوق محفوظة</p>
 </footer>
-<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">الحاسبات</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
+<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">حاسبة البناء</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
 <script src="../assets/data.js"></script>
-<script src="../assets/app.js?v=20261217pr"></script>
+<script src="../assets/app.js?v=20261222home"></script>
 </body>
 </html>

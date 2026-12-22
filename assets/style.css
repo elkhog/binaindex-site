@@ -303,3 +303,41 @@ html[lang=en] .main-nav{gap:16px;font-size:14px}
 html[lang=en] .logo-txt small,html[lang=en] .logo small{letter-spacing:-.2px}
 html[lang=en] .nav-cty-btn{font-size:14px}
 html[lang=en] .brand-en{letter-spacing:-.4px}
+/* pickers: home = choose a country, country page = choose a material */
+.pick-head{padding-top:28px;padding-bottom:20px}
+.pick-head h1{margin:0 0 4px;font-size:36px}
+.pick-head p.muted{margin:0;font-size:18px}
+.pick-upd{margin:6px 0 0;font-size:14px}
+.pick-center{text-align:center;padding-top:48px;padding-bottom:28px}
+.picks{display:grid;gap:16px}
+.picks-cty{grid-template-columns:repeat(12,minmax(0,1fr));max-width:920px;margin:0 auto}
+.picks-cty .pick{grid-column:span 3}.picks-cty .pick:nth-child(n+5){grid-column:span 4}
+.picks-mat{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;text-decoration:none;color:var(--ink);min-width:0}
+a.pick:hover{color:var(--ink);border-color:var(--accent)}
+a.pick:focus-visible,.pick-more a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pick b{font-size:20px;line-height:1.4}
+.pick small{font-size:14px;color:var(--muted2);line-height:1.5}
+.pick img{width:72px;height:54px;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.12);margin-bottom:10px}
+.pick-ico{width:48px;height:48px;color:var(--accent);margin-bottom:8px;flex:none}
+.pick-soon{background:transparent;border-style:dashed}.pick-soon img{opacity:.45}.pick-soon b{color:var(--muted2)}
+.pick-last{border:2px solid var(--accent)}.pick-last small{color:var(--accent-d);font-weight:600}
+.pick-foot{text-align:center;margin:28px 0 0;font-size:14px}
+.pick-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:16px;padding-bottom:20px}
+.pick-more a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;text-align:center;line-height:1.35}
+.pick-more .pick-ico{width:24px;height:24px;margin:0;color:#FB923C}
+:root[data-theme="dark"] .pick-more a{background:var(--soft);color:var(--ink)}
+.pick-det{padding:16px 20px;margin-bottom:12px}.pick-det[open] summary{margin-bottom:14px}.pick-det p{color:var(--muted)}
+.pick-det [data-inputs]{padding:0}
+html[data-home] .site-footer{margin-top:64px}
+@media (max-width:760px){
+  .pick-head{padding-top:18px;padding-bottom:14px}.pick-center{padding-top:28px;padding-bottom:20px}.pick-head p.muted{font-size:16px}
+  .picks{gap:10px}.picks-mat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .picks-cty{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .picks-cty .pick,.picks-cty .pick:nth-child(n+5){grid-column:auto}.picks-cty .pick:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:12px;padding:12px}
+  .picks-cty .pick:last-child img{width:40px;height:30px;margin:0}
+  .picks-mat .pick:only-child{grid-column:1/-1}
+  .pick{padding:16px 8px}.pick b{font-size:17px}.pick small{font-size:13px}.pick-ico{width:40px;height:40px;margin-bottom:4px}
+  .pick-more{gap:10px;padding-top:10px}.pick-more a{flex-direction:column;gap:4px;font-size:13px;padding:10px 6px}
+  html[data-home] body{padding-bottom:0}
+}
