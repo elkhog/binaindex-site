@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/style.css?v=20261217pr">
+<link rel="stylesheet" href="../assets/style.css?v=20261222home">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "من أين تأتي هذه الأسعار؟", "acceptedAnswer": {"@type": "Answer", "text": "من الاستطلاع الشهري الذي تنشره صحيفة الخليج لأسعار موردي ومقاولي البناء في الإمارات، وسعر الحديد فيه وفق تسعيرة حديد الإمارات."}}, {"@type": "Question", "name": "ما البلوك الحراري؟", "acceptedAnswer": {"@type": "Answer", "text": "بلوك أسمنتي يحتوي على حشوة أو طبقة عازلة تقلل انتقال الحرارة، ويُستخدم في الجدران الخارجية لخفض استهلاك التكييف."}}, {"@type": "Question", "name": "لماذا تظهر بعض الأسعار في صورة نطاق؟", "acceptedAnswer": {"@type": "Answer", "text": "لأن المصدر نفسه يذكر نطاقًا سعريًا بين الموردين، فنعرضه كما هو دون اختلاق متوسط."}}]}</script>
 </head>
@@ -33,7 +33,7 @@
 <button type="button" class="menu-btn" aria-label="القائمة" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1F23" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="main-nav" aria-label="القائمة الرئيسية">
 <a href="prices" class="active" aria-current="page">أسعار اليوم</a>
-<a href="calculators">الحاسبات</a>
+<a href="calculators">حاسبة البناء</a>
 <a href="sources">المصادر والمنهجية</a>
 <a href="blog">المقالات</a>
 <a href="../app">التطبيق</a>
@@ -49,7 +49,7 @@
 <p style="margin:0" class="muted">أسعار السوق · بالدرهم الإماراتي · نوفمبر ٢٠٢٦</p>
 <p style="margin:10px 0 0;max-width:820px">سعر البلوكة المفرغة والمصمتة والحرارية العازلة في الإمارات، من الاستطلاع الشهري لصحيفة الخليج. والتغير محسوب مقارنة بالشهر السابق.</p>
 </div>
-<nav class="wrap chips" aria-label="صفحات الإمارات" style="padding-top:18px"><a class="chip" href="../ae/" style="display:inline-flex;align-items:center;text-decoration:none">الإمارات</a><a class="chip" href="../ae/prices" style="display:inline-flex;align-items:center;text-decoration:none">كل الأسعار</a><a class="chip" href="../ae/prices-steel" style="display:inline-flex;align-items:center;text-decoration:none">الحديد</a><a class="chip" href="../ae/prices-cement" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت</a><a class="chip active" href="../ae/prices-blocks" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">البلوك</a><a class="chip" href="../ae/calculators" style="display:inline-flex;align-items:center;text-decoration:none">الحاسبات</a><a class="chip" href="../ae/blog" style="display:inline-flex;align-items:center;text-decoration:none">المقالات</a><a class="chip" href="../ae/sources" style="display:inline-flex;align-items:center;text-decoration:none">المصادر</a></nav>
+<nav class="wrap chips" aria-label="صفحات الإمارات" style="padding-top:18px"><a class="chip" href="../ae/" style="display:inline-flex;align-items:center;text-decoration:none">الإمارات</a><a class="chip" href="../ae/prices" style="display:inline-flex;align-items:center;text-decoration:none">كل الأسعار</a><a class="chip" href="../ae/prices-steel" style="display:inline-flex;align-items:center;text-decoration:none">الحديد</a><a class="chip" href="../ae/prices-cement" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت</a><a class="chip active" href="../ae/prices-blocks" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">البلوك</a><a class="chip" href="../ae/calculators" style="display:inline-flex;align-items:center;text-decoration:none">حاسبة البناء</a><a class="chip" href="../ae/blog" style="display:inline-flex;align-items:center;text-decoration:none">المقالات</a><a class="chip" href="../ae/sources" style="display:inline-flex;align-items:center;text-decoration:none">المصادر</a></nav>
 <div class="wrap" style="padding-top:20px"><div class="row">
 <div class="grow" style="display:flex;flex-direction:column;gap:0">
 <div data-gulf="ae" data-g="blocks"></div>
@@ -75,8 +75,8 @@
 </div>
 <p class="copy">حقوق النشر © 2026 مؤشر البناء | جميع الحقوق محفوظة</p>
 </footer>
-<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">الحاسبات</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
+<nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices" class="active">الأسعار</a><a href="calculators">حاسبة البناء</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
 <script src="../assets/data.js"></script>
-<script src="../assets/app.js?v=20261217pr"></script>
+<script src="../assets/app.js?v=20261222home"></script>
 </body>
 </html>
