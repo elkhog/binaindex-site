@@ -68,7 +68,7 @@
     $$('[data-range]').forEach(function (el) {
       var p = el.getAttribute('data-range').split(':'), g = null;
       if (p[0] === 'eg') g = own(S.prices, p[1]) ? S.prices[p[1]] : null;
-      else if (own(S.gulf || {}, p[0])) g = (S.gulf[p[0]].groups || []).filter(function (x) { return x.id === p[1]; })[0];
+      else if (own(S.gulf || {}, p[0])) { var gs = (S.gulf[p[0]].groups || []).filter(function (x) { return x.id === p[1]; }); if (gs.length) g = { unit: gs[0].unit, unit_en: gs[0].unit_en, rows: [].concat.apply([], gs.map(function (x) { return x.rows || []; })) }; }
       if (!g || !g.rows || !g.rows.length || String(g.unit).indexOf('/') < 0) return;
       var v = []; g.rows.forEach(function (r) { [r.price, r.price_max].forEach(function (n) { if (typeof n === 'number') v.push(n); }); });
       if (!v.length) return;
@@ -106,7 +106,7 @@
     var items = [], cc = el.getAttribute('data-ticker');
     if (cc && own(S.gulf || {}, cc)) {
       var GP = { sa: 'aluminium steel cement concrete cables blocks tiles sand', ae: 'steel cement blocks', kw: 'steel', qa: 'steel aggregates', bh: 'steel' }[cc] || '';
-      (S.gulf[cc].groups || []).forEach(function (g) { (g.rows || []).forEach(function (r) {
+      (S.gulf[cc].groups || []).forEach(function (g) { if (g.retail) return; (g.rows || []).forEach(function (r) {
         var cls = r.dir === 'u' && r.chg ? 'tk-up' : r.dir === 'd' && r.chg ? 'tk-down' : 'tk-flat';
         var v = r.chg ? '<bdi dir="ltr">' + (r.dir === 'u' ? '▲ +' : '▼ −') + Math.abs(r.chg).toFixed(2) + '%</bdi>' : '';
         var pr = r.price_max != null ? '<bdi dir="ltr">' + gnum(r.price) + '–' + gnum(r.price_max) + '</bdi>' : gnum(r.price);
@@ -263,6 +263,7 @@
   if (gc) {
     var GCc = (S.gulf || {})[gc.getAttribute('data-gulf-cost')] || {}, gcur = ' ' + L(GCc.cur, GCc.cur_en), rowsBox = $('[data-cost-rows]', gc), items = [];
     (GCc.groups || []).forEach(function (g) {
+      if (g.retail) return;
       g.rows.forEach(function (r) { items.push({ r: r, unit: T(g, 'unit') }); });
     });
     rowsBox.innerHTML = items.map(function (it, i) {
@@ -411,7 +412,7 @@
     var cc = gb.getAttribute('data-gulf'), gid = gb.getAttribute('data-g'), C = (S.gulf || {})[cc];
     if (!C || !C.groups) return;
     var grp = C.groups.filter(function (x) { return x.id === gid; })[0];
-    if (!grp || !grp.rows || !grp.rows.length) return;
+    if (!grp || grp.retail || !grp.rows || !grp.rows.length) return;
     var card = document.createElement('div'); card.className = 'card pad'; card.setAttribute('data-hist', ''); card.style.margin = '0 0 20px';
     var after = gb.nextElementSibling && gb.nextElementSibling.tagName === 'P' ? gb.nextElementSibling : gb;
     after.parentNode.insertBefore(card, after.nextSibling);
