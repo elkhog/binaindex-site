@@ -14,24 +14,19 @@ window.SITE = {
 
   prices: {
     steel: { label: 'حديد التسليح', label_en: 'Rebar steel', short: 'حديد', short_en: 'Steel', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
-      { name: 'حديد عز الدخيلة | أطوال', name_en: 'Ezz Dekheila | straight bars', co: 'ezz', price: 40850, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد بشاي', name_en: 'Beshay Steel', co: 'beshay', price: 40200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد السويس للصلب', name_en: 'Suez Steel', co: 'suezsteel', price: 39950, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد المراكبي | أطوال مواصفة', name_en: 'El Marakby | straight bars (to spec)', co: 'marakby', price: 39800, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد الجارحي', name_en: 'El Garhy Steel', co: 'garhy', price: 39200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد المصريين', name_en: 'El Masreyeen Steel', co: 'masreyeen', price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد المدينة للصلب', lg: 'madina', name_en: 'El Madina Steel', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد الجيوشي للصلب', lg: 'gioushy', name_en: 'El Geyoushy Steel', co: null, price: 36500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد عز الدخيلة | لفائف', name_en: 'Ezz Dekheila | coils', co: 'ezz', price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد المراكبي | لفائف', name_en: 'El Marakby | coils', co: 'marakby', price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد الجيوشي | مواصفة DWR', lg: 'gioushy', name_en: 'El Geyoushy | DWR spec', co: null, price: 38500, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد المعادي | مواصفة DWR', name_en: 'El Maadi Steel | DWR spec', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد النوبارية', name_en: 'El Nubaria Steel', co: null, price: 37000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'العربية للصلب', name_en: 'Al Arabia Steel', co: null, price: 36200, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد عنتر', name_en: 'Antar Steel', co: null, price: 36100, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'مصر ستيل', name_en: 'Misr Steel', co: null, price: 36000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد العلا', name_en: 'El Ola Steel', co: null, price: 35700, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' },
-      { name: 'حديد بيانكو', name_en: 'Bianco Steel', co: null, price: 36000, chg: 0, dir: 'f', upd: 'النهارده', src: 'اليوم السابع | تسليم أرض المصنع' }
+      /* ٢٢ ديسمبر ٢٠٢٦: عز = سعر الموزع تسليم أرض المصنع من موقع عز الرسمي (إيجي إن). الباقي = منتصف نطاق أسعار التجار (بانكر نيوز ٢٢ ديسمبر). ممنوع قايمة عز ٤٠٬٨٥٠ / بشاي ٤٠٬٢٠٠ / السويس ٣٩٬٩٥٠ / المراكبي ٣٩٬٨٠٠: غلط (اتصححت ١٦ ديسمبر). */
+      { name: 'حديد عز الدخيلة | أطوال', name_en: 'Ezz Dekheila | straight bars', co: 'ezz', price: 43050, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
+      { name: 'حديد بشاي (سعر السوق)', name_en: 'Beshay Steel (market price)', co: 'beshay', price: 42150, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المصريين (سعر السوق)', name_en: 'El Masreyeen Steel (market price)', co: 'masreyeen', price: 41750, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المراكبي (سعر السوق)', name_en: 'El Marakby Steel (market price)', co: 'marakby', price: 41500, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد السويس للصلب (سعر السوق)', name_en: 'Suez Steel (market price)', co: 'suezsteel', price: 39975, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد الجارحي (سعر السوق)', name_en: 'El Garhy Steel (market price)', co: 'garhy', price: 39200, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'مصر ستيل (سعر السوق)', name_en: 'Misr Steel (market price)', co: null, price: 38750, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المعادي | مواصفة DWR (سعر السوق)', name_en: 'El Maadi Steel | DWR spec (market price)', co: null, price: 38750, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد بيانكو (سعر السوق)', name_en: 'Bianco Steel (market price)', co: null, price: 38750, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد المدينة للصلب (سعر السوق)', lg: 'madina', name_en: 'El Madina Steel (market price)', co: null, price: 38000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد النوبارية (سعر السوق)', name_en: 'El Nubaria Steel (market price)', co: null, price: 37000, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' },
+      { name: 'حديد الجيوشي للصلب (سعر السوق)', lg: 'gioushy', name_en: 'El Geyoushy Steel (market price)', co: null, price: 36500, chg: 0, dir: 'f', upd: 'النهارده', src: 'متوسط السوق' }
     ]},
     cement: { label: 'الأسمنت', label_en: 'Cement', short: 'أسمنت', short_en: 'Cement', unit: 'جنيه / طن', unit_en: 'EGP / ton', rows: [
       { name: 'أسمنت السويس', name_en: 'Suez Cement', co: 'suezcem', price: 3880, chg: 0, dir: 'f', upd: 'النهارده', src: 'قائمة أسعار الشركة' },
@@ -271,7 +266,7 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 40850, 40850, 40850] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 43050, 43050, 43050] },
 
   /* ============ تاريخ الأسعار · Price history ============
      قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
@@ -279,7 +274,7 @@ window.SITE = {
      ref: الصف اللي بنتابعه (co = كود الشركة، أو i = رقم الصف في الجدول). التحديث اليومي يضيف [تاريخ, سعر, null] لو السعر اتغير.
      Real readings only: [ISO date, price, source URL or null = this site's own table that day]. Never invented or derived points. */
   hist: {
-    steel: { ref: { co: 'ezz' }, name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', note: 'سعر أرض المصنع (قائمة اليوم السابع اليومية)', note_en: 'Ex-factory price (Youm7 daily list)', pts: [
+    steel: { ref: { co: 'ezz' }, name: 'حديد عز (أطوال)', name_en: 'Ezz Steel (bars)', note: 'سعر الموزع تسليم أرض المصنع (موقع عز الرسمي)', note_en: 'Distributor ex-factory price (Ezz official website)', pts: [
       ['2026-07-07', 39850, 'https://amwalalghad.com/2026/07/07/%d8%b9%d8%b2-%d8%b9%d9%86%d8%af-39850-%d8%ac%d9%86%d9%8a%d9%87%d9%8b%d8%a7-%d8%a7%d9%84%d9%82%d8%a7%d8%a6%d9%85%d8%a9-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d9%84%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1/'],
       ['2026-08-01', 39850, 'https://www.youm7.com/story/2026/8/1/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-1-%D8%A3%D8%BA%D8%B3%D8%B7%D8%B3-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86/7499663'],
       ['2026-09-01', 39850, 'https://banker.news/150719'],
@@ -288,7 +283,7 @@ window.SITE = {
       ['2026-11-09', 43050, 'https://www.shorouknews.com/news/view.aspx?cdate=09112026&id=4542a2eb-948e-4074-a56b-e485a36da39b'],
       ['2026-12-14', 43050, 'https://www.egyin.com/article/166580/%D8%AD%D8%AF%D9%8A%D8%AF-%D8%B9%D8%B2-%D8%B9%D9%86%D8%AF-44-6-%D8%A3%D9%84%D9%81-%D8%AC%D9%86%D9%8A%D9%87'],
       ['2026-12-16', 43050, null],
-      ['2026-12-18', 40850, 'https://www.youm7.com/story/2026/12/18/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9-18-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D9%84%D8%AF%D9%89-%D8%A7%D9%84%D9%85%D9%88%D8%B2%D8%B9%D9%8A%D9%86/7659290']
+      ['2026-12-22', 43050, 'https://www.egyin.com/article/168198/%D8%A7%D9%84%D9%81%D9%88%D9%84%D8%A7%D8%B0-%D8%A7%D9%84%D8%B3%D8%A7%D8%AE%D9%86-%D9%8A%D9%82%D9%81%D8%B2-63-5-%D8%B3%D9%86%D9%88%D9%8A%D9%8B%D8%A7-%D8%AA%D8%B9%D8%B1%D9%81']
     ]},
     cement: { ref: { co: 'suezcem' }, name: 'أسمنت السويس', name_en: 'Suez Cement', pts: [
       ['2026-11-05', 3880, 'https://www.banker.news/158997'],
