@@ -5,6 +5,7 @@ import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import DATA, DME
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+SHOW_FIT = False  # 23 Dec: Ahmed asked to leave the finishing/decoration section empty for now; names stay in data.py ('fit')
 B, SLUG, CHECKED = 'https://binaindex.com/', 'top-contractors', ('23 ديسمبر 2026', '23 December 2026')
 NAME = {'eg': ('مصر', 'Egypt'), 'sa': ('السعودية', 'Saudi Arabia'), 'ae': ('الإمارات', 'the UAE'), 'kw': ('الكويت', 'Kuwait'), 'qa': ('قطر', 'Qatar'), 'bh': ('البحرين', 'Bahrain')}
 esc = lambda s: html.escape(s, quote=True)
@@ -21,27 +22,27 @@ def T(cc, en):
     has_dme = any(DME in c[6] for c in DATA[cc]['fit'])
     if en:
         fit = 'Companies on the Design Middle East fit-out list come first, by rank; the rest follow by founding year.' if has_dme else 'We found no independent ranking of finishing companies here, so these are listed by founding year, not by quality.'
-        return dict(title='Best finishing and construction companies in ' + n, desc='The best-known construction and finishing companies in %s, with what each one does, its place in published rankings, and what to check before you sign.' % n,
+        return dict(title='Best finishing and construction companies in ' + n, desc='The best-known construction companies and contractors in %s, with what each one does, its place in published rankings, and what to check before you sign.' % n,
           lead='Names taken from published rankings and the companies’ own websites, with a source on every card.', crumb='Finishing and construction companies',
-          h_fit='Finishing and fit-out companies', p_fit='For flats, villas, offices and shops. ' + fit,
+          h_fit='Finishing and fit-out companies', p_fit0='For flats, villas, offices and shops.', empty='No companies listed here yet.', p_fit='For flats, villas, offices and shops. ' + fit,
           h_build='Construction companies', p_build='Mostly large contractors for towers, compounds and public projects. Ordered by their place in published rankings.',
           h_how='How this list was made', how=[('' if eg else 'MEED ranks contractors by the value of work they have under execution. ') + 'Forbes Middle East looks at projects, backlog, revenue and assets, reach and disclosure. ENR ranks the world’s top international contractors.',
-            'International contractors from outside the region, such as Chinese and Turkish firms, are left out even where they rank higher.' if not eg else 'Finishing companies had to publish their services and either a founding year or named projects.',
-            'Descriptions of finishing companies come from the companies themselves. We have not inspected their work, and no company paid to be here.'],
+            'International contractors from outside the region, such as Chinese and Turkish firms, are left out even where they rank higher.' if not eg else 'Companies that are not on a published ranking come last, described from their own websites.',
+            'We have not inspected the companies’ work, and no company paid to be here.'],
           h_ask='Before you sign with any company', ask=['Ask for the commercial registration and, for construction, the contractor classification or licence.', 'Visit a recent project and speak to its owner.', 'Get at least three quotes for the same bill of quantities, with brands and thicknesses named.', 'Tie payments to finished stages, and keep a final part until the snags are fixed.', 'Write the handover date, the delay penalty and the warranty period into the contract.'],
           add='Do you own a company, or see something out of date?', addl='Contact us', src='Source', site='Company website', upd='Checked on ' + CHECKED[1],
           tools='Work out the cost before you ask for quotes', toolsl='Building calculator', card='Finishing and construction companies', cards='Well-known names in %s, with a source for each, and what to check before you sign' % n, pick='Finishing and builders', picks='Companies and what to ask them')
     e = lambda egy, msa: egy if eg else msa
     fit = ('شركات قائمة ديزاين ميدل إيست للتجهيز الداخلي أولًا حسب ترتيبها، ثم الباقي حسب سنة التأسيس.' if has_dme else
            e('مالقيناش ترتيب مستقل لشركات التشطيب، فالأسماء مرتبة حسب سنة التأسيس، مش حسب الجودة.', 'لم نجد ترتيبًا مستقلًا لشركات التشطيب هنا، فالأسماء مرتبة حسب سنة التأسيس لا حسب الجودة.'))
-    return dict(title='أفضل شركات التشطيب والبناء في ' + n, desc=e('أشهر شركات البناء والتشطيب في مصر: كل شركة بتعمل إيه، وترتيبها في القوائم المنشورة، وتسأل عن إيه قبل ما تمضي.', 'أشهر شركات البناء والتشطيب في %s: ماذا تقدم كل شركة، وترتيبها في القوائم المنشورة، وما الذي تسأل عنه قبل التوقيع.' % n),
+    return dict(title='أفضل شركات التشطيب والبناء في ' + n, desc=e('أشهر شركات البناء والمقاولات في مصر: كل شركة بتعمل إيه، وترتيبها في القوائم المنشورة، وتسأل عن إيه قبل ما تمضي.', 'أشهر شركات البناء والمقاولات في %s: ماذا تقدم كل شركة، وترتيبها في القوائم المنشورة، وما الذي تسأل عنه قبل التوقيع.' % n),
       lead=e('أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مكتوب على كل كارت.', 'أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مذكور في كل بطاقة.'), crumb='شركات التشطيب والبناء',
-      h_fit='شركات التشطيب والتجهيز الداخلي', p_fit=e('للشقق والفيلات والمكاتب والمحلات. ', 'للشقق والفلل والمكاتب والمحال. ') + fit,
+      h_fit='شركات التشطيب والتجهيز الداخلي', p_fit0=e('للشقق والفيلات والمكاتب والمحلات.', 'للشقق والفلل والمكاتب والمحال.'), empty=e('لسه ماضفناش شركات هنا.', 'لم نُضف شركات هنا بعد.'), p_fit=e('للشقق والفيلات والمكاتب والمحلات. ', 'للشقق والفلل والمكاتب والمحال. ') + fit,
       h_build='شركات البناء والمقاولات', p_build=e('أغلبها شركات كبيرة للأبراج والكمبوندات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة، وبعدها الباقي.', 'أغلبها شركات كبيرة للأبراج والمجمعات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة.'),
       h_how=e('اخترنا الأسماء دي إزاي؟', 'كيف اخترنا هذه الأسماء؟'), how=[
         e('فوربس الشرق الأوسط بتبص على المشروعات والإيرادات والأصول والانتشار والإفصاح. وENR بترتب أكبر المقاولين الدوليين في العالم.', 'ميد ترتب المقاولين حسب قيمة الأعمال قيد التنفيذ. وفوربس الشرق الأوسط تنظر إلى المشروعات والإيرادات والأصول والانتشار والإفصاح. وENR ترتب أكبر المقاولين الدوليين في العالم.'),
-        e('شركات التشطيب اخترنا منها اللي ناشرة خدماتها وسنة تأسيسها أو أعمال معروفة ليها.', 'لم نُدرج المقاولين من خارج المنطقة، مثل الشركات الصينية والتركية، حتى إن كان ترتيبهم أعلى.'),
-        e('وصف شركات التشطيب من كلام الشركات عن نفسها. إحنا ماعايناش شغلها، ومفيش شركة دفعت عشان تظهر هنا.', 'وصف شركات التشطيب من كلام الشركات عن نفسها. لم نعاين أعمالها، ولم تدفع أي شركة مقابل ظهورها هنا.')],
+        e('الشركات اللي مش في قائمة منشورة جت في الآخر، ووصفها من مواقعها.', 'لم نُدرج المقاولين من خارج المنطقة، مثل الشركات الصينية والتركية، حتى إن كان ترتيبهم أعلى.'),
+        e('إحنا ماعايناش شغل الشركات دي، ومفيش شركة دفعت عشان تظهر هنا.', 'لم نعاين أعمال هذه الشركات، ولم تدفع أي شركة مقابل ظهورها هنا.')],
       h_ask=e('قبل ما تمضي مع أي شركة', 'قبل التوقيع مع أي شركة'), ask=e(
         ['اطلب السجل التجاري والبطاقة الضريبية، ولو فيه بناء اسأل عن القيد في اتحاد المقاولين.', 'زور مشروع اتسلم قريب واسأل صاحبه.', 'خد 3 عروض على الأقل على نفس المقايسة، ومكتوب فيها الماركات والتخانات.', 'اربط الدفعات بمراحل خلصت، وسيب دفعة أخيرة لحد ما الملاحظات تتصلح.', 'اكتب في العقد ميعاد التسليم وغرامة التأخير ومدة الضمان.'],
         ['اطلب السجل التجاري، وللبناء اطلب تصنيف المقاول أو رخصته.', 'زر مشروعًا سُلّم حديثًا وتحدث إلى صاحبه.', 'احصل على 3 عروض على الأقل لجدول الكميات نفسه، مع ذكر الماركات والسماكات.', 'اربط الدفعات بمراحل منجزة، واحتفظ بدفعة أخيرة حتى إصلاح الملاحظات.', 'اكتب في العقد موعد التسليم وغرامة التأخير ومدة الضمان.']),
@@ -66,6 +67,7 @@ STYLE = '''<style>
 .tc-b{align-self:flex-start;background:var(--accent-soft);color:var(--accent-d);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
 .tc .tc-s{margin-top:auto;padding-top:8px;font-size:14px;color:var(--muted2)}
 .tc-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px}.tc-hero img{width:100%;height:240px;object-fit:cover;border-radius:14px;display:block}
+.tc-0{border-style:dashed;text-align:center;color:var(--muted2)}.tc-0 p{margin:0}
 .tc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tc-two li{margin-bottom:8px}.tc-two ul{margin:0;padding-inline-start:20px}
 @media(max-width:760px){.tc-hero img{height:130px}.tc-two{grid-template-columns:1fr}}
 </style>'''
@@ -86,7 +88,7 @@ def page(cc, en):
     head = re.sub(r'(https://binaindex\.com/(?:en/)?(?:\w\w/)?)calculators"', r'\1' + SLUG + '"', head)
     head = re.sub(r'<link rel="stylesheet" href="[^"]*facade3d\.css[^"]*">\n?', '', head)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate(DATA[cc]['fit'] + DATA[cc]['build'])]}
+        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate((DATA[cc]['fit'] if SHOW_FIT else []) + DATA[cc]['build'])]}
     head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' + STYLE + '\n'
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
     pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + SLUG, pre)
@@ -101,6 +103,9 @@ def page(cc, en):
     chips = chips[0].replace('class="chip active"', 'class="chip"').replace(' aria-current="page"', '') if chips else ''
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     lis = lambda x: '<ul>' + ''.join('<li>%s</li>' % esc(i) for i in x) + '</ul>'
+    sec = '<section class="wrap sec"><h2 style="margin:0 0 4px">%s</h2><p class="muted" style="margin:0 0 16px">%s</p>%s</section>'
+    fit = (sec % (esc(L['h_fit']), esc(L['p_fit']), cards(DATA[cc]['fit'], en, t)) if SHOW_FIT else sec % (esc(L['h_fit']), esc(L['p_fit0']),
+           '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
@@ -110,7 +115,7 @@ def page(cc, en):
 </div>
 {chips}
 <div class="wrap tc-hero"><img src="{up}assets/contractors/finishing.jpg" alt="" width="1200" height="630"><img src="{up}assets/contractors/building.jpg" alt="" width="1200" height="630"></div>
-<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_fit'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_fit'])}</p>{cards(DATA[cc]['fit'], en, t)}</section>
+{fit}
 <section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t)}</section>
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
@@ -142,6 +147,30 @@ def page(cc, en):
         i = h.index('</div>\n<section', h.index('<main'))
         wr(p, h[:i] + '<p class="tc-link" style="margin:0 0 18px"><a class="btn btn-dark" href="%s">%s</a></p>\n' % (SLUG, esc(L['title'])) + h[i:])
 
+def links():
+    """Header and footer link on every page (the country picker home page has no country, so footer only)."""
+    import glob
+    for p in glob.glob('*.html') + glob.glob('??/*.html') + glob.glob('en/??/*.html'):
+        h = o = rd(p)
+        en, seg = p.startswith('en/'), p.split('/')[-2] if '/' in p else ''
+        gulf = seg in DATA
+        nav, foot = ('Contractors', 'Finishing and construction companies') if en else ('شركات البناء', 'شركات التشطيب والبناء')
+        me = p.endswith('/' + SLUG + '.html') or p == SLUG + '.html'
+        m = re.search(r'<nav class="main-nav".*?</nav>', h, re.S)
+        if m and '<a href="blog"' in m[0]:
+            n = re.sub(r'<a href="%s"[^>]*>.*?</a>\n' % SLUG, '', m[0])
+            if me: n = n.replace(' class="active"', '').replace(' aria-current="page"', '')
+            n = n.replace('<a href="blog"', '<a href="%s"%s>%s</a>\n<a href="blog"' % (SLUG, ' class="active" aria-current="page"' if me else '', nav), 1)
+            n = re.sub('>Brands (&amp;|&) comparisons<', '>Brands<', n)  # keeps the English header on one row
+            h = h.replace(m[0], n, 1)
+        m = re.search(r'<footer class="site-footer">.*?</footer>', h, re.S)
+        if m:
+            n = re.sub(r'<a href="%s">.*?</a>' % SLUG, '', m[0])
+            assert n.count('<a href="blog">') == 1, p
+            h = h.replace(m[0], n.replace('<a href="blog">', '<a href="%s">%s</a><a href="blog">' % (SLUG, foot), 1), 1)
+        if h != o: wr(p, h)
+
+
 urls = []
 for cc in DATA:
     for en in (0, 1): page(cc, en)
@@ -149,4 +178,5 @@ for cc in DATA:
     s = '' if cc == 'eg' else '-' + cc.upper()
     alt = ''.join('<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, s, B, e, seg, SLUG) for l, e in (('ar', ''), ('en', 'en/')))
     urls += ['<url><loc>%s%s%s%s</loc>%s</url>' % (B, e, seg, SLUG, alt) for e in ('', 'en/')]
+links()
 if len(sys.argv) > 1: wr(sys.argv[1], '\n'.join(urls))

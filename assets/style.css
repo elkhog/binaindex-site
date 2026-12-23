@@ -361,3 +361,5 @@ html[data-home] .site-footer{margin-top:64px}
 .ad-groturn .ad-pic img{width:min(100%,190px)}
 .ad-groturn .ad-line{color:#E9E2FF}
 @container (max-width:420px){.ad-logo .ad-tag{font-size:14px}}
+/* header with the extra "contractors" link: tighter gaps so it stays on one row on laptops */
+@media (min-width:1000px) and (max-width:1420px){.main-nav{gap:14px;font-size:14px}html[lang=en] .main-nav{gap:12px;font-size:13px}html[lang=en] .nav-cty-btn{font-size:13px}.site-header .wrap{column-gap:12px}}
