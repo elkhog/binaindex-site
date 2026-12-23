@@ -44,3 +44,6 @@
 @keyframes f3-in{from{opacity:0}}@keyframes f3-zoom{to{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.f3-in{animation:none}}
 .f3-go{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.pic .f3-stage{width:100%;box-sizing:border-box;height:auto;aspect-ratio:16/9;max-height:600px}.pic .f3-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .f3-mats:empty{display:none}.pic .f3-foot{padding-top:12px}
+@media (max-width:760px){.pic .f3-stage{aspect-ratio:4/3}.pic .f3-stage img{object-position:52% 50%}}

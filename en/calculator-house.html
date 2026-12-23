@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="Bina Index">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261223gb">
-<link rel="stylesheet" href="../assets/facade3d.css?v=20261223a">
+<link rel="stylesheet" href="../assets/facade3d.css?v=20261223p2">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -52,21 +52,18 @@
 </div>
 <nav class="wrap chips" aria-label="Building calculator" style="padding-top:18px"><a class="chip active" href="calculator-house" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">Build a house</a><a class="chip" href="calculator-plan" style="display:inline-flex;align-items:center;text-decoration:none">House plan</a><a class="chip" href="calculator-land" style="display:inline-flex;align-items:center;text-decoration:none">House on your land</a><a class="chip" href="calculator-finishing" style="display:inline-flex;align-items:center;text-decoration:none">Apartment finishing</a><a class="chip" href="calculator-facade" style="display:inline-flex;align-items:center;text-decoration:none">Facade finishing</a><a class="chip" href="calculator-rebar-weight" style="display:inline-flex;align-items:center;text-decoration:none">Rebar weight</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">Cement bags</a></nav>
 
+<section class="wrap" style="padding-top:22px"><div class="card pad" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div style="flex:1 1 320px"><b style="font-size:19px">Do you have a photo of your land?</b><p class="muted" style="margin:4px 0 0">Upload a photo of your land, see the house on it, get the cost at today's prices and download the concept design.</p></div><a class="btn btn-accent" href="calculator-land">Try it with your photo</a></div></section>
 <section class="wrap" id="house-preview" style="padding-top:22px">
-<div class="card f3" data-facade3d>
-<div class="f3-head"><h2>Watch your house being built</h2><p class="muted2">The house is drawn with the floor area and number of floors you enter.</p></div>
-<div class="f3-stage" data-f3-stage>
-<img class="f3-poster" data-f3-poster src="../assets/facade3d/house-hashemi.webp?v=20261223a" alt="" width="1230" height="520">
-<p class="f3-step" data-f3-step></p>
-<div class="f3-btns"><button type="button" data-f3-bare aria-pressed="false">Bare brick</button><button type="button" data-f3-night aria-pressed="false">Night</button><button type="button" data-f3-replay>Play again</button></div>
-<p class="f3-hint">Drag to walk around the building</p>
-</div>
-<ul class="f3-steps" data-f3-steps></ul>
-<div class="f3-mats" data-f3-mats role="group" aria-label="Choose the finish"></div>
-<div class="f3-foot"><span>Shade</span><div class="f3-tones" data-f3-tones role="group" aria-label="Shade"></div><p><span data-f3-cap></span>An imagined design. The price below covers the house up to bare brick only; use the <a href="calculator-facade">facade calculator</a> for the finish.</p></div>
+<div class="card f3 pic" data-pic="house" data-form='form[data-calc="house"]'>
+<div class="f3-head"><h2>Watch your house being built</h2><p class="muted2">The house is built in front of you with the number of floors you enter and the finish you choose.</p></div>
+<div class="f3-stage" data-pic-stage>
+<img data-pic-first src="../assets/calc/house-3-hashemi.webp?v=20261223p2" alt="" width="1280" height="720">
+<p class="f3-step" data-pic-step></p>
+<div class="f3-btns"><button type="button" data-pic-bare aria-pressed="false">Bare brick</button><button type="button" data-pic-replay>Play again</button></div></div>
+<div class="f3-mats" data-pic-options role="group" aria-label="Choose"></div>
+<div class="f3-foot"><p><span data-pic-note></span>An imagined picture; the size and design of your house will differ. The price below covers the house up to bare brick only; use the <a href="calculator-facade">facade calculator</a> for the finish.</p></div>
 </div>
 </section>
-<section class="wrap" style="padding-top:22px"><div class="card pad" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div style="flex:1 1 320px"><b style="font-size:19px">Do you have a photo of your land?</b><p class="muted" style="margin:4px 0 0">Upload a photo of your land, see the house on it, get the cost at today's prices and download the concept design.</p></div><a class="btn btn-accent" href="calculator-land">Try it with your photo</a></div></section>
 <section class="wrap row" id="house" style="padding-top:22px">
 <form class="card pad calc grow" data-calc="house" style="flex-basis:520px">
 <h2>House build cost calculator</h2><p class="muted2">Concrete frame and brick walls (shell only), at today's factory prices.</p>
@@ -98,6 +95,6 @@
 <nav class="tabbar" aria-label="Quick navigation"><a href="./">Home</a><a href="prices">Prices</a><a href="calculators" class="active">Calculator</a><a href="companies">Brands</a><a href="blog">Articles</a></nav>
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js?v=20261223gb"></script>
-<script type="module" src="../assets/facade3d.js?v=20261223a"></script>
+<script src="../assets/calcpic.js?v=20261223p2"></script>
 </body>
 </html>
