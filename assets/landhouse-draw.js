@@ -92,10 +92,11 @@
   }
 
   /* ---------- 2. boxes ---------- */
-  function boxes(D) {
-    var o = D.o, f = D.f, B = [], X = f.x, Y = f.y, W = f.w, d = f.d, modern = o.style !== 'classic', n = o.floors;
-    var main = o.mat, side = f.open ? o.mat : 'paint', trim = 'trim';
-    var box = function (x0, y0, z0, x1, y1, z1, m, more) { var b = { a: [X + x0, Y + y0, z0, X + x1, Y + y1, z1], m: m }; for (var i in more || {}) b[i] = more[i]; B.push(b); return b; };
+  function boxes(D, ox) {
+    ox = ox || 0;
+    var o = D.o, f = D.f, B = [], X = ox + f.x, Y = f.y, W = f.w, d = f.d, modern = o.style !== 'classic', n = o.floors;
+    var main = o.mat, side = o.side || (f.open ? o.mat : 'paint'), trim = 'trim';
+    var box = function (x0, y0, z0, x1, y1, z1, m, more) { var b = { a: [X + x0, Y + y0, z0, X + x1, Y + y1, z1], m: m, h: D, ox: ox }; for (var i in more || {}) b[i] = more[i]; B.push(b); return b; };
     var stair = D.floors[0].rooms.filter(function (r) { return r.k === 'stair'; })[0], sx0 = stair.x0, sx1 = stair.x1;
     box(-0.04, -0.04, 0, W + 0.04, d + 0.04, ZP, 'base');
     var wall = function (s, l, z, ops) {
@@ -170,9 +171,9 @@
     if (n > 0) box(dc - 1.15, -Math.min(1.1, st + 0.2), ZP + 2.72, dc + 1.15, 0, ZP + 2.9, modern ? 'metal' : trim, { big: 1 });
     if (st > 0.3) for (var s = 0; s < 3; s++) box(dc - 1.05 - s * 0.12, -st * (s + 1) / 3, 0, dc + 1.05 + s * 0.12, -st * s / 3, ZP - s * 0.15, 'step');
     /* plot */
-    var P = function (x0, y0, z0, x1, y1, z1, m, more) { return box(x0 - X, y0 - Y, z0, x1 - X, y1 - Y, z1, m, more); };
-    var L = o.lw, K = o.ld, gx0 = X + dc - 1.05, gx1 = X + dc + 1.05;
-    P(0, 0, -0.02, L, K, 0.03, 'plot', { grass: f.open, gx0: gx0 - 0.1, gx1: gx1 + 0.1 });
+    var P = function (x0, y0, z0, x1, y1, z1, m, more) { return box(x0 - f.x, y0 - Y, z0, x1 - f.x, y1 - Y, z1, m, more); };
+    var L = o.lw, K = o.ld, gx0 = f.x + dc - 1.05, gx1 = f.x + dc + 1.05;
+    P(0, 0, -0.02, L, K, 0.03, 'plot', { grass: f.open, gx0: ox + gx0 - 0.1, gx1: ox + gx1 + 0.1 });
     if (f.open && f.front >= 1.2) {
       var fence = function (x0, y0, x1, y1) {
         P(x0, y0, 0, x1, y1, 0.7, main === 'cladding' || main === 'glass' ? 'paint' : main, { big: 1 }); P(x0 - 0.03, y0 - 0.03, 0.7, x1 + 0.03, y1 + 0.03, 0.77, trim);
@@ -185,6 +186,11 @@
       if (gx0 > 1) P(0.1, f.front - 0.6, 0, gx0 - 0.5, f.front - 0.05, 0.55, 'hedge', { big: 1 });
       if (L - gx1 > 1) P(gx1 + 0.5, f.front - 0.6, 0, L - 0.1, f.front - 0.05, 0.55, 'hedge', { big: 1 });
     }
+    if (o.lived) { /* neighbours: air conditioners and a water tank, so that they look lived in */
+      D.floors.forEach(function (F, l) { F.op.forEach(function (p, i) { if (p.door || p.w < 1.2 || hash(i + l * 7, D.H * 10) < 0.45) return; var z = ZP + l * FH + Math.max(0.3, p.sill - 0.62), u = p.c + (p.sill < 0.1 ? p.w / 2 + 0.5 : -0.4); if (p.s === 'F') box(u, -0.36, z, u + 0.82, -0.02, z + 0.56, 'ac'); else if (p.s === 'R' && f.open) box(W + 0.02, u, z, W + 0.36, u + 0.82, z + 0.56, 'ac'); }); });
+      box(sx0 + 0.6, stair.y0 + 0.4, H + 2.9, sx0 + 1.7, stair.y0 + 1.5, H + 4.1, 'tank');
+    }
+    B.push({ a: [X, Y, 0, X + W, Y + d, H + 0.95], m: 'proxy', h: D, ox: ox });
     return B.filter(function (b) { var a = b.a; return a[3] > a[0] && a[4] > a[1] && a[5] > a[2]; });
   }
 
@@ -214,7 +220,7 @@
     var a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
     return (hash(a, b) * (1 - u) + hash(a + 1, b) * u) * (1 - v) + (hash(a, b + 1) * (1 - u) + hash(a + 1, b + 1) * u) * v;
   };
-  var SIZE = { hashemi: [2.4, 2.4], stone: [2, 2], marble: [3.6, 3], granite: [3.6, 3], paving: [2.4, 2.4] };
+  var SIZE = { hashemi: [2.4, 2.4], stone: [2, 2], marble: [3.6, 3], granite: [3.6, 3], paving: [2.4, 2.4], brick: [1.4, 1.4], asphalt: [4, 4] };
   function mips(img) {
     var out = [], w = 512, c, x;
     for (var k = 0; k < 7; k++, w >>= 1) {
@@ -232,7 +238,7 @@
   /* ---------- 5. ray tracer ---------- */
   /* s: { D, cam, tex, sun: left|right|cloud, sky, hor, ground: linear colours from the photo, expo, warm } → draws into a canvas of w × h image pixels at the given scale */
   function render(s, w, h, scale, slice, done) {
-    var D = s.D, o = D.o, cam = s.cam, B = boxes(D), N = B.length, C = cam.C, f = D.f, L = o.lw, K = o.ld;
+    var D = s.D, o = D.o, cam = s.cam, B = (s.near || []).reduce(function (a, n) { return a.concat(boxes(n.D, n.x)); }, boxes(D)).concat(s.more || []), N = B.length, C = cam.C, f = D.f, L = o.lw, K = o.ld;
     var W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
@@ -240,17 +246,22 @@
     var wm = s.warm || 0, sunC = [2.7 + 0.5 * wm, 2.6 - 0.3 * wm, 2.35 - 1.1 * wm], skyC = s.sky.map(function (v, i) { return 0.35 * v + 0.28 + [0, 0.02, 0.05][i]; });
     if (!sunOn) { sunC = [0, 0, 0]; skyC = skyC.map(function (v) { return v * 1.9; }); }
     var gr = s.ground, expo = s.expo * 0.62;
-    var tone = lin(TONES[o.tone] || TONES.beige), tint = TINT[o.tone] || TINT.beige, trimC = o.style === 'classic' ? lin('#EDE6D6') : lin(o.tone === 'white' ? '#8A8B8C' : '#EEECE6');
+    var paint = function (o) { return { tone: lin(TONES[o.tone] || TONES.beige), tint: TINT[o.tone] || TINT.beige, trim: o.style === 'classic' ? lin('#EDE6D6') : lin(o.tone === 'white' ? '#8A8B8C' : '#EEECE6') }; };
+    var own = paint(o), tone = own.tone, tint = own.tint, trimC = own.trim, hx = f.x;
+    B.forEach(function (b) { if (!b.h) b.h = D; if (!b.h.pal || b.h === D) b.h.pal = paint(b.h.o); });
     var acc = lin('#7A4A2B'), metal = lin('#2B2D31'), wood = lin('#8A5530');
 
+    var rowsOnly = false; /* a full street: no loose shadows on a photo */
     /* what can shade what: short lists per box */
     var near = function (a, b, m) { return a[0] - m < b[3] && a[3] + m > b[0] && a[1] - m < b[4] && a[4] + m > b[1] && a[2] - m < b[5] && a[5] + m > b[2]; };
-    var bigs = B.filter(function (b) { return b.big && b.m !== 'plot'; });
+    var flat = function (b) { return b.m === 'plot' || b.street; }, bigs = B.filter(function (b) { return b.m === 'proxy' || b.big && b.h === D && b.m !== 'plot'; });
     B.forEach(function (b) {
-      var a = b.a, pl = b.m === 'plot';
-      b.ao = (pl ? bigs : B).filter(function (q) { return q !== b && q.m !== 'plot' && q.m !== 'rail' && q.m !== 'bars' && near(a, q.a, 1.3); });
-      b.sh = !sunOn ? [] : B.filter(function (q) {
-        if (q === b || q.m === 'plot' || q.m === 'rail') return false;
+      var a = b.a, pl = flat(b);
+      if (b.m === 'proxy') { b.r = [0, -9, 0, -9]; return; }
+      /* the parts of one house shade each other; a neighbour counts as one block */
+      var mine = B.filter(function (q) { return q !== b && !flat(q) && q.m !== 'rail' && (q.h === b.h && !b.street ? q.m !== 'proxy' : q.m === 'proxy'); });
+      b.ao = (pl ? bigs : mine).filter(function (q) { return q !== b && q.m !== 'bars' && near(a, q.a, 1.3); });
+      b.sh = !sunOn ? [] : (pl ? bigs : mine).filter(function (q) {
         /* the caster grown by this box, against the ray from this box's centre to the sun */
         var t0 = 0, t1 = 1e9;
         for (var i = 0; i < 3; i++) { var c = (a[i] + a[i + 3]) / 2, r = (a[i + 3] - a[i]) / 2 + 0.25, u = (q.a[i] - r - c) / sd[i], v = (q.a[i + 3] + r - c) / sd[i]; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
@@ -262,6 +273,7 @@
       b.r = cut ? [0, 0, W, H] : [Math.floor(x0 * scale) - 1, Math.floor(y0 * scale) - 1, Math.ceil(x1 * scale) + 1, Math.ceil(y1 * scale) + 1];
       b.t = b.m === 'rail' || b.m === 'balu' || b.m === 'bars';
     });
+    if (s.more) { rowsOnly = true; }
     var ground = { a: [-30, -30, -0.02, 60, 60, 0], ao: bigs.filter(function (b) { return b.a[2] < 0.5; }), sh: sunOn ? bigs : [] };
     var gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9, reach = D.top * 1.1;
     [[-reach, -2], [L + reach, -2], [-reach, K + reach], [L + reach, K + reach]].forEach(function (q) { var p = cam.project(q[0], Math.max(q[1], C[1] + 1), 0); if (p) { gx0 = Math.min(gx0, p[0]); gx1 = Math.max(gx1, p[0]); gy0 = Math.min(gy0, p[1]); gy1 = Math.max(gy1, p[1]); } });
@@ -311,12 +323,14 @@
       var c = Math.min(u, fw - u) / fw, cur = c < 0.2 ? 0.16 + 0.07 * Math.sin(u * 42) : 0.022;
       col[0] = cur; col[1] = cur * 0.95; col[2] = cur * 0.86; spec = 1;
     };
+    var pave = function (x, y, px) { tex('paving', x, y, px); var k = (col[0] + col[1] + col[2]) / 3; col[0] = k * 2.1; col[1] = k * 1.98; col[2] = k * 1.8; };
     var albedo = function (b, ax, sg, x, y, z, px) {
       var u = ax === 0 ? y : x, v = ax === 2 ? y : z, m = b.m, k;
+      f = b.h.f; hx = b.ox + f.x; tone = b.h.pal.tone; tint = b.h.pal.tint; trimC = b.h.pal.trim;
       spec = 0;
       if (m === 'core') {
         if (ax === 2) return set(tone, 0.5);
-        var side = ax === 1 ? (sg < 0 ? 'F' : 'B') : (sg < 0 ? 'L' : 'R'), q = b.by[side], c = ax === 1 ? x - f.x : y - f.y, zz = z - ZP - b.l * FH;
+        var side = ax === 1 ? (sg < 0 ? 'F' : 'B') : (sg < 0 ? 'L' : 'R'), q = b.by[side], c = ax === 1 ? x - hx : y - f.y, zz = z - ZP - b.l * FH;
         for (k = 0; k < q.length; k++) if (Math.abs(c - q[k].c) <= q[k].w / 2 + 0.3) {
           var p = q[k], pu = c - p.c + p.w / 2, pv = zz - p.sill;
           if (p.door) {
@@ -330,7 +344,7 @@
         }
         return set([0.02, 0.02, 0.02], 1);
       }
-      if (ax === 2 && m !== 'plot' && m !== 'hedge' && m !== 'wood') return set(m === 'metal' ? metal : trimC, 0.8);
+      if (ax === 2 && !b.street && m !== 'plot' && m !== 'hedge' && m !== 'wood' && m !== 'ac' && m !== 'tank') return set(m === 'metal' ? metal : trimC, 0.8);
       switch (m) {
         case 'hashemi': case 'stone': case 'marble': tex(m, u, v, px); col[0] *= tint[0]; col[1] *= tint[1]; col[2] *= tint[2]; if (m === 'marble') spec = 0.12; return;
         case 'graffiti': k = 0.72 + 0.36 * noise(u * 70, v * 9) * (px < 0.03 ? 1 : 0.6); k *= 0.96 + 0.08 * noise(u, v); return set(tone, k);
@@ -343,11 +357,23 @@
         case 'balu': return set(trimC, 0.95);
         case 'bars': return set(metal, 0.9);
         case 'base': case 'step': tex('granite', u, v, px); return;
+        case 'rawbrick': /* a bare side wall, as built in Egypt: red brick between concrete columns and slabs */
+          var cy = (y - f.y) % 3.6, cz = (z - ZP + 0.2) % FH; if (cz < 0.42 || cy < 0.32) { k = 0.8 + 0.3 * noise(u * 3, v * 3); return set([0.36, 0.34, 0.31], k); }
+          tex('brick', u, v, px); k = 0.9 + 0.3 * noise(u * 0.7, v * 0.7); col[0] *= k; col[1] *= k; col[2] *= k; return;
+        case 'ac': if (ax === 1 && Math.abs(x - b.a[0] - 0.3) < 0.24 && Math.abs(z - b.a[2] - 0.28) < 0.24) return set([0.1, 0.1, 0.1], Math.floor(z * 40) % 2 ? 1 : 2.4); return set([0.72, 0.72, 0.69], 0.9);
+        case 'tank': return set([0.62, 0.66, 0.7], 0.9 - 0.25 * (Math.floor(z * 9) % 2));
+        case 'asphalt': tex('asphalt', x, y, px); if (Math.abs(y - b.mid) < 0.07 && x - Math.floor(x / 4) * 4 < 2) set([0.7, 0.7, 0.66], 1); return;
+        case 'curb': k = Math.floor(x / 0.9) & 1; return ax === 2 ? pave(x, y, px) : set(k ? [0.62, 0.62, 0.6] : [0.06, 0.06, 0.065], 1);
+        case 'sand': k = 0.8 + 0.3 * noise(x * 0.6, y * 0.6) + 0.1 * noise(x * 7, y * 7); return set([0.42, 0.33, 0.22], k);
+        case 'city': /* far blocks: one box each, windows painted on */
+          if (ax === 2) return set(b.c, 0.8); var wu = u - Math.floor(u / 3.3) * 3.3, wv = z % FH, id = hash(Math.floor(u / 3.3) + b.n * 13, Math.floor(z / FH));
+          if (wv < 0.2) return set(b.c, 0.7); if (wu > 0.9 && wu < 2.4 && wv > 1 && wv < 2.45) { if (id > 0.72) return set([0.3, 0.27, 0.22], 1); spec = 0.8; return set([0.03, 0.04, 0.05], 1); }
+          if (id < 0.3 && wu > 2.5 && wu < 3.2 && wv > 0.6 && wv < 1.1) return set([0.6, 0.6, 0.58], 1); return set(b.c, 0.92 + 0.12 * noise(u * 0.5, z * 0.5));
         case 'hedge': k = 0.35 + 0.9 * noise(u * 14, v * 14 + x) * noise(u * 31 + 9, v * 31 + y); return set([0.085, 0.16, 0.04], k * 1.9);
         case 'plot':
           var path = x > b.gx0 && x < b.gx1 && y < f.y + 0.1;
-          if (b.grass && !path && (y < f.y - 0.6 || x < f.x - 0.8 || x > f.x + f.w + 0.8 || y > f.y + f.d + 0.6)) { k = 0.6 + 0.5 * noise(x * 1.5, y * 1.5) * 0.7 + 0.55 * (hash(x * 60, y * 60) - 0.3) * (px < 0.05 ? 1 : 0.4); return set([0.17, 0.23, 0.075], k); }
-          tex('paving', x, y, px); k = (col[0] + col[1] + col[2]) / 3; col[0] = k * 2.1; col[1] = k * 1.98; col[2] = k * 1.8; return;
+          if (b.grass && !path && (y < f.y - 0.6 || x < hx - 0.8 || x > hx + f.w + 0.8 || y > f.y + f.d + 0.6)) { k = 0.6 + 0.5 * noise(x * 1.5, y * 1.5) * 0.7 + 0.55 * (hash(x * 60, y * 60) - 0.3) * (px < 0.05 ? 1 : 0.4); return set([0.17, 0.23, 0.075], k); }
+          pave(x, y, px); return;
       }
       /* painted render */
       k = 0.93 + 0.09 * noise(u * 0.8, v * 0.8) + 0.03 * noise(u * 25, v * 25);
@@ -399,7 +425,7 @@
           i = x * 4 + q; var uu = ((x + rx0 + OFF[q][0]) * inv - cam.cx) / F1, wz = -((r + OFF[q][1]) * inv - cam.yh) / F1, wx = uu * ex[0] + ex[1], wy = uu * ey[0] + ey[1], T0 = tz[i], ax, sg, X, Y, Z;
           seed = (Math.imul(x + rx0, 73856093) ^ Math.imul(r, 19349663) ^ Math.imul(q, 83492791)) >>> 0; rnd();
           if (who[i] < 0) {
-            if (wz >= 0) continue;
+            if (wz >= 0 || rowsOnly) continue;
             T0 = -C[2] / wz; X = C[0] + wx * T0; Y = C[1] + wy * T0;
             var off = Math.max(-X, X - L, -Y, Y - K, 0); if (off > reach) continue;
             var fade = 1 - off / reach, sv = sunOn ? sunVis(ground.sh, X, Y, 0.01) : 1, oc = off < 2 ? occl(ground.ao, X, Y, 0.01, 2, 1, 3, 2) : 1;
@@ -418,6 +444,7 @@
             var sk = skyAt((ax === 0 ? -wx : wx) * len, (ax === 1 ? -wy : wy) * len, (ax === 2 ? -wz : wz) * len + 0.02 * (noise(X * 2 + Y * 2, Z * 2) - 0.5)); fr *= 0.45 + 0.55 * ao;
             cr = cr * (1 - fr) + sk[0] * fr * 1.25; cg = cg * (1 - fr) + sk[1] * fr * 1.25; cb = cb * (1 - fr) + sk[2] * fr * 1.25;
           }
+          if (s.haze) { var hz = 1 - Math.exp(-T0 / s.haze); cr += (s.hor[0] * 1.5 - cr) * hz; cg += (s.hor[1] * 1.5 - cg) * hz; cb += (s.hor[2] * 1.5 - cb) * hz; }
           cr *= expo; cg *= expo; cb *= expo;
           if (rz[i] < T0) { cr = cr * 0.74 + s.hor[0] * 0.13 * s.expo; cg = cg * 0.78 + s.hor[1] * 0.14 * s.expo; cb = cb * 0.78 + s.hor[2] * 0.15 * s.expo; }
           R += cr < 0.8 ? cr : 0.8 + 0.2 * (1 - Math.exp(-(cr - 0.8) * 5)); G += cg < 0.8 ? cg : 0.8 + 0.2 * (1 - Math.exp(-(cg - 0.8) * 5)); Bl += cb < 0.8 ? cb : 0.8 + 0.2 * (1 - Math.exp(-(cb - 0.8) * 5)); A += 1;
@@ -438,5 +465,57 @@
     return function () { stop = true; };
   }
 
-  window.LandDraw = { FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
+  /* ---------- 6. the house in a street with neighbours ---------- */
+  function street(D) {
+    var o = D.o, villa = o.type === 'villa', n = o.floors, near = [], more = [], L = o.lw, K = o.ld;
+    var add = function (w, side, x, v) {
+      var p = { lw: w, ld: K, floors: clamp(v.floors, 1, 8), type: villa ? 'villa' : 'flat', cover: villa ? 0.55 : 0.68, style: v.style, mat: v.mat, tone: v.tone, accent: !!v.accent, lived: true, side: villa ? null : v.side || 'rawbrick' }, H = design(p);
+      if (!H.f.ok) { p.lw = Math.max(w, 12); p.ld = Math.max(K, 17); H = design(p); }
+      near.push({ D: H, x: side < 0 ? x - p.lw : x }); return p.lw;
+    };
+    var m = o.mat === 'stone' ? 'hashemi' : 'stone', w = villa ? 15 : 12.5, a;
+    a = add(w, -1, 0, { floors: villa ? 2 : n + 1, style: 'classic', mat: 'paint', tone: 'beige' }); add(w + 1, -1, -a, { floors: villa ? 3 : n + 2, style: 'modern', mat: m, tone: 'beige' }); add(w, -1, -a - w - 1, { floors: villa ? 2 : n, style: 'modern', mat: 'graffiti', tone: 'terra' });
+    a = add(w + 0.5, 1, L, { floors: villa ? 2 : Math.max(2, n - 1), style: 'modern', mat: 'graffiti', tone: o.tone === 'grey' ? 'sand' : 'grey', accent: true, side: 'paint' }); add(w, 1, L + a, { floors: villa ? 2 : n + 1, style: 'classic', mat: 'hashemi', tone: 'beige' });
+    var S = function (a, m, e) { var b = { a: a, m: m, street: true, ox: 0 }; for (var i in e || {}) b[i] = e[i]; more.push(b); return b; };
+    S([-140, -60, -0.3, 160, 220, -0.16], 'sand'); S([-140, -2.6, -0.15, 160, -0.001, 0.03], 'curb'); S([-140, -13, -0.15, 160, -2.6, -0.12], 'asphalt', { mid: -7.8 });
+    S([-140, -15, -0.15, 160, -13, 0.03], 'curb'); S([-140, -70, -0.15, 160, -15, -0.12], 'asphalt', { mid: -20 });
+    var pal = ['#C9B48E', '#B98F68', '#D8CDB8', '#A9785A', '#BFB7A8', '#CDBB98', '#9C5F45'], k = 0;
+    for (var r = 0; r < 4; r++) for (var x = -120 - r * 7; x < 140; k++) {
+      var bw = 11 + hash(k, 5) * 8, h = (villa ? 7 : 12) + r * 2.4 + Math.floor(hash(k, 9) * 4) * FH, y = K + 9 + r * 26, c = lin(pal[Math.floor(hash(k, 3) * 7)]).map(function (v) { return v; });
+      S([x, y, 0, x + bw, y + 14, h], 'city', { c: c, n: k, street: false }); S([x + 2, y + 4, h, x + 5, y + 8, h + 2.7], 'city', { c: c, n: k, street: false });
+      if (hash(k, 11) > 0.4) S([x + 6, y + 3, h, x + 7.3, y + 4.3, h + 1.5], 'tank'); x += bw + (hash(k, 7) > 0.7 ? 5 : 0.4);
+    }
+    /* parked cars leave a shadow through a hidden block */
+    var cars = [[-9.5, -3.9, 1], [L + 3.2, -3.9, 0]]; cars.forEach(function (c) { more.push({ a: [c[0] + 0.15, c[1] - 0.75, 0.05, c[0] + 3.9, c[1] + 0.75, 1.1], m: 'proxy', street: true, ox: 0 }); });
+    return { near: near, more: more, cars: cars };
+  }
+  /* the car model of the facade preview (car.bin + car.webp), drawn triangle by triangle */
+  function mesh(buf) {
+    var h = new Uint32Array(buf, 0, 2), q = new Float32Array(buf, 8, 6), n = h[0], at = 32, P = new Uint16Array(buf.slice(at, at += n * 6)), U = new Uint16Array(buf.slice(at, at += n * 4)), I = new Uint16Array(buf.slice(at, at += h[1] * 2));
+    return { n: n, q: q, P: P, U: U, I: I };
+  }
+  function drawMesh(x, M, tex, cam, px, py, pz, flip, gain) {
+    var V = new Float32Array(M.n * 6), i, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, long = M.q[5] > M.q[3];
+    for (i = 0; i < M.n; i++) {
+      var a = M.P[i * 3] / 65535 * M.q[3], b = M.P[i * 3 + 1] / 65535 * M.q[4], c = M.P[i * 3 + 2] / 65535 * M.q[5], u = long ? c : a, v = long ? a : M.q[5] - c; if (flip) { u = (long ? M.q[5] : M.q[3]) - u; v = (long ? M.q[3] : M.q[5]) - v; }
+      var X = px + u, Y = py - (long ? M.q[3] : M.q[5]) / 2 + v, Z = pz + b, s = cam.project(X, Y, Z); if (!s) return;
+      V.set([s[0], s[1], s[2], X, Y, Z], i * 6); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]);
+    }
+    x0 = Math.floor(x0); y0 = Math.floor(y0); var K = 2, W = Math.ceil(x1 - x0) * K, H = Math.ceil(y1 - y0) * K; if (W < 2 || H < 2 || W > 4000 || H > 4000) return;
+    var im = x.createImageData(W, H), d = im.data, zb = new Float32Array(W * H), T = tex[1], L = [0.45, -0.6, 0.66];
+    for (i = 0; i < M.I.length; i += 3) {
+      var A = M.I[i] * 6, B = M.I[i + 1] * 6, C = M.I[i + 2] * 6, ax = (V[A] - x0) * K, ay = (V[A + 1] - y0) * K, bx = (V[B] - x0) * K, by = (V[B + 1] - y0) * K, cx = (V[C] - x0) * K, cy = (V[C + 1] - y0) * K, ar = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (Math.abs(ar) < 1e-6) continue;
+      var e1 = [V[B + 3] - V[A + 3], V[B + 4] - V[A + 4], V[B + 5] - V[A + 5]], e2 = [V[C + 3] - V[A + 3], V[C + 4] - V[A + 4], V[C + 5] - V[A + 5]], nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0], nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, vx = cam.C[0] - V[A + 3], vy = cam.C[1] - V[A + 4], vz = cam.C[2] - V[A + 5]; if (nx * vx + ny * vy + nz * vz < 0) nl = -nl;
+      var li = (0.5 + 0.3 * nz / nl + 1.5 * Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / nl)) * gain, ua = M.U[M.I[i] * 2], va = M.U[M.I[i] * 2 + 1];
+      for (var yy = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)); yy < Math.min(H, Math.max(ay, by, cy) + 0.5); yy++) for (var xx = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)); xx < Math.min(W, Math.max(ax, bx, cx) + 0.5); xx++) {
+        var w1 = ((bx - xx) * (cy - yy) - (by - yy) * (cx - xx)) / ar, w2 = ((cx - xx) * (ay - yy) - (cy - yy) * (ax - xx)) / ar, w3 = 1 - w1 - w2; if (w1 < 0 || w2 < 0 || w3 < 0) continue;
+        var z = w1 * V[A + 2] + w2 * V[B + 2] + w3 * V[C + 2], j = yy * W + xx; if (z <= zb[j]) continue; zb[j] = z;
+        var tu = (w1 * ua + w2 * M.U[M.I[i + 1] * 2] + w3 * M.U[M.I[i + 2] * 2]) / 65536, tv = (w1 * va + w2 * M.U[M.I[i + 1] * 2 + 1] + w3 * M.U[M.I[i + 2] * 2 + 1]) / 65536, t = (Math.floor(tv * T.w) * T.w + Math.floor(tu * T.w)) * 3; j *= 4;
+        for (var k = 0; k < 3; k++) d[j + k] = OUT[Math.min(4096, T.d[t + k] * li * 4096) | 0]; d[j + 3] = 255;
+      }
+    }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(cv, x0, y0, W / K, H / K);
+  }
+
+  window.LandDraw = { street: street, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
 })();

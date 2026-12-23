@@ -36,6 +36,7 @@
 .lh-out summary::before{content:"+";color:var(--accent);font-weight:700;width:14px}.lh-out details[open] summary::before{content:"–"}.lh-out summary span{flex:1}
 .lh-out table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:10px}
 .lh-out td{padding:7px 0;vertical-align:top}.lh-out td:last-child{text-align:end;font-weight:600;white-space:nowrap}.lh-out small{display:block;color:var(--muted2);font-size:13px}
+.lh-street{position:relative;overflow:hidden}.lh-street canvas{display:block;width:100%;height:auto;background:linear-gradient(#6E9BD0,#D5E1EA 55%,#8d8a85 56%,#A9A39A)}.lh-street.busy::after{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,transparent,var(--orange),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:lh-run 1.2s linear infinite}.lh-street p{padding:0 18px;margin:10px 0}
 .lh-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
 .lh-plans figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lh-plans figcaption{padding:12px 16px 0;font-weight:700;color:#1C1F23}.lh-plans canvas{display:block;width:100%;height:auto}

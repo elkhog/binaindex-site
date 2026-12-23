@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var root = document.querySelector('[data-land]'); if (!root || !window.LandDraw || !window.SITE) return;
-  var G = window.LandDraw, S = window.SITE, EN = document.documentElement.lang === 'en';
+  var G = window.LandDraw, S = window.SITE, PAGE_EN = document.documentElement.lang === 'en', EN = PAGE_EN;
   var L = function (ar, en) { return EN ? en : ar; }, $ = function (s) { return root.querySelector(s); };
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); }, m1 = function (n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
@@ -19,8 +19,8 @@
 
   /* ---------- pictures ---------- */
   var load = function (src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); };
-  var need = function (n) { if (!img[n]) img[n] = load(url('facade3d/' + n + '.webp')).then(function (i) { if (!/^tree/.test(n)) tex[n] = G.mips(i); return i; }, function () { img[n] = null; return null; }); return img[n]; };
-  var ready = function (o) { var l = ['granite', 'paving', 'treeB']; if (['hashemi', 'stone', 'marble'].indexOf(o.mat) > -1) l.push(o.mat); return Promise.all(l.map(need)); };
+  var need = function (n) { if (!img[n]) img[n] = load(url('facade3d/' + n + '.webp')).then(function (i) { if (!/^(tree|sky)/.test(n)) tex[n] = G.mips(i); pics[n] = i; return i; }, function () { img[n] = null; return null; }); return img[n]; };
+  var ready = function (o, street) { var l = ['granite', 'paving', 'treeB']; if (street) l.push('brick', 'asphalt', 'stone', 'hashemi', 'car', 'treeA'); if (['hashemi', 'stone', 'marble'].indexOf(o.mat) > -1) l.push(o.mat); return Promise.all(l.map(need)); };
 
   function usePhoto(i, isSample) {
     var k = Math.min(1, 1500 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
@@ -85,8 +85,8 @@
     var total = g.reduce(function (s, x) { return s + x.sum; }, 0);
     return { groups: g, total: total, lo: total * 0.9, hi: total * 1.15, per: total / (a * n), built: a * n, beds: count(D, ['bed', 'master', 'guest']), baths: count(D, ['bath']) };
   }
-  var NOTE = L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.');
-  var LAW = L('ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.', 'This is a concept, not an engineering drawing, and cannot be used for permits or construction. The local authority sets setbacks, coverage and height, and a licensed engineer must prepare the final design.');
+  var NOTE = function () { return L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
+  var LAW = function () { return L('ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.', 'This is a concept, not an engineering drawing, and cannot be used for permits or construction. The local authority sets setbacks, coverage and height, and a licensed engineer must prepare the final design.'); };
 
   function showCost(c) {
     var o = D.o;
@@ -94,7 +94,7 @@
       '<p class="muted2 lh-sm">' + L('المدى المتوقع ', 'Likely range ') + '<b class="num">' + fmt(c.lo) + ' – ' + fmt(c.hi) + '</b> · ' + L('المتر حوالي ', 'about ') + '<b class="num">' + fmt(c.per) + '</b>' + L(' جنيه', ' EGP per m²') + '</p>' +
       '<ul class="lh-facts"><li><b class="num">' + fmt(D.area) + '</b> ' + L('م² للدور', 'm² per floor') + '</li><li><b class="num">' + fmt(c.built) + '</b> ' + L('م² مباني', 'm² built') + '</li><li><b class="num">' + c.beds + '</b> ' + L('غرف نوم', 'bedrooms') + '</li><li><b class="num">' + c.baths + '</b> ' + L('حمامات', 'bathrooms') + '</li></ul>' +
       c.groups.map(function (g, i) { return '<details' + (i ? '' : ' open') + '><summary><span>' + esc(g.t) + '</span><b class="num">' + fmt(g.sum) + '</b></summary><table>' + g.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[2]) + '</small></td><td class="num">' + fmt(r[1]) + '</td></tr>'; }).join('') + '</table></details>'; }).join('') +
-      '<p class="muted2 lh-sm">' + NOTE + '</p>';
+      '<p class="muted2 lh-sm">' + NOTE() + '</p>';
     var nt = [];
     if (o.type === 'two' && !D.f.two) nt.push(L('عرض المبنى أقل من ١٤ متر، فحسبناه شقة واحدة في الدور.', 'The building is under 14 m wide, so it is planned as one flat per floor.'));
     form.querySelector('[data-note]').textContent = nt.join(' ');
@@ -107,14 +107,16 @@
   }
   function say(t) { msg.textContent = t || ''; msg.hidden = !t; }
   function scene(o, c) { return { D: D, cam: c, tex: tex, sun: o.sun, sky: light.sky, hor: light.hor, ground: light.ground, warm: light.warm, expo: light.expo }; }
-  function tree(x, c, ti, l) {
-    var o = D.o; if (o.lw < 8 || !ti) return; /* on the pavement, at the end of the plot that hides the least of the house */
-    var p = c.project(c.C[0] > o.lw / 2 + 1 ? -1.6 : o.lw + 1.6, -1.2, 0); if (!p) return;
-    var h = 4.3 * p[2], w = h * ti.width / ti.height, t = document.createElement('canvas'), k = Math.min(1, 900 / w); t.width = Math.max(1, w * k); t.height = Math.max(1, h * k);
+  var pics = {};
+  function plant(x, c, ti, px, py, height, l, stem) {
+    var p = ti && c.project(px, py, 0); if (!p) return;
+    var h = height * p[2], w = h * ti.width / ti.height, t = document.createElement('canvas'), k = Math.min(1, 900 / w); t.width = Math.max(1, w * k); t.height = Math.max(1, h * k);
     var g = t.getContext('2d'); g.drawImage(ti, 0, 0, t.width, t.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,14,6,' + G.clamp(0.75 - l.expo * 0.7, 0, 0.45) + ')'; g.fillRect(0, 0, t.width, t.height);
     x.save(); x.fillStyle = 'rgba(0,0,0,.10)'; for (var i = 1; i < 5; i++) { x.beginPath(); x.ellipse(p[0], p[1], p[2] * 0.42 * i, Math.max(1, p[2] * 0.1 * i * Math.min(1, c.h / 3)), 0, 0, 7); x.fill(); } x.restore();
-    x.drawImage(t, p[0] - w * 0.27, p[1] - h * 0.985, w, h);
+    x.drawImage(t, p[0] - w * stem, p[1] - h * 0.985, w, h);
   }
+  /* on the pavement, at the end of the plot that hides the least of the house */
+  function tree(x, c, ti, l) { var o = D.o; if (o.lw >= 8) plant(x, c, ti, c.C[0] > o.lw / 2 + 1 ? -1.6 : o.lw + 1.6, -1.2, 4.3, l, 0.27); }
   function compose(x, layer, c, ti, W, H) { x.drawImage(layer, 0, 0, W, H); tree(x, c, ti, light); }
   /* the photo, with more sky painted on top when the house is taller than the picture */
   function backdrop(p) {
@@ -124,8 +126,11 @@
   }
   function shifted(p) { return { p1: [cam.p1[0], cam.p1[1] + p], p2: [cam.p2[0], cam.p2[1] + p], yh: cam.yh + p, f: cam.f, cx: cam.cx }; }
 
+  var files = root.querySelectorAll('[data-pdf]'), making = false, waiting = false;
+  var locks = function (v) { files.forEach(function (b) { b.disabled = v; }); $('[data-img]').disabled = v; };
   function refresh() {
-    var o = answers(), id = ++job; if (cancel) cancel(); cancel = null; shown = null; $('[data-pdf]').disabled = $('[data-img]').disabled = true;
+    if (making) { waiting = true; return; } /* the file being made may be in the other language: finish it first */
+    var o = answers(), id = ++job; if (cancel) cancel(); cancel = null; shown = null; locks(true); streetDirty();
     D = o.lw && o.ld ? G.design(o) : null;
     if (!D || !D.f.ok) {
       D = null; out.innerHTML = '<p class="muted">' + L('اكتب عرض الأرض وعمقها. المبنى نفسه لازم يطلع ٦ متر عرض و٩ متر عمق على الأقل بعد نسبة البناء، فلو الأرض صغيرة زوّد نسبة البناء أو اختار عمارة بدل فيلا.', 'Enter the plot width and depth. After the coverage ratio the building itself must be at least 6 m wide and 9 m deep: for a small plot, raise the coverage or choose flats instead of a villa.') + '</p>';
@@ -150,7 +155,7 @@
           var h = k.h, low = tops.some(function (t) { return t + pad < 0; });
           say(low ? L('البيت أعلى من الصورة. ابعد شوية وصوّر تاني، أو قلل الأدوار.', 'The house is taller than the picture. Take the photo from further away or use fewer floors.') :
             h < 0.7 || h > 14 ? L('شكل المنظور غريب شوية. دوس "عدّل مكان الأرض" وظبط خط الأفق والنقطتين.', 'The perspective looks off. Press "Move the plot" and adjust the horizon line and the two points.') : '');
-          $('[data-pdf]').disabled = $('[data-img]').disabled = false;
+          locks(false);
         });
       });
     });
@@ -207,7 +212,7 @@
     if (vert) { x.translate(y - 14, (a + b) / 2); x.rotate(-Math.PI / 2); text(x, label, 0, 0, 18, { w: 600, c: '#4B5058' }); } else text(x, label, (a + b) / 2, y + 17, 18, { w: 600, c: '#4B5058' });
     x.restore();
   }
-  var MT = L(' م', ' m');
+  var MT = function () { return L(' م', ' m'); };
   function plan(x, D, l, bx, by, bw, bh) { /* fits floor l into the box */
     var f = D.f, F = D.floors[l], bd = D.bal.length ? D.bal[0].d : 0, s = Math.min((bw - 60) / f.w, (bh - 60) / (f.d + bd)), ox = bx + 44 + (bw - 60 - f.w * s) / 2, oy = by + (bh - 60 - (f.d + bd) * s) / 2, X = function (v) { return ox + v * s; }, Y = function (v) { return oy + (f.d - v) * s; };
     var line = function (x0, y0, x1, y1, w, c) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(X(x0), Y(y0)); x.lineTo(X(x1), Y(y1)); x.stroke(); };
@@ -255,7 +260,7 @@
       else { text(x, nm, X(cx), Y(cy) - z * 0.6, z, { w: 700 }); text(x, m1(w) + ' × ' + m1(h), X(cx), Y(cy) + z * 0.7, z * 0.85, { c: '#4B5058', ltr: 1 }); }
     });
     var bb = D.bal.some(function (b) { return b.l === l; }) ? Math.max.apply(null, D.bal.map(function (b) { return b.d; })) * s : 0;
-    dim(x, X(0), X(f.w), Y(0) + bb + 18, m1(f.w) + MT); dim(x, Y(0), Y(f.d), X(0) - 18, m1(f.d) + MT, true);
+    dim(x, X(0), X(f.w), Y(0) + bb + 18, m1(f.w) + MT()); dim(x, Y(0), Y(f.d), X(0) - 18, m1(f.d) + MT(), true);
     x.restore();
   }
   function levels(D) { /* the floors worth drawing, with their names */
@@ -275,7 +280,7 @@
     var o = D.o, f = D.f, s = Math.min((bw - 60) / o.lw, (bh - 90) / o.ld), ox = bx + 44 + (bw - 60 - o.lw * s) / 2, oy = by, Y = function (v) { return oy + (o.ld - v) * s; };
     x.fillStyle = f.open ? '#DDE6CF' : '#EEEAE3'; x.fillRect(ox, oy, o.lw * s, o.ld * s); x.strokeStyle = '#C2410C'; x.lineWidth = 3; x.setLineDash([12, 7]); x.strokeRect(ox, oy, o.lw * s, o.ld * s); x.setLineDash([]);
     x.fillStyle = '#4B5058'; x.fillRect(ox + f.x * s, Y(f.y + f.d), f.w * s, f.d * s); text(x, L('المبنى', 'House'), ox + (f.x + f.w / 2) * s, Y(f.y + f.d / 2) - 13, 21, { w: 700, c: '#fff' }); text(x, m1(f.w) + ' × ' + m1(f.d), ox + (f.x + f.w / 2) * s, Y(f.y + f.d / 2) + 14, 19, { c: '#fff', ltr: 1 });
-    dim(x, ox, ox + o.lw * s, Y(0) + 18, m1(o.lw) + MT); dim(x, Y(0), Y(o.ld), ox - 18, m1(o.ld) + MT, true);
+    dim(x, ox, ox + o.lw * s, Y(0) + 18, m1(o.lw) + MT()); dim(x, Y(0), Y(o.ld), ox - 18, m1(o.ld) + MT(), true);
     text(x, L('الشارع', 'Street'), ox + o.lw * s / 2, Y(0) + 62, 19, { w: 700, c: '#C2410C' });
   }
   var snap = function (o, W, H, c, back) { /* a view without the photo */
@@ -288,11 +293,37 @@
     var o = D.o, s = Math.min((W - 60) / (o.lw + 1), (H - 40) / (D.top + 2.4)), yb = H - 24, x0 = (W - o.lw * s) / 2, h = D.top / 2, yh = yb - h * s;
     return snap(o, W, H, G.camera({ p1: [x0, yb], p2: [x0 + o.lw * s, yb], yh: yh, f: s * 400, cx: W / 2 }, o.lw), function (x) { x.fillStyle = '#EEF2F5'; x.fillRect(0, 0, W, yb); x.fillStyle = '#CFCAC0'; x.fillRect(0, yb, W, H - yb); }).then(function (c) { return { c: c, s: s, yb: yb, x0: x0 }; });
   }
-  function corner(D, W, H) { /* bird's-eye view from the street corner */
-    var o = D.o, size = Math.max(o.lw, o.ld, D.top * 1.2), dist = size * 1.75, a = -0.62, f = Math.min(W * 0.98, H * 1.42), h = D.top * 1.25 + 2, Z0 = dist, ex = [Math.cos(a), -Math.sin(a)], cxw = o.lw / 2, cyw = o.ld / 2, ey = [-ex[1], ex[0]];
-    var P = [-(cxw * ex[0] + cyw * ey[0]), Z0 - (cxw * ex[1] + cyw * ey[1])], yh = H * 0.47 - f * (h - D.top * 0.42) / Z0, pr = function (x) { var X = P[0] + x * ex[0], Z = P[1] + x * ex[1]; return [W / 2 + f * X / Z, yh + f * h / Z]; };
-    return snap(o, W, H, G.camera({ p1: pr(0), p2: pr(o.lw), yh: yh, f: f, cx: W / 2 }, o.lw), function (x) { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#9FBEDD'); g.addColorStop(0.35, '#DCE6EE'); g.addColorStop(0.36, '#D8D2C6'); g.addColorStop(1, '#BDB5A6'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
+  /* the house in an Egyptian street: neighbours on both sides, blocks behind, parked cars, real sky and trees */
+  var street = { pic: null, D: null, stop: null };
+  function streetPic(D) {
+    if (street.pic && street.D === D) return Promise.resolve(street.pic);
+    if (street.stop) street.stop();
+    var o = D.o, W = window.innerWidth < 760 ? 1200 : 1500, H = Math.round(W * 0.62), a = -0.3, villa = o.type === 'villa', size = Math.max(o.lw * (villa ? 1.5 : 1.7), D.top * 2), f = W * 0.86, dist = size * 0.86 / 0.62 + o.ld * 0.12, h = Math.max(4.6, D.top * 0.62);
+    var ex = [Math.cos(a), Math.sin(a)], ey = [-ex[1], ex[0]], mx = o.lw * 0.52, my = D.f.y, P = [-(mx * ex[0] + my * ey[0]), dist - (mx * ex[1] + my * ey[1])], yh = H * 0.56 + f * (D.top * 0.5 - h) / dist, pr = function (x) { var Z = P[1] + x * ex[1]; return [W / 2 + f * (P[0] + x * ex[0]) / Z, yh + f * h / Z]; };
+    var cam = G.camera({ p1: pr(0), p2: pr(o.lw), yh: yh, f: f, cx: W / 2 }, o.lw), st = G.street(D);
+    return Promise.all([ready(o, true), need('sky-day'), carMesh()]).then(function (r) {
+      return new Promise(function (ok, no) {
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), l = { sky: G.lin('#5F8FCB'), hor: G.lin('#C9D8E6'), ground: G.lin('#A89A84'), warm: 0.15, expo: 1 };
+        var s = { D: D, cam: cam, tex: tex, sun: o.sun, sky: l.sky, hor: l.hor, ground: l.ground, warm: l.warm, expo: l.expo, near: st.near, more: st.more, haze: 380 };
+        street.stop = G.render(s, W, H, 1, 14, function (a) {
+          street.stop = null; if (r[1]) x.drawImage(r[1], 1330, 60, 700, 452, 0, yh - W * 452 / 700, W, W * 452 / 700); x.fillStyle = '#C9D8E6'; x.fillRect(0, yh - 1, W, H);
+          x.drawImage(a, 0, 0);
+          if (r[2] && tex.car) st.cars.forEach(function (q) { G.drawMesh(x, r[2], tex.car, cam, q[0], q[1], -0.12, q[2], q[2] ? 2.2 : 3); });
+          [[-1.2, 4.2, 'treeA'], [o.lw + 1.2, 4, 'treeB'], [-17, 4.6, 'treeB'], [o.lw + 15, 4.4, 'treeA'], [-31, 4.3, 'treeA'], [o.lw + 30, 4.3, 'treeB']].sort(function (p, q) { return Math.abs(q[0]) - Math.abs(p[0]); }).forEach(function (t) { plant(x, cam, img[t[2]] && pics[t[2]], t[0], -1.3, t[1], l, t[2] === 'treeA' ? 0.48 : 0.27); });
+          street.pic = c; street.D = D; ok(c);
+        });
+      });
+    });
   }
+  var car = null, carMesh = function () { if (!car) car = (window.LAND_CAR ? Promise.resolve(window.LAND_CAR()) : fetch(url('facade3d/car.bin')).then(function (r) { return r.arrayBuffer(); })).then(G.mesh).catch(function () { return null; }); return car; };
+  /* on the page: drawn when the visitor scrolls near it, after the picture on the photo */
+  var stBox = $('[data-street]'), stSeen = false, stTimer = 0;
+  function streetDirty() { if (street.stop) { street.stop(); street.stop = null; } clearTimeout(stTimer); stBox.classList.add('busy'); if (stSeen) stTimer = setTimeout(streetShow, 500); }
+  function streetShow() {
+    if (!D || making) { stBox.classList.toggle('busy', !!D); return; } if (cancel && !shown && mode === 'result') { stTimer = setTimeout(streetShow, 400); return; }
+    var d = D; streetPic(d).then(function (c) { if (d !== D) return; var v = stBox.querySelector('canvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); stBox.classList.remove('busy'); });
+  }
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v && !stSeen) { stSeen = true; stTimer = setTimeout(streetShow, 100); } else stSeen = v; }, { rootMargin: '150px' }).observe(stBox); else stSeen = true;
 
   /* ---------- the PDF: four A4 pages, each one a picture, so Arabic looks right everywhere ---------- */
   var PW = 1754, PH = 1240, M = 60;
@@ -300,44 +331,45 @@
     var c = document.createElement('canvas'); c.width = PW; c.height = PH; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH);
     x.fillStyle = '#1C1F23'; x.fillRect(0, 0, PW, 88); var s = EN ? M : PW - M, e = EN ? PW - M : M, A = EN ? 'left' : 'right', Z = EN ? 'right' : 'left';
     text(x, title, s, 45, 34, { w: 700, c: '#fff', a: A }); text(x, L('مؤشر البناء', 'Bina Index') + ' · binaindex.com', e, 45, 24, { w: 600, c: '#FB923C', a: Z });
-    text(x, L('تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ.', 'Concept only. Not an engineering drawing; not for permits or construction.'), s, PH - 32, 20, { c: '#5B6068', a: A }); text(x, n + ' / 4', e, PH - 32, 20, { c: '#5B6068', a: Z, ltr: 1 });
+    text(x, L('تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ.', 'Concept only. Not an engineering drawing; not for permits or construction.'), s, PH - 32, 20, { c: '#5B6068', a: A }); text(x, n + ' / 5', e, PH - 32, 20, { c: '#5B6068', a: Z, ltr: 1 });
     return { c: c, x: x, s: s, e: e, A: A, Z: Z, d: EN ? 1 : -1 };
   }
   function head(p, t, px, py) { text(p.x, t, px, py, 27, { w: 700, a: p.A }); }
   function wrap(p, t, px, py, w, size, c) { var l = '', y = py; p.x.font = '400 ' + size + 'px ' + FONT; t.split(' ').forEach(function (k) { p.x.font = '400 ' + size + 'px ' + FONT; if (p.x.measureText(l + k).width > w) { text(p.x, l, px, y, size, { a: p.A, c: c }); l = ''; y += size * 1.6; } l += k + ' '; }); text(p.x, l, px, y, size, { a: p.A, c: c }); return y + size * 1.6; }
   function makePdf() {
-    var D = shown.D, c = shown.c, o = D.o, T = FA.types.filter(function (t) { return t.id === o.mat; })[0], pic = cv, pages = [];
+    var D = shown.D, c = cost(shown.D), o = D.o, T = FA.types.filter(function (t) { return t.id === o.mat; })[0], pic = cv, pages = [];
     var kind = { villa: L('فيلا لعيلة واحدة', 'Single-family villa'), flat: L('شقة في كل دور', 'One flat per floor'), two: D.f.two ? L('شقتين في كل دور', 'Two flats per floor') : L('شقة في كل دور', 'One flat per floor') }[o.type];
     var p = page(1, L('تصميم بيتك على أرضك', 'Your house on your land')), x = p.x, bw = PW - 2 * M, bh = 880, k = Math.min(bw / pic.width, bh / pic.height);
     x.drawImage(pic, (PW - pic.width * k) / 2, 112 + (bh - pic.height * k) / 2, pic.width * k, pic.height * k);
-    var facts = [[L('الأرض', 'Plot'), m1(o.lw) + ' × ' + m1(o.ld) + MT], [L('النوع', 'Type'), kind], [L('الأدوار', 'Floors'), String(o.floors)], [L('المباني', 'Built area'), fmt(c.built) + L(' م²', ' m²')], [L('الواجهة', 'Facade'), EN ? T.name_en : T.name], [L('التكلفة التقديرية', 'Estimated cost'), fmt(c.total) + L(' جنيه', ' EGP')]], fw = bw / facts.length;
+    var facts = [[L('الأرض', 'Plot'), m1(o.lw) + ' × ' + m1(o.ld) + MT()], [L('النوع', 'Type'), kind], [L('الأدوار', 'Floors'), String(o.floors)], [L('المباني', 'Built area'), fmt(c.built) + L(' م²', ' m²')], [L('الواجهة', 'Facade'), EN ? T.name_en : T.name], [L('التكلفة التقديرية', 'Estimated cost'), fmt(c.total) + L(' جنيه', ' EGP')]], fw = bw / facts.length;
     facts.forEach(function (f, i) { var q = p.s + p.d * i * fw; text(x, f[0], q, 1040, 21, { a: p.A, c: '#5B6068' }); text(x, f[1], q, 1080, 27, { w: 700, a: p.A, max: fw - 18, c: i === 5 ? '#C2410C' : '#1C1F23' }); });
     text(x, L('المدى المتوقع: ', 'Likely range: ') + fmt(c.lo) + ' – ' + fmt(c.hi) + L(' جنيه · اتحسبت يوم ', ' EGP · calculated on ') + new Date().toLocaleDateString(EN ? 'en-GB' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }), p.s, 1134, 21, { a: p.A, c: '#4B5058' });
     pages.push(p.c);
-    p = page(2, L('المساقط الأفقية', 'Floor plans')); var lv = levels(D), w = (PW - 2 * M - 40 * (lv.length - 1)) / lv.length;
+    p = page(3, L('المساقط الأفقية', 'Floor plans')); var lv = levels(D), w = (PW - 2 * M - 40 * (lv.length - 1)) / lv.length;
     lv.forEach(function (l, i) { var bx = EN ? M + i * (w + 40) : PW - M - w - i * (w + 40); text(p.x, l[1] + ' · ' + fmt(D.area) + L(' م²', ' m²'), bx + w / 2, 128, 27, { w: 700 }); plan(p.x, D, l[0], bx, 165, w, 1000); });
     pages.push(p.c);
-    return elevation(D, 1000, 640).then(function (e) {
-      p = page(3, L('الواجهة والمنظور والموقع العام', 'Elevation, view and site plan')); var x = p.x, ex = EN ? M : PW - M - 1000, sx = EN ? M + 1040 : M;
+    return streetPic(D).then(function (v) {
+      var q = page(2, L('بيتك وسط الجيران', 'Your house in its street')), k = (PW - 2 * M) / v.width; q.x.drawImage(v, M, 112, v.width * k, v.height * k); text(q.x, L('الشارع والبيوت اللي حواليه مرسومة للتوضيح، مش صورة للمكان الحقيقي.', 'The street and the neighbours are drawn as an illustration, not a picture of the real place.'), q.s, 1162, 22, { a: q.A, c: '#4B5058' }); pages.splice(1, 0, q.c);
+      return elevation(D, 1000, 900);
+    }).then(function (e) {
+      p = page(4, L('الواجهة والموقع العام', 'Elevation and site plan')); var x = p.x, ex = EN ? M : PW - M - 1000, sx = EN ? M + 1040 : M;
       head(p, L('الواجهة الأمامية', 'Front elevation'), EN ? M : PW - M, 126); x.drawImage(e.c, ex, 150); var yb = 150 + e.yb, hx = ex + Math.max(34, e.x0 - 26);
-      dim(x, yb, yb - D.top * e.s, hx, m1(D.top) + MT, true); dim(x, ex + e.x0, ex + e.x0 + o.lw * e.s, 806, m1(o.lw) + MT);
-      head(p, L('الموقع العام', 'Site plan'), EN ? sx : sx + 594, 126); site(x, D, sx, 150, 594, 680); page3 = p; return corner(D, 1000, 330);
-    }).then(function (v) {
-      var p = page3, x = p.x, ex = EN ? M : PW - M - 1000, tx = EN ? M + 1040 : M + 594; x.drawImage(v, ex, 850);
+      dim(x, yb, yb - D.top * e.s, hx, m1(D.top) + MT(), true); dim(x, ex + e.x0, ex + e.x0 + o.lw * e.s, 1068, m1(o.lw) + MT());
+      head(p, L('الموقع العام', 'Site plan'), EN ? sx : sx + 594, 126); site(x, D, sx, 150, 594, 680);
+      var tx = EN ? M + 1040 : M + 594;
       head(p, L('مواصفات التصميم', 'Design notes'), tx, 868); var y = 912;
-      [L('الارتفاع لحد السور: ', 'Height to parapet: ') + m1(D.top) + MT, L('ارتفاع الدور: ', 'Floor height: ') + G.FH + MT, L('ارتداد أمامي: ', 'Front setback: ') + m1(D.f.front) + MT + L(' · خلفي: ', ' · back: ') + m1(D.f.back) + MT + L(' · جانبي: ', ' · sides: ') + m1(D.f.side) + MT, L('نسبة البناء: ', 'Coverage: ') + Math.round(o.cover * 100) + '%', L('غرف النوم: ', 'Bedrooms: ') + c.beds + L(' · الحمامات: ', ' · bathrooms: ') + c.baths].forEach(function (t) { text(x, t, tx, y, 22, { a: p.A, c: '#4B5058', max: 590 }); y += 42; });
+      [L('الارتفاع لحد السور: ', 'Height to parapet: ') + m1(D.top) + MT(), L('ارتفاع الدور: ', 'Floor height: ') + G.FH + MT(), L('ارتداد أمامي: ', 'Front setback: ') + m1(D.f.front) + MT() + L(' · خلفي: ', ' · back: ') + m1(D.f.back) + MT() + L(' · جانبي: ', ' · sides: ') + m1(D.f.side) + MT(), L('نسبة البناء: ', 'Coverage: ') + Math.round(o.cover * 100) + '%', L('غرف النوم: ', 'Bedrooms: ') + c.beds + L(' · الحمامات: ', ' · bathrooms: ') + c.baths].forEach(function (t) { text(x, t, tx, y, 22, { a: p.A, c: '#4B5058', max: 590 }); y += 42; });
       pages.push(p.c);
-      p = page(4, L('التكلفة التقديرية', 'Estimated cost')); x = p.x; y = 134; var rows = c.groups.reduce(function (s, g) { return s + g.rows.length + 1.35; }, 1), rh = Math.min(46, 830 / rows);
+      p = page(5, L('التكلفة التقديرية', 'Estimated cost')); x = p.x; y = 134; var rows = c.groups.reduce(function (s, g) { return s + g.rows.length + 1.35; }, 1), rh = Math.min(46, 830 / rows);
       c.groups.forEach(function (g) {
         x.fillStyle = '#F3F1EC'; x.fillRect(M, y, PW - 2 * M, rh); text(x, g.t, p.s + p.d * 16, y + rh / 2, rh * 0.52, { w: 700, a: p.A }); text(x, fmt(g.sum), p.e - p.d * 16, y + rh / 2, rh * 0.52, { w: 700, a: p.Z, ltr: 1 }); y += rh;
         g.rows.forEach(function (r) { text(x, r[0], p.s + p.d * 16, y + rh / 2, rh * 0.46, { a: p.A }); text(x, r[2], PW / 2 + (EN ? -60 : 60), y + rh / 2, rh * 0.42, { a: p.A, c: '#5B6068' }); text(x, fmt(r[1]), p.e - p.d * 16, y + rh / 2, rh * 0.46, { a: p.Z, ltr: 1 }); y += rh; x.fillStyle = '#E2DED6'; x.fillRect(M, y, PW - 2 * M, 1); }); y += rh * 0.35;
       });
       x.fillStyle = '#C2410C'; x.fillRect(M, y, PW - 2 * M, 60); text(x, L('الإجمالي التقديري', 'Estimated total'), p.s + p.d * 16, y + 31, 27, { w: 700, c: '#fff', a: p.A }); text(x, fmt(c.total) + L(' جنيه', ' EGP'), p.e - p.d * 16, y + 31, 30, { w: 700, c: '#fff', a: p.Z }); y += 90;
-      y = wrap(p, NOTE, p.s, y, PW - 2 * M, 20, '#4B5058'); wrap(p, LAW, p.s, y + 2, PW - 2 * M, 20, '#4B5058');
+      y = wrap(p, NOTE(), p.s, y, PW - 2 * M, 20, '#4B5058'); wrap(p, LAW(), p.s, y + 2, PW - 2 * M, 20, '#4B5058');
       pages.push(p.c); return Promise.all(pages.map(jpeg));
     }).then(pdf);
   }
-  var page3 = null;
   var blobOf = function (c, q) { return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }); };
   var jpeg = function (c) { return blobOf(c, 0.88).then(function (b) { return new Response(b).arrayBuffer(); }).then(function (a) { return { w: c.width, h: c.height, d: new Uint8Array(a) }; }); };
   function pdf(im) {
@@ -369,10 +401,12 @@
   $('[data-draw]').addEventListener('click', function () { setMode('result'); refresh(); });
   $('[data-edit]').addEventListener('click', function () { setMode('mark'); say(''); refresh(); hs.a.focus({ preventScroll: true }); });
   $('[data-img]').addEventListener('click', function () { if (shown) blobOf(cv, 0.92).then(function (b) { save(b, 'bina-index-house.jpg'); }); });
-  $('[data-pdf]').addEventListener('click', function () {
-    var b = this, t = b.textContent; if (!shown || b.classList.contains('wait')) return; b.classList.add('wait'); b.textContent = L('بنجهّز الملف…', 'Preparing the file…');
-    Promise.all(['700 20px Cairo', '400 20px Cairo'].map(function (f) { return document.fonts ? document.fonts.load(f, 'بيت House') : 0; })).then(makePdf).then(function (p) { return save(p, 'bina-index-house-design.pdf'); })
-      .catch(function (e) { if (window.console) console.error(e); say(L('حصلت مشكلة في تجهيز الملف. جرّب تاني.', 'The file could not be prepared. Please try again.')); }).then(function () { b.classList.remove('wait'); b.textContent = t; });
+  files.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!shown || making) return; var t = b.textContent, en = b.getAttribute('data-pdf') === 'en'; making = true; b.classList.add('wait'); b.textContent = en ? 'Preparing the file…' : 'بنجهّز الملف…';
+      Promise.all(['700 20px Cairo', '400 20px Cairo'].map(function (f) { return document.fonts ? document.fonts.load(f, 'بيت House') : 0; })).then(function () { EN = en; return makePdf(); }).then(function (p) { EN = PAGE_EN; return save(p, 'bina-index-house-design-' + (en ? 'en' : 'ar') + '.pdf'); })
+        .catch(function (e) { EN = PAGE_EN; if (window.console) console.error(e); say(L('حصلت مشكلة في تجهيز الملف. جرّب تاني.', 'The file could not be prepared. Please try again.')); }).then(function () { making = false; b.classList.remove('wait'); b.textContent = t; if (waiting) { waiting = false; refresh(); } });
+    });
   });
   var timer = 0, later = function () { clearTimeout(timer); timer = setTimeout(refresh, 250); };
   form.addEventListener('input', function (e) { if (e.target.name === 'sun') e.target.dataset.touched = 1; later(); });
