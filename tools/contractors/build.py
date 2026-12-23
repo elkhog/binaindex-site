@@ -48,19 +48,21 @@ def T(cc, en):
       add=e('عندك شركة، أو شايف معلومة قديمة؟', 'لديك شركة، أو لاحظت معلومة قديمة؟'), addl=e('كلّمنا', 'تواصل معنا'), src='المصدر', links='روابط', addr='العنوان', tel='التليفون' if eg else 'الهاتف', wa='واتساب', site='موقع الشركة', upd=e('آخر مراجعة: ', 'آخر مراجعة: ') + CHECKED[0],
       tools=e('احسب التكلفة قبل ما تطلب عروض', 'احسب التكلفة قبل طلب العروض'), toolsl='حاسبة البناء', card='أفضل شركات التشطيب والبناء', cards=e('أسماء معروفة في مصر بالمصادر، وتسأل عن إيه قبل ما تمضي.', 'أسماء معروفة في %s مع مصادرها، وما تسأل عنه قبل التوقيع ←' % n), pick='شركات التشطيب والبناء', picks=e('أسماء ومصادر ونصايح', 'أسماء ومصادر ونصائح'))
 
-def cards(rows, en, t):
+def cards(rows, en, t, up=''):
     out = []
     for na, ne, ba, be, ta, te, src, *more in rows:
         name, sub = (ne, '') if en else (na, ne)
         links = ' · '.join('<a href="%s" target="_blank" rel="nofollow noopener">%s</a>' % (esc(u), t['site'] if l == '@site' else esc(l)) for l, u in src)
-        info = ''
+        info = ''; logo = ''; title = esc(name)
         if more:
             m = more[0]
+            logo = '<span class="tc-l"><img src="%sassets/contractors/%s-logo.png" alt="" loading="lazy"></span>' % (up, m['logo'])
+            title = '<a class="tc-a" href="%s">%s</a>' % (m['slug'], title)
             info = '<p class="tc-i"><b>%s:</b> %s</p>' % (t['addr'], esc(m['addr'][1] if en else ar(m['addr'][0])))
             info += '<p class="tc-i"><b>%s:</b> <a href="tel:+2%s" dir="ltr">%s</a> · <a href="https://wa.me/%s" target="_blank" rel="nofollow noopener">%s</a></p>' % (t['tel'], m['phone'], m['phone'], m['wa'], t['wa'])
             links += ''.join(' · <a href="%s" target="_blank" rel="nofollow noopener">%s</a>' % (esc(u), l) for l, u in m['links'])
-        out.append('<article class="card pad tc"><span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
-                   % (esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), esc(name),
+        out.append('<article class="card pad tc">%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
+                   % (logo, esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
                       '<p class="tc-en" lang="en" dir="ltr">%s</p>' % esc(sub) if sub else '', esc(te if en else ar(ta)), info, t['links'] if more else t['src'], links))
     return '<div class="grid g-3 tc-g">' + ''.join(out) + '</div>'
 
@@ -71,6 +73,12 @@ STYLE = '''<style>
 .tc .tc-en{color:var(--muted2);font-size:14px;text-align:start}[dir=rtl] .tc .tc-en{text-align:right}
 .tc-b{align-self:flex-start;background:var(--accent-soft);color:var(--accent-d);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
 .tc .tc-i{font-size:15px}
+.tc-l{display:flex;align-items:center;justify-content:center;background:#1c1f26;border-radius:12px;padding:18px;margin-bottom:6px}.tc-l img{display:block;width:auto;max-width:100%;height:64px;object-fit:contain}
+.tc:has(.tc-a){position:relative}.tc-a{color:inherit;text-decoration:none}.tc-a::after{content:"";position:absolute;inset:0;border-radius:inherit}.tc:has(.tc-a):hover{border-color:var(--accent-d)}.tc-a:hover{color:var(--accent-d)}
+.tc p a{position:relative;z-index:1}
+.co-l{padding:34px 20px;margin:0}.co-l img{height:110px}
+@media(max-width:760px){.co-sec{margin-top:18px}}
+.co-s{margin:0;padding-inline-start:22px}.co-s li{margin-bottom:12px}.co-c p{margin:0 0 10px}
 .tc .tc-s{margin-top:auto;padding-top:8px;font-size:14px;color:var(--muted2)}
 .tc-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px}.tc-hero img{width:100%;height:240px;object-fit:cover;border-radius:14px;display:block}
 .tc-0{border-style:dashed;text-align:center;color:var(--muted2)}.tc-0 p{margin:0}
@@ -115,7 +123,7 @@ def page(cc, en):
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     lis = lambda x: '<ul>' + ''.join('<li>%s</li>' % esc(i) for i in x) + '</ul>'
     sec = '<section class="wrap sec"><h2 style="margin:0 0 4px">%s</h2><p class="muted" style="margin:0 0 16px">%s</p>%s</section>'
-    fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t)) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
+    fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up)) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
            '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
     body = f'''
 <div class="wrap" style="padding-top:28px">
@@ -158,6 +166,52 @@ def page(cc, en):
         i = h.index('</div>\n<section', h.index('<main'))
         wr(p, h[:i] + '<p class="tc-link" style="margin:0 0 18px"><a class="btn btn-dark" href="%s">%s</a></p>\n' % (SLUG, esc(L['title'])) + h[i:])
 
+def company(cc, en, c):
+    """Own page for a company in FIT, made from the finished top-contractors page of the same country and language."""
+    na, ne, ba, be, ta, te, src, m = c
+    d = ('en/' if en else '') + ('' if cc == 'eg' else cc + '/')
+    up, t = '../' * d.count('/'), T(cc, en)
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+    name = m['full'] if en else na
+    desc = te if en else ta
+    full = name + (' | Bina Index' if en else ' | مؤشر البناء')
+    A = (lambda x: x) if en else ar
+    h = rd(d + SLUG + '.html')
+    old = t['title'] + (' | Bina Index' if en else ' | مؤشر البناء')
+    head, rest = h.split('</head>', 1)
+    head = head.replace(esc(old), esc(full)).replace(esc(t['desc']), esc(desc)).replace('/' + SLUG + '"', '/' + m['slug'] + '"')
+    head = head.replace('assets/contractors/building.jpg', 'assets/contractors/%s-og.jpg' % m['logo'])
+    ld = {"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "name": name, "url": src[0][1],
+          "logo": B + 'assets/contractors/%s-og.jpg' % m['logo'], "image": B + 'assets/contractors/%s-og.jpg' % m['logo'], "telephone": '+2' + m['phone'],
+          "address": m['addr'][en], "sameAs": [u for _, u in m['links']]}
+    head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "ItemList".*?</script>',
+                  lambda _: '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, flags=re.S)
+    pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
+    pre = re.sub(r'(<a class="lang-switch" href="[^"]*)' + SLUG, r'\1' + m['slug'], pre)
+    crumb = re.search(r'<p class="crumb">.*?</p>', main, re.S)[0]
+    crumb = re.sub(r' / ([^/<]*)</p>$', lambda x: ' / <a href="%s">%s</a> / %s</p>' % (SLUG, x[1], esc(ne if en else na)), crumb)
+    ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
+    ext = ' target="_blank" rel="nofollow noopener"'
+    h2 = '<h2 style="margin:0 0 10px;font-size:22px">%s</h2>'
+    body = f'''
+<div class="wrap" style="padding-top:28px">
+{crumb}
+<div class="tc-l co-l"><img src="{up}assets/contractors/{m['logo']}-logo.png" alt="{esc(m['full'])}"></div>
+<h1 style="margin:18px 0 6px;font-size:36px">{esc(name)}</h1>
+<p style="margin:0" class="muted">{esc(A(desc))}</p>
+</div>
+<section class="wrap sec tc-two co-sec"><div class="card pad">{h2 % w('عن الشركة', 'عن الشركة', 'About the company')}{''.join('<p style="margin:0 0 12px">%s</p>' % esc(A(x)) for x in m['about'][en])}<p style="margin:0;font-size:14px" class="muted2">{w('النص من موقع الشركة.', 'النص من موقع الشركة.', 'Translated from the company’s website.')}</p></div>
+<div class="card pad co-c">{h2 % w('التواصل', 'التواصل', 'Contact')}<p><b>{t['addr']}:</b> {esc(A(m['addr'][en]))}</p>
+<p><b>{t['tel']}:</b> <a href="tel:+2{m['phone']}" dir="ltr">{m['phone']}</a></p>
+<p><b>{t['links']}:</b> <a href="{src[0][1]}"{ext}>{t['site']}</a>{''.join(' · <a href="%s"%s>%s</a>' % (u, ext, l) for l, u in m['links'])}</p>
+<p style="margin:16px 0 0"><a class="btn btn-dark" href="https://wa.me/{m['wa']}"{ext}>{w('كلّم الشركة على واتساب', 'تواصل مع الشركة عبر واتساب', 'Message them on WhatsApp')}</a></p></div></section>
+<section class="wrap sec co-sec"><div class="card pad">{h2 % w('خطوات الشغل عندهم', 'خطوات العمل', 'How they work')}<ol class="co-s">{''.join('<li><b>%s</b><br>%s</li>' % (esc(A(a)), esc(A(b))) for a, b in m['steps'][en])}</ol></div>
+<p style="margin:16px 0 0"><a href="{SLUG}">{esc(w('كل شركات التشطيب والبناء', 'كل شركات التشطيب والبناء', 'All finishing and construction companies'))}</a></p></section>
+{ad[0] if ad else ''}
+
+'''
+    wr(d + m['slug'] + '.html', head + '</head>' + pre + body + post)
+
 def links():
     """Header and footer link on every page (the country picker home page has no country, so footer only)."""
     import glob
@@ -184,7 +238,9 @@ def links():
 
 urls = []
 for cc in DATA:
-    for en in (0, 1): page(cc, en)
+    for en in (0, 1):
+        page(cc, en)
+        for c in FIT.get(cc, []): company(cc, en, c)
     seg = '' if cc == 'eg' else cc + '/'
     s = '' if cc == 'eg' else '-' + cc.upper()
     alt = ''.join('<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, s, B, e, seg, SLUG) for l, e in (('ar', ''), ('en', 'en/')))

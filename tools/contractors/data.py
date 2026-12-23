@@ -19,8 +19,24 @@ HAVELOCK = 'https://www.havelockone.com/about-us'
 # 8th item = contact details: addr (ar, en), phone, wa, links
 FIT = {
 'eg': [
- ('البراوي للعمارة والديكور', 'Barawey', 'مدينة نصر', 'Nasr City', 'مكتب هندسي للتصميم المعماري والداخلي وتشطيب الشقق والفيلات، مع إشراف هندسي على التنفيذ. بيشتغل في القاهرة الجديدة وأكتوبر والشيخ زايد والعاصمة الإدارية وباقي مصر.', 'Engineering office for architectural and interior design and the finishing of flats and villas, with engineering supervision on site. Works in New Cairo, October, Sheikh Zayed, the New Capital and the rest of Egypt.', [OFF('https://www.barawey.com/')],
-  dict(addr=('57 شارع حافظ بدوي، الحي السابع، مدينة نصر، القاهرة', '57 Hafez Badawy St., 7th District, Nasr City, Cairo'), phone='01111145163', wa='201111173909',
+ ('البراوي للعمارة والديكور', 'Barawy', 'مدينة نصر', 'Nasr City', 'مكتب هندسي للتصميم المعماري والداخلي وتشطيب الشقق والفيلات، مع إشراف هندسي على التنفيذ. بيشتغل في القاهرة الجديدة وأكتوبر والشيخ زايد والعاصمة الإدارية وباقي مصر.', 'Engineering office for architectural and interior design and the finishing of flats and villas, with engineering supervision on site. Works in New Cairo, October, Sheikh Zayed, the New Capital and the rest of Egypt.', [OFF('https://www.barawey.com/')],
+  dict(slug='company-barawy', logo='barawy', full='Barawy Contracting & Interior Design',
+       # 'about' = the company's own "عن البراوي" text (spelling tidied), 'steps' = its working steps, shortened
+       about=(['البراوي مكتب هندسي مكوّن من مجموعة مهندسين متخصصين في أعمال التصميم والإشراف الهندسي على التنفيذ لجميع البنود، بدءًا من أعمال الخرسانة إلى أعمال التشطيبات والديكور. ولكل قسم فريق هندسي متخصص، له من الخبرة العلمية والعملية ما يؤهله لإدارة العمل بشكل احترافي ومهني يتناسب مع احترام المهنة ويليق بعملائنا الكرام.',
+               'نهدف إلى ترسيخ فكرة «أعمال التشطيبات الهندسية» طبقًا لخطوات عمل واضحة.'],
+              ['Barawy is an engineering office made up of engineers who specialise in design and in the engineering supervision of every item of work, from concrete to finishing and decoration. Each department has its own specialised team, with the academic and practical experience to manage the work professionally, in a way that respects the profession and our clients.',
+               'Our goal is to establish the idea of “engineered finishing”, carried out in clear working steps.']),
+       steps=([('معاينة الوحدة ورفع المقاسات', 'رفع كل المقاسات بالتفصيل ومعرفة النظام الإنشائي للوحدة قبل أي تعديل.'),
+               ('الرسم المعماري والفرش', 'بدائل لأماكن الغرف وأبعادها، وتحديد الفرش المناسب لكل غرفة.'),
+               ('لوحات الكهرباء والصحي والتكييف', 'أماكن الأفياش والمفاتيح والإنارة حسب الفرش، مع لوحة لتوزيع الأحمال.'),
+               ('التصميم الداخلي والديكور', 'تصميم ثلاثي الأبعاد حسب ذوق العميل، يتراجع ويتعدّل قبل التنفيذ.'),
+               ('الإشراف على التنفيذ', 'مهندسين المكتب بيشرفوا على المقاولين، ومعاهم مقايسة بالأسعار والمواصفات. والعميل يقدر يناقش المقاول أو يغيّره.')],
+              [('Site visit and measurements', 'Every dimension is recorded and the structural system identified before any change.'),
+               ('Architectural and furniture layout', 'Options for room positions and sizes, with furniture that suits each room.'),
+               ('Electrical, plumbing and AC drawings', 'Sockets, switches and lighting follow the furniture layout, with a load distribution drawing.'),
+               ('Interior design and decoration', 'A 3D design to the client’s taste, reviewed and changed before work starts.'),
+               ('Supervision on site', 'The office’s engineers supervise the contractors against a priced bill of quantities and specifications. The client can question or change a contractor.')]),
+       addr=('57 شارع حافظ بدوي، الحي السابع، مدينة نصر، القاهرة', '57 Hafez Badawy St., 7th District, Nasr City, Cairo'), phone='01111145163', wa='201111173909',
        links=[('Facebook', 'https://www.facebook.com/barawey'), ('Instagram', 'https://www.instagram.com/barawey_construction')])),
  ],
 }
