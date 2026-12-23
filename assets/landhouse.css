@@ -1,0 +1,43 @@
+/* calculator-land */
+.lh-card{overflow:hidden}
+.lh-stage{position:relative;background:#2A2E34;overflow:hidden;line-height:0}
+.lh-stage[data-mode=empty]{line-height:inherit;background:var(--soft);border-bottom:1px solid var(--line)}
+.lh-stage canvas{display:block;width:100%;height:auto;max-height:none}
+.lh-stage[data-mode=empty] canvas{display:none}
+.lh-stage.drop{outline:4px dashed var(--accent);outline-offset:-10px}
+.lh-stage.busy::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,transparent,var(--orange),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:lh-run 1.2s linear infinite}
+@keyframes lh-run{from{background-position:-60% 0}to{background-position:160% 0}}
+.lh-empty{padding:44px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lh-empty svg{width:min(330px,80%);height:auto}
+.lh-empty h2{margin:0;font-size:24px}.lh-empty p{margin:0;max-width:520px}
+.lh-up{position:relative;cursor:pointer}.lh-up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.lh-up:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+.lh-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.lh-h{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;cursor:grab;touch-action:none;line-height:1}
+.lh-h::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--accent,#C2410C);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+.lh-h:active{cursor:grabbing}.lh-h:focus-visible{outline:3px solid #fff;border-radius:50%}
+.lh-h[data-h=m]::before{background:#fff;border-color:#C2410C;inset:14px}
+.lh-h[data-h=h]::before{background:#1C1F23;border-radius:8px;inset:12px 8px}
+.lh-h[data-h=h]::after{content:"↕";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px}
+.lh-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 20px}
+.lh-bar p{margin:0;flex:1 1 320px}.lh-bar .btn{min-height:46px}
+.lh-msg{margin:0;padding:10px 20px;background:var(--accent-soft);color:#7C2D12;font-weight:600;font-size:14px}
+[data-land] [hidden]{display:none!important}
+.lh-form{display:flex;flex-direction:column;gap:18px}
+.lh-form fieldset{border:0;margin:0;padding:0}.lh-form legend{font-weight:700;font-size:17px;padding:0;margin-bottom:10px}
+.lh-form .grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.lh-note{margin:0;font-size:14px;color:var(--accent-d);min-height:0}
+.lh-out h3{margin:0;font-size:18px}.lh-total{margin:2px 0;font-size:17px}.lh-total b{font-size:34px;color:var(--accent)}
+.lh-sm{font-size:14px;margin:6px 0}
+.lh-facts{list-style:none;margin:14px 0;padding:12px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-block:1px solid var(--line);font-size:13px;color:var(--muted)}
+.lh-facts b{display:block;font-size:20px;color:var(--ink)}
+.lh-out details{border-bottom:1px solid var(--line2)}
+.lh-out summary{display:flex;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer;font-weight:600;min-height:44px}
+.lh-out summary::before{content:"+";color:var(--accent);font-weight:700;width:14px}.lh-out details[open] summary::before{content:"–"}.lh-out summary span{flex:1}
+.lh-out table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:10px}
+.lh-out td{padding:7px 0;vertical-align:top}.lh-out td:last-child{text-align:end;font-weight:600;white-space:nowrap}.lh-out small{display:block;color:var(--muted2);font-size:13px}
+.lh-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.lh-plans figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lh-plans figcaption{padding:12px 16px 0;font-weight:700;color:#1C1F23}.lh-plans canvas{display:block;width:100%;height:auto}
+@media (max-width:760px){.lh-empty{padding:28px 16px}.lh-bar{padding:12px 16px}.lh-bar .btn{flex:1 1 auto}.lh-total b{font-size:28px}.lh-facts{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.lh-stage.busy::after{animation:none;background-size:100% 100%}}

@@ -1,0 +1,442 @@
+/* calculator-land, part 1: turns the visitor's answers into a house (rooms, openings, boxes) and draws it.
+   The picture is ray traced on the CPU into a plain 2D canvas, so it also works on computers where WebGL is off.
+   House coordinates are metres: x to the right along the street, y away from the street, z up. */
+(function () {
+  'use strict';
+  var FH = 3.1, ZP = 0.45, T = 0.22; /* floor height, plinth, wall thickness */
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  /* ---------- 1. design ---------- */
+  /* o: { lw, ld: plot, floors, type: villa|flat|two, cover: 0.5–0.8, style: modern|classic } */
+  function footprint(o) {
+    var villa = o.type === 'villa', w = o.lw, d = o.ld, sx = 0, front, back;
+    if (villa) { /* the same setback on every side */
+      var b = o.lw + o.ld, s = (b - Math.sqrt(b * b - 4 * o.lw * o.ld * (1 - o.cover))) / 4;
+      sx = front = back = s; w = o.lw - 2 * s; d = o.ld - 2 * s;
+    } else { /* attached to the neighbours, open in front and at the back */
+      d = o.ld * o.cover; front = (o.ld - d) * 0.45; back = (o.ld - d) * 0.55;
+    }
+    return { x: sx, y: front, w: w, d: d, side: sx, front: front, back: back, open: villa };
+  }
+
+  function half(w, d, level, o, two) {
+    var villa = o.type === 'villa', open = o.type === 'villa', g = level === 0, R = [];
+    var M = clamp(d * 0.34, 3.4, 4.6), rest = d - M, F = rest * 0.54, cy = F + M - 1.2, sw = two ? 1.5 : 2.7;
+    var add = function (k, x0, y0, x1, y1, more) { var r = { k: k, x0: x0, y0: y0, x1: x1, y1: y1 }; for (var i in more || {}) r[i] = more[i]; R.push(r); return r; };
+    add('stair', 0, F, sw, F + M);
+    /* front */
+    var fx = g ? sw : 0, fw = w - fx, split = w >= 8.8 && fw >= 7;
+    if (g) add('lobby', 0, 0, sw, F);
+    var bx = split ? w - clamp(fw * 0.38, 3, 4.6) : w;
+    add(villa && !g ? 'family' : 'living', fx, 0, bx, F);
+    if (split) add(villa && g ? 'dining' : 'bed', bx, 0, w, F, { door: 'L' });
+    /* services */
+    var hall = clamp((w - sw) * 0.2, 1.3, 2), x = sw + hall, left = w - x, shaft = open ? 0 : 1.1, kit = left - 1.8 - shaft >= 2;
+    add('hall', sw, F, w, F + M, { cx: x, cy: cy });
+    if (kit) {
+      var bw = Math.min(2.4, left - shaft - 2.4); if (bw < 1.8) bw = 1.8;
+      add('bath', x, F, x + bw, cy, { door: 'T' });
+      if (shaft) add('shaft', x + bw, F, x + bw + shaft, cy);
+      add(villa && !g ? 'laundry' : 'kitchen', x + bw + shaft, F, w, cy, { door: 'T' });
+    } else if (left >= 1.5) {
+      var sh = left - 1.6 >= 0.9 && !open ? left - Math.max(1.6, left - 1.4) : 0;
+      add('bath', x, F, w - sh, cy, { door: 'T' }); if (sh) add('shaft', w - sh, F, w, cy);
+    }
+    /* back */
+    var n = clamp(Math.round(w / 3.7), 1, 4), names = [];
+    if (n === 2 && w - sw - 1.1 < 2.7 && (kit || villa && !g)) n = 1; /* a second bedroom would be too narrow */
+    for (var i = 0; i < n; i++) names.push('bed');
+    if (!kit && n > 1 && !(villa && !g)) names[n - 1] = 'kitchen';
+    if (villa && g) { names[0] = 'guest'; if (n > 2) names[1] = 'office'; }
+    if (left < 1.5) names.push('bath'), n++;
+    var first = Math.max(w / n, Math.min(sw + 1.1, w * 0.6)), each = n > 1 ? (w - first) / (n - 1) : 0, px = 0;
+    names.forEach(function (k, j) { var ww = j ? each : (n > 1 ? first : w); add(k === 'bed' && j === 0 ? 'master' : k, px, F + M, px + ww, d, { door: 'B' }); px += ww; });
+    return { rooms: R, F: F, M: M, cy: cy, sw: sw };
+  }
+
+  var WIN = { living: [0.66, 4.4, 0.05], family: [0.66, 4.4, 0.05], dining: [0.6, 2.4, 0.5], bed: [0.52, 2, 0.6], master: [0.52, 2.2, 0.6], guest: [0.52, 2, 0.6], office: [0.5, 1.6, 0.8], kitchen: [0.45, 1.4, 1.1], laundry: [0.4, 1, 1.4], bath: [0.35, 0.7, 1.6] };
+
+  function design(o) {
+    var f = footprint(o), two = o.type === 'two' && f.w >= 14, floors = [];
+    f.two = two;
+    f.ok = f.w >= 5.8 && f.d >= 9;
+    for (var l = 0; l < o.floors; l++) {
+      var hw = two ? f.w / 2 : f.w, h = half(hw, f.d, l, o, two), rooms;
+      if (two) {
+        rooms = [];
+        h.rooms.forEach(function (r) {
+          var a = {}, b = {}, k; for (k in r) { a[k] = r[k]; b[k] = r[k]; }
+          a.x0 = hw + r.x0; a.x1 = hw + r.x1; if (r.cx) a.cx = hw + r.cx;
+          b.x0 = hw - r.x1; b.x1 = hw - r.x0; if (r.cx) b.cx = hw - r.cx; b.flip = true; b.unit = 1;
+          if (r.k === 'stair' || r.k === 'lobby') { a.x0 = hw - r.x1; rooms.push(a); } else rooms.push(a, b);
+        });
+      } else rooms = h.rooms;
+      var op = [];
+      rooms.forEach(function (r) {
+        var rw = r.x1 - r.x0, rd = r.y1 - r.y0, q = WIN[r.k];
+        if (r.k === 'lobby') { r.win = 1; op.push({ s: 'F', c: (r.x0 + r.x1) / 2, w: 1.5, sill: 0, head: 2.5, door: 1 }); return; }
+        if (r.k === 'stair' && f.open && !two) { op.push({ s: 'L', c: (r.y0 + r.y1) / 2, w: 1, sill: 1, head: 2.4 }); return; }
+        if (!q) return;
+        var put = function (s, c, len) { op.push({ s: s, c: c, w: Math.min(q[1], len * q[0]), sill: q[2], head: r.k === 'bath' ? 2.3 : 2.5, room: r }); };
+        if (r.y0 < 0.01) put('F', (r.x0 + r.x1) / 2, rw);
+        if (r.y1 > f.d - 0.01) put('B', (r.x0 + r.x1) / 2, rw);
+        if (f.open && r.x0 < 0.01 && r.k !== 'living') put('L', (r.y0 + r.y1) / 2, rd * 0.8);
+        if (f.open && r.x1 > f.w - 0.01) put('R', (r.y0 + r.y1) / 2, rd * 0.8);
+      });
+      floors.push({ rooms: rooms, op: op, F: h.F, M: h.M });
+    }
+    var bal = [], bd = Math.min(1.4, Math.max(0.9, f.front - 0.3));
+    for (l = 1; l < o.floors; l++) floors[l].rooms.forEach(function (r) { if ((r.k === 'living' || r.k === 'family') && r.y0 < 0.01) bal.push({ l: l, x0: r.x0 + 0.25, x1: r.x1 - 0.25, d: bd }); });
+    var H = ZP + o.floors * FH;
+    return { o: o, f: f, floors: floors, bal: bal, H: H, top: H + 0.95, area: f.w * f.d };
+  }
+
+  /* ---------- 2. boxes ---------- */
+  function boxes(D) {
+    var o = D.o, f = D.f, B = [], X = f.x, Y = f.y, W = f.w, d = f.d, modern = o.style !== 'classic', n = o.floors;
+    var main = o.mat, side = f.open ? o.mat : 'paint', trim = 'trim';
+    var box = function (x0, y0, z0, x1, y1, z1, m, more) { var b = { a: [X + x0, Y + y0, z0, X + x1, Y + y1, z1], m: m }; for (var i in more || {}) b[i] = more[i]; B.push(b); return b; };
+    var stair = D.floors[0].rooms.filter(function (r) { return r.k === 'stair'; })[0], sx0 = stair.x0, sx1 = stair.x1;
+    box(-0.04, -0.04, 0, W + 0.04, d + 0.04, ZP, 'base');
+    var wall = function (s, l, z, ops) {
+      var len = s === 'F' || s === 'B' ? W : d, t0 = s === 'F' || s === 'B' ? 0 : T, end = len - t0, m = s === 'F' ? main : side;
+      var seg = function (a, b, z0, z1) {
+        if (b - a < 0.01 || z1 - z0 < 0.01) return;
+        var mm = m;
+        if (s === 'F' && modern && o.accent && a >= sx0 - 0.01 && b <= sx1 + 0.01) mm = 'accent';
+        if (s === 'F') box(a, 0, z0, b, T, z1, mm); else if (s === 'B') box(a, d - T, z0, b, d, z1, mm);
+        else if (s === 'L') box(0, a, z0, T, b, z1, mm); else box(W - T, a, z0, W, b, z1, mm);
+      };
+      ops = ops.slice(); if (s === 'F' && modern && o.accent) { ops.push({ cut: sx0 }); ops.push({ cut: sx1 }); }
+      ops.sort(function (p, q) { return (p.cut != null ? p.cut : p.c) - (q.cut != null ? q.cut : q.c); });
+      var x = t0;
+      ops.forEach(function (p) {
+        if (p.cut != null) { if (p.cut > x && p.cut < end) { seg(x, p.cut, z, z + FH); x = p.cut; } return; }
+        var a = p.c - p.w / 2, b = p.c + p.w / 2;
+        seg(x, a, z, z + FH); seg(a, b, z, z + p.sill); seg(a, b, z + p.head, z + FH); x = b;
+      });
+      seg(x, end, z, z + FH);
+    };
+    for (var l = 0; l < n; l++) {
+      var z = ZP + l * FH, ops = D.floors[l].op, by = { F: [], B: [], L: [], R: [] };
+      ops.forEach(function (p) { by[p.s].push(p); });
+      box(T, T, z, W - T, d - T, z + FH, 'core', { l: l, by: by, big: 1 });
+      ['F', 'B', 'L', 'R'].forEach(function (s) { wall(s, l, z, by[s]); });
+      if (l) {
+        if (modern) box(-0.05, -0.05, z - 0.14, W + 0.05, d + 0.05, z + 0.06, trim, { big: 1 });
+        else { box(-0.12, -0.12, z - 0.1, W + 0.12, d + 0.12, z + 0.05, trim, { big: 1 }); box(-0.06, -0.06, z - 0.22, W + 0.06, d + 0.06, z - 0.1, trim); }
+      }
+      by.F.concat(f.open ? by.L.concat(by.R) : []).forEach(function (p) {
+        if (p.door || p.w < 0.9) return;
+        var a = p.c - p.w / 2, b = p.c + p.w / 2, z0 = z + p.sill, z1 = z + p.head, pr = modern ? 0.2 : 0.07, t = modern ? 0.08 : 0.16;
+        var fr = function (a, b, z0, z1) {
+          if (p.s === 'F') box(a, -pr, z0, b, 0, z1, trim); else if (p.s === 'L') box(-pr, a, z0, 0, b, z1, trim); else box(W, a, z0, W + pr, b, z1, trim);
+        };
+        var balc = p.s === 'F' && p.sill < 0.1;
+        if (modern && (balc || p.s !== 'F')) return;
+        fr(a - t, a, z0, z1); fr(b, b + t, z0, z1); fr(a - t, b + t, z1, z1 + t); if (!balc) fr(a - t - (modern ? 0 : 0.06), b + t + (modern ? 0 : 0.06), z0 - t, z0);
+      });
+    }
+    /* balconies */
+    D.bal.forEach(function (b) {
+      var z = ZP + b.l * FH, r = modern ? 'rail' : 'balu', y = -b.d;
+      box(b.x0, y, z - 0.18, b.x1, 0, z + 0.04, trim, { big: 1 });
+      box(b.x0 + 0.05, y + 0.05, z + 0.04, b.x1 - 0.05, y + (modern ? 0.07 : 0.15), z + 1, r);
+      box(b.x0 + 0.05, y + 0.07, z + 0.04, b.x0 + (modern ? 0.07 : 0.15), 0, z + 1, r);
+      box(b.x1 - (modern ? 0.07 : 0.15), y + 0.07, z + 0.04, b.x1 - 0.05, 0, z + 1, r);
+      var hm = modern ? 'metal' : trim, h = modern ? 0.05 : 0.1, k = modern ? 0.09 : 0.2;
+      box(b.x0 + 0.03, y + 0.03, z + 1, b.x1 - 0.03, y + 0.03 + k, z + 1 + h, hm);
+      box(b.x0 + 0.03, y + 0.03 + k, z + 1, b.x0 + 0.03 + k, 0, z + 1 + h, hm);
+      box(b.x1 - 0.03 - k, y + 0.03 + k, z + 1, b.x1 - 0.03, 0, z + 1 + h, hm);
+    });
+    /* roof */
+    var H = D.H, e = modern ? 0.08 : 0.3;
+    box(-e, -e, H, W + e, d + e, H + 0.16, trim, { big: 1 });
+    if (!modern) box(-0.16, -0.16, H - 0.16, W + 0.16, d + 0.16, H, trim);
+    [[0, 0, W, 0.16], [0, d - 0.16, W, d], [0, 0.16, 0.16, d - 0.16], [W - 0.16, 0.16, W, d - 0.16]].forEach(function (q, i) {
+      box(q[0], q[1], H + 0.16, q[2], q[3], H + 0.95, i === 0 ? main : side, { big: 1 });
+      box(q[0] - 0.05, q[1] - 0.05, H + 0.95, q[2] + 0.05, q[3] + 0.05, H + 1.03, trim);
+    });
+    box(sx0 + 0.1, stair.y0, H + 0.16, sx1, stair.y1, H + 2.75, 'paint', { big: 1 });
+    box(sx0 - 0.1, stair.y0 - 0.2, H + 2.75, sx1 + 0.2, stair.y1 + 0.2, H + 2.9, trim, { big: 1 });
+    if (modern && f.open && W - sx1 > 4) {
+      var p0 = sx1 + 0.8, p1 = Math.min(W - 0.6, p0 + 4.6), q0 = 0.7, q1 = 4;
+      [[p0, q0], [p1 - 0.14, q0], [p0, q1 - 0.14], [p1 - 0.14, q1 - 0.14]].forEach(function (q) { box(q[0], q[1], H + 0.16, q[0] + 0.14, q[1] + 0.14, H + 2.5, 'wood'); });
+      box(p0 - 0.2, q0, H + 2.5, p1 + 0.2, q0 + 0.12, H + 2.68, 'wood'); box(p0 - 0.2, q1 - 0.12, H + 2.5, p1 + 0.2, q1, H + 2.68, 'wood');
+      for (var g = p0; g < p1; g += 0.42) box(g, q0 - 0.3, H + 2.68, g + 0.07, q1 + 0.3, H + 2.82, 'wood');
+    }
+    /* entrance */
+    var dc = (sx0 + sx1) / 2, st = Math.min(f.front, 1.1);
+    if (n > 0) box(dc - 1.15, -Math.min(1.1, st + 0.2), ZP + 2.72, dc + 1.15, 0, ZP + 2.9, modern ? 'metal' : trim, { big: 1 });
+    if (st > 0.3) for (var s = 0; s < 3; s++) box(dc - 1.05 - s * 0.12, -st * (s + 1) / 3, 0, dc + 1.05 + s * 0.12, -st * s / 3, ZP - s * 0.15, 'step');
+    /* plot */
+    var P = function (x0, y0, z0, x1, y1, z1, m, more) { return box(x0 - X, y0 - Y, z0, x1 - X, y1 - Y, z1, m, more); };
+    var L = o.lw, K = o.ld, gx0 = X + dc - 1.05, gx1 = X + dc + 1.05;
+    P(0, 0, -0.02, L, K, 0.03, 'plot', { grass: f.open, gx0: gx0 - 0.1, gx1: gx1 + 0.1 });
+    if (f.open && f.front >= 1.2) {
+      var fence = function (x0, y0, x1, y1) {
+        P(x0, y0, 0, x1, y1, 0.7, main === 'cladding' || main === 'glass' ? 'paint' : main, { big: 1 }); P(x0 - 0.03, y0 - 0.03, 0.7, x1 + 0.03, y1 + 0.03, 0.77, trim);
+        var c = x1 - x0 > y1 - y0; P(c ? x0 : x0 + 0.08, c ? y0 + 0.08 : y0, 0.77, c ? x1 : x0 + 0.12, c ? y0 + 0.12 : y1, 1.5, 'bars');
+      };
+      fence(0, 0, gx0 - 0.2, 0.2); fence(gx1 + 0.2, 0, L, 0.2); fence(0, 0.2, 0.2, K); fence(L - 0.2, 0.2, L, K);
+      [gx0 - 0.4, gx1].forEach(function (x) { P(x, -0.05, 0, x + 0.4, 0.35, 1.8, main === 'glass' ? 'paint' : main, { big: 1 }); P(x - 0.05, -0.1, 1.8, x + 0.45, 0.4, 1.9, trim); });
+      P(0.4, 0.35, 0, gx0 - 0.6, 0.85, 0.95, 'hedge', { big: 1 }); P(gx1 + 0.6, 0.35, 0, L - 0.4, 0.85, 0.95, 'hedge', { big: 1 });
+    } else if (f.front > 1) {
+      if (gx0 > 1) P(0.1, f.front - 0.6, 0, gx0 - 0.5, f.front - 0.05, 0.55, 'hedge', { big: 1 });
+      if (L - gx1 > 1) P(gx1 + 0.5, f.front - 0.6, 0, L - 0.1, f.front - 0.05, 0.55, 'hedge', { big: 1 });
+    }
+    return B.filter(function (b) { var a = b.a; return a[3] > a[0] && a[4] > a[1] && a[5] > a[2]; });
+  }
+
+  /* ---------- 3. camera ---------- */
+  /* c: { p1, p2: front corners of the plot in pixels, yh: horizon, f: focal length in pixels, cx }, lw = real distance p1–p2.
+     The camera is taken as level, so walls stay upright whatever the visitor marks. */
+  function camera(c, lw) {
+    var g = function (p) { var Z = c.f / Math.max(2, p[1] - c.yh); return [(p[0] - c.cx) / c.f * Z, Z]; };
+    var a = g(c.p1), b = g(c.p2), dx = b[0] - a[0], dz = b[1] - a[1], h = lw / Math.sqrt(dx * dx + dz * dz);
+    var ex = [dx * h / lw, dz * h / lw], ey = [-ex[1], ex[0]], P = [a[0] * h, a[1] * h];
+    var cam = { h: h, f: c.f, cx: c.cx, yh: c.yh, ex: ex, ey: ey, P: P };
+    cam.C = [-(P[0] * ex[0] + P[1] * ex[1]), -(P[0] * ey[0] + P[1] * ey[1]), h];
+    cam.project = function (x, y, z) {
+      var X = P[0] + x * ex[0] + y * ey[0], Z = P[1] + x * ex[1] + y * ey[1];
+      return Z < 0.3 ? null : [c.cx + c.f * X / Z, c.yh + c.f * (h - z) / Z, c.f / Z];
+    };
+    return cam;
+  }
+
+  /* ---------- 4. materials ---------- */
+  var LUT = new Float32Array(256), OUT = new Uint8ClampedArray(4097);
+  for (var i = 0; i < 256; i++) LUT[i] = Math.pow(i / 255, 2.2);
+  for (i = 0; i <= 4096; i++) OUT[i] = Math.pow(i / 4096, 1 / 2.2) * 255;
+  var lin = function (h) { return [1, 3, 5].map(function (i) { return LUT[parseInt(h.slice(i, i + 2), 16)]; }); };
+  var hash = function (x, y) { var n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  var noise = function (x, y) {
+    var a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (hash(a, b) * (1 - u) + hash(a + 1, b) * u) * (1 - v) + (hash(a, b + 1) * (1 - u) + hash(a + 1, b + 1) * u) * v;
+  };
+  var SIZE = { hashemi: [2.4, 2.4], stone: [2, 2], marble: [3.6, 3], granite: [3.6, 3], paving: [2.4, 2.4] };
+  function mips(img) {
+    var out = [], w = 512, c, x;
+    for (var k = 0; k < 7; k++, w >>= 1) {
+      c = document.createElement('canvas'); c.width = c.height = w; x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+      x.drawImage(k ? out.last : img, 0, 0, w, w); out.last = c;
+      var d = x.getImageData(0, 0, w, w).data, f = new Float32Array(w * w * 3);
+      for (var i = 0, j = 0; j < f.length; i += 4) { f[j++] = LUT[d[i]]; f[j++] = LUT[d[i + 1]]; f[j++] = LUT[d[i + 2]]; }
+      out.push({ w: w, d: f });
+    }
+    return out;
+  }
+  var TONES = { white: '#EFECE4', beige: '#DCC9A6', grey: '#A9A8A4', sand: '#C99E6B', terra: '#B26A48' };
+  var TINT = { white: [1.12, 1.12, 1.12], beige: [1, 1, 1], grey: [0.72, 0.75, 0.8], sand: [1.02, 0.86, 0.66], terra: [0.95, 0.66, 0.5] };
+
+  /* ---------- 5. ray tracer ---------- */
+  /* s: { D, cam, tex, sun: left|right|cloud, sky, hor, ground: linear colours from the photo, expo, warm } → draws into a canvas of w × h image pixels at the given scale */
+  function render(s, w, h, scale, slice, done) {
+    var D = s.D, o = D.o, cam = s.cam, B = boxes(D), N = B.length, C = cam.C, f = D.f, L = o.lw, K = o.ld;
+    var W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var sunOn = s.sun !== 'cloud', sd = [s.sun === 'left' ? -0.6 : 0.6, -0.56, 0.57], sl = Math.sqrt(sd[0] * sd[0] + sd[1] * sd[1] + sd[2] * sd[2]); sd = sd.map(function (v) { return v / sl; });
+    var wm = s.warm || 0, sunC = [2.7 + 0.5 * wm, 2.6 - 0.3 * wm, 2.35 - 1.1 * wm], skyC = s.sky.map(function (v, i) { return 0.35 * v + 0.28 + [0, 0.02, 0.05][i]; });
+    if (!sunOn) { sunC = [0, 0, 0]; skyC = skyC.map(function (v) { return v * 1.9; }); }
+    var gr = s.ground, expo = s.expo * 0.62;
+    var tone = lin(TONES[o.tone] || TONES.beige), tint = TINT[o.tone] || TINT.beige, trimC = o.style === 'classic' ? lin('#EDE6D6') : lin(o.tone === 'white' ? '#8A8B8C' : '#EEECE6');
+    var acc = lin('#7A4A2B'), metal = lin('#2B2D31'), wood = lin('#8A5530');
+
+    /* what can shade what: short lists per box */
+    var near = function (a, b, m) { return a[0] - m < b[3] && a[3] + m > b[0] && a[1] - m < b[4] && a[4] + m > b[1] && a[2] - m < b[5] && a[5] + m > b[2]; };
+    var bigs = B.filter(function (b) { return b.big && b.m !== 'plot'; });
+    B.forEach(function (b) {
+      var a = b.a, pl = b.m === 'plot';
+      b.ao = (pl ? bigs : B).filter(function (q) { return q !== b && q.m !== 'plot' && q.m !== 'rail' && q.m !== 'bars' && near(a, q.a, 1.3); });
+      b.sh = !sunOn ? [] : B.filter(function (q) {
+        if (q === b || q.m === 'plot' || q.m === 'rail') return false;
+        /* the caster grown by this box, against the ray from this box's centre to the sun */
+        var t0 = 0, t1 = 1e9;
+        for (var i = 0; i < 3; i++) { var c = (a[i] + a[i + 3]) / 2, r = (a[i + 3] - a[i]) / 2 + 0.25, u = (q.a[i] - r - c) / sd[i], v = (q.a[i + 3] + r - c) / sd[i]; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+        return t0 < t1;
+      });
+      /* screen rectangle */
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, cut = false;
+      for (var k = 0; k < 8; k++) { var p = cam.project(a[k & 1 ? 3 : 0], a[k & 2 ? 4 : 1], a[k & 4 ? 5 : 2]); if (!p) { cut = true; break; } x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      b.r = cut ? [0, 0, W, H] : [Math.floor(x0 * scale) - 1, Math.floor(y0 * scale) - 1, Math.ceil(x1 * scale) + 1, Math.ceil(y1 * scale) + 1];
+      b.t = b.m === 'rail' || b.m === 'balu' || b.m === 'bars';
+    });
+    var ground = { a: [-30, -30, -0.02, 60, 60, 0], ao: bigs.filter(function (b) { return b.a[2] < 0.5; }), sh: sunOn ? bigs : [] };
+    var gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9, reach = D.top * 1.1;
+    [[-reach, -2], [L + reach, -2], [-reach, K + reach], [L + reach, K + reach]].forEach(function (q) { var p = cam.project(q[0], Math.max(q[1], C[1] + 1), 0); if (p) { gx0 = Math.min(gx0, p[0]); gx1 = Math.max(gx1, p[0]); gy0 = Math.min(gy0, p[1]); gy1 = Math.max(gy1, p[1]); } });
+    var rx0 = Math.floor(gx0 * scale), ry0 = Math.floor(gy0 * scale), rx1 = Math.ceil(gx1 * scale), ry1 = Math.ceil(gy1 * scale);
+    B.forEach(function (b) { rx0 = Math.min(rx0, b.r[0]); ry0 = Math.min(ry0, b.r[1]); rx1 = Math.max(rx1, b.r[2]); ry1 = Math.max(ry1, b.r[3]); });
+    rx0 = clamp(rx0, 0, W); rx1 = clamp(rx1, rx0, W); ry0 = clamp(ry0, 0, H); ry1 = clamp(ry1, ry0, H);
+    var RW = rx1 - rx0; if (!RW || ry1 <= ry0) return done(cv);
+
+    var hits = function (q, px, py, pz, dx, dy, dz, far) {
+      var a = q.a, i = 1 / dx, t0 = (a[0] - px) * i, t1 = (a[3] - px) * i, t; if (t0 > t1) { t = t0; t0 = t1; t1 = t; }
+      i = 1 / dy; var u0 = (a[1] - py) * i, u1 = (a[4] - py) * i; if (u0 > u1) { t = u0; u0 = u1; u1 = t; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1; if (t0 > t1) return false;
+      i = 1 / dz; u0 = (a[2] - pz) * i; u1 = (a[5] - pz) * i; if (u0 > u1) { t = u0; u0 = u1; u1 = t; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+      return t0 <= t1 && t1 > 0.001 && t0 < far;
+    };
+    var seed = 1, rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    var sunVis = function (list, x, y, z) {
+      if (!list.length) return 1; var v = 0;
+      for (var k = 0; k < 2; k++) {
+        var dx = sd[0] + (rnd() - 0.5) * 0.045, dy = sd[1] + (rnd() - 0.5) * 0.045, dz = sd[2] + (rnd() - 0.5) * 0.045, ok = 1;
+        for (var j = 0; j < list.length; j++) if (hits(list[j], x, y, z, dx, dy, dz, 1e9)) { ok = list[j].t ? 0.55 : 0; if (!ok) break; }
+        v += ok;
+      }
+      return v / 2;
+    };
+    var occl = function (list, x, y, z, ax, sg, n, far) {
+      if (!list.length) return 1; var v = 0;
+      for (var k = 0; k < n; k++) {
+        var r = Math.sqrt((k + rnd()) / n), a = rnd() * 6.2832, p = r * Math.cos(a) + 1e-5, q = r * Math.sin(a) + 1e-5, m = Math.sqrt(Math.max(0.02, 1 - r * r)) * sg;
+        var dx = ax === 0 ? m : p, dy = ax === 1 ? m : ax === 0 ? p : q, dz = ax === 2 ? m : q, ok = 1;
+        for (var j = 0; j < list.length; j++) if (hits(list[j], x, y, z, dx, dy, dz, far)) { ok = 0; break; }
+        v += ok;
+      }
+      return v / n;
+    };
+    var col = [0, 0, 0];
+    var set = function (c, k) { col[0] = c[0] * k; col[1] = c[1] * k; col[2] = c[2] * k; };
+    var tex = function (name, u, v, px) {
+      var T = s.tex[name]; if (!T) { set(tone, 0.95); return; }
+      var z = SIZE[name], lod = clamp(Math.floor(Math.log2(Math.max(1, px * 512 / z[0])) + 0.2), 0, 6), m = T[lod], n = m.w;
+      var x = Math.floor((u / z[0] - Math.floor(u / z[0])) * n) % n, y = Math.floor((1 - (v / z[1] - Math.floor(v / z[1]))) * n) % n, i = (y * n + x) * 3;
+      col[0] = m.d[i]; col[1] = m.d[i + 1]; col[2] = m.d[i + 2];
+    };
+    var spec = 0; /* how much of the sky the surface mirrors */
+    var glassAt = function (u, v, fw, fh) { /* u, v in metres from the lower left corner of the opening */
+      var nn = Math.max(1, Math.round(fw / 1.1)), p = fw / nn, m = u % p, e = 0.045;
+      if (u < e || v < e || u > fw - e || v > fh - e || (nn > 1 && (m < e / 2 || m > p - e / 2)) || (fh > 2 && v > fh - 0.6 && v < fh - 0.555)) { set(metal, 1); spec = 0; return; }
+      var c = Math.min(u, fw - u) / fw, cur = c < 0.2 ? 0.16 + 0.07 * Math.sin(u * 42) : 0.022;
+      col[0] = cur; col[1] = cur * 0.95; col[2] = cur * 0.86; spec = 1;
+    };
+    var albedo = function (b, ax, sg, x, y, z, px) {
+      var u = ax === 0 ? y : x, v = ax === 2 ? y : z, m = b.m, k;
+      spec = 0;
+      if (m === 'core') {
+        if (ax === 2) return set(tone, 0.5);
+        var side = ax === 1 ? (sg < 0 ? 'F' : 'B') : (sg < 0 ? 'L' : 'R'), q = b.by[side], c = ax === 1 ? x - f.x : y - f.y, zz = z - ZP - b.l * FH;
+        for (k = 0; k < q.length; k++) if (Math.abs(c - q[k].c) <= q[k].w / 2 + 0.3) {
+          var p = q[k], pu = c - p.c + p.w / 2, pv = zz - p.sill;
+          if (p.door) {
+            var leaf = Math.abs(pu - p.w / 2), pan = Math.min(leaf, p.w / 2 - leaf);
+            if (pv > 2.12) { if (pv < 2.18) return set(wood, 0.35); set([0.03, 0.03, 0.03], 1); spec = 1; return; }
+            if (leaf < 0.012 || pan < 0.03) return set(wood, 0.25);
+            if (leaf > 0.05 && leaf < 0.075 && pv > 0.8 && pv < 1.5) { set([0.6, 0.55, 0.45], 1); spec = 0.3; return; }
+            return set(wood, (pan > 0.13 && (pv % 0.7) > 0.12 ? 0.62 : 0.45) + 0.12 * noise(pu * 60, pv * 3));
+          }
+          return glassAt(pu, pv, p.w, p.head - p.sill);
+        }
+        return set([0.02, 0.02, 0.02], 1);
+      }
+      if (ax === 2 && m !== 'plot' && m !== 'hedge' && m !== 'wood') return set(m === 'metal' ? metal : trimC, 0.8);
+      switch (m) {
+        case 'hashemi': case 'stone': case 'marble': tex(m, u, v, px); col[0] *= tint[0]; col[1] *= tint[1]; col[2] *= tint[2]; if (m === 'marble') spec = 0.12; return;
+        case 'graffiti': k = 0.72 + 0.36 * noise(u * 70, v * 9) * (px < 0.03 ? 1 : 0.6); k *= 0.96 + 0.08 * noise(u, v); return set(tone, k);
+        case 'cladding': var cu = u % 1.5, cw = v % 1.03, j = Math.max(0.012, px * 0.7); if (cu < j || cw < j) return set(tone, 0.22); set(tone, 0.92 + 0.08 * hash(Math.floor(u / 1.5), Math.floor(v / 1.03))); spec = 0.22; return;
+        case 'glass': var gu = u % 1.2, gv = (v - ZP) % FH; if (gu < 0.06 || gv < 0.07 || Math.abs(gv - 0.85) < 0.03) return set(metal, 1.2); set(gv < 0.85 ? [0.05, 0.07, 0.09] : [0.025, 0.035, 0.045], 1); spec = 1.25; return;
+        case 'accent': k = 0.75 + 0.2 * hash(Math.floor(v / 0.18), 3) + 0.18 * noise(u * 5, Math.floor(v / 0.18) * 7 + v * 30); if (v % 0.18 < 0.012) k = 0.2; return set(acc, k * 1.35);
+        case 'wood': return set(wood, 0.8 + 0.3 * noise(u * 9, v * 9));
+        case 'trim': return set(trimC, 0.94 + 0.08 * noise(u * 1.3, v * 1.3));
+        case 'metal': set(metal, 1); spec = 0.1; return;
+        case 'balu': return set(trimC, 0.95);
+        case 'bars': return set(metal, 0.9);
+        case 'base': case 'step': tex('granite', u, v, px); return;
+        case 'hedge': k = 0.35 + 0.9 * noise(u * 14, v * 14 + x) * noise(u * 31 + 9, v * 31 + y); return set([0.085, 0.16, 0.04], k * 1.9);
+        case 'plot':
+          var path = x > b.gx0 && x < b.gx1 && y < f.y + 0.1;
+          if (b.grass && !path && (y < f.y - 0.6 || x < f.x - 0.8 || x > f.x + f.w + 0.8 || y > f.y + f.d + 0.6)) { k = 0.6 + 0.5 * noise(x * 1.5, y * 1.5) * 0.7 + 0.55 * (hash(x * 60, y * 60) - 0.3) * (px < 0.05 ? 1 : 0.4); return set([0.17, 0.23, 0.075], k); }
+          tex('paving', x, y, px); k = (col[0] + col[1] + col[2]) / 3; col[0] = k * 2.1; col[1] = k * 1.98; col[2] = k * 1.8; return;
+      }
+      /* painted render */
+      k = 0.93 + 0.09 * noise(u * 0.8, v * 0.8) + 0.03 * noise(u * 25, v * 25);
+      if (z < ZP + 0.5) k *= 0.93; return set(tone, k);
+    };
+    var skyAt = function (x, y, z) {
+      if (z < 0) { var g = Math.min(1, -z * 3); return [0, 1, 2].map(function (i) { return s.hor[i] * (1 - g) + gr[i] * 0.8 * g; }); }
+      var t = Math.pow(z, 0.55), cl = noise(x / (z + 0.25) * 1.6 + 7, y / (z + 0.25) * 1.6) * 0.35 * (1 - t);
+      return [0, 1, 2].map(function (i) { return s.hor[i] * (1 - t) + s.sky[i] * t + cl * 0.6; });
+    };
+
+    var img = ctx.createImageData(RW, 1), out = img.data, y = ry0, tz = new Float64Array(RW * 4), who = new Int32Array(RW * 4), rz = new Float64Array(RW * 4), inv = 1 / scale;
+    var F1 = cam.f, ex = cam.ex, ey = cam.ey, pa = inv / 2 / F1; /* metres per sub-pixel at 1 m */
+    var OFF = [[0.13, 0.38], [0.63, 0.13], [0.38, 0.87], [0.87, 0.62]];
+    var see = function (b, X, Z, zz) { /* holes in balustrades and fence bars */
+      if (!b.t || b.m === 'rail') return true;
+      var a = b.a, u = a[3] - a[0] > a[4] - a[1] ? X : Z;
+      if (b.m === 'balu') { var k = (zz - a[2]) / (a[5] - a[2]), hw = 0.035 + 0.03 * Math.sin(k * 9); return k < 0.07 || Math.abs((u - Math.floor(u / 0.17) * 0.17) - 0.085) < hw; }
+      return zz > a[5] - 0.05 || zz < a[2] + 0.12 && zz > a[2] + 0.07 || (u - Math.floor(u / 0.12) * 0.12) < 0.03;
+    };
+    function row() {
+      var r = y - 0, list = [], k, i, q, b;
+      for (i = 0; i < N; i++) if (B[i].r[1] <= r && B[i].r[3] >= r) list.push(i);
+      for (q = 0; q < 4; q++) {
+        var v = (r + OFF[q][1]) * inv, dz0 = -(v - cam.yh) / F1;
+        for (i = q; i < RW * 4; i += 4) { tz[i] = 1e9; who[i] = -1; rz[i] = 1e9; }
+        for (k = 0; k < list.length; k++) {
+          b = B[list[k]]; var a = b.a, xa = Math.max(rx0, b.r[0]), xb = Math.min(rx1 - 1, b.r[2]), c0 = a[0] - C[0], c3 = a[3] - C[0], c1 = a[1] - C[1], c4 = a[4] - C[1], iz = 1 / dz0, za = (a[2] - C[2]) * iz, zb = (a[5] - C[2]) * iz, t;
+          if (za > zb) { t = za; za = zb; zb = t; }
+          for (var x = xa; x <= xb; x++) {
+            var cu = ((x + OFF[q][0]) * inv - cam.cx) / F1, dx = cu * ex[0] + ex[1], dy = cu * ey[0] + ey[1], ix = 1 / dx, iy = 1 / dy;
+            var t0 = c0 * ix, t1 = c3 * ix; if (t0 > t1) { t = t0; t0 = t1; t1 = t; }
+            var u0 = c1 * iy, u1 = c4 * iy; if (u0 > u1) { t = u0; u0 = u1; u1 = t; }
+            if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1; if (za > t0) t0 = za; if (zb < t1) t1 = zb;
+            if (t0 > t1 || t0 < 0.05) continue;
+            var id = (x - rx0) * 4 + q;
+            if (t0 >= tz[id]) continue;
+            if (b.t) {
+              if (b.m === 'rail') { if (t0 < rz[id]) rz[id] = t0; continue; }
+              if (!see(b, C[0] + dx * t0, C[1] + dy * t0, C[2] + dz0 * t0)) { /* look at the far side of the hole */ if (!see(b, C[0] + dx * t1, C[1] + dy * t1, C[2] + dz0 * t1) || t1 - t0 > 0.4) continue; }
+            }
+            tz[id] = t0; who[id] = list[k];
+          }
+        }
+      }
+      for (x = 0; x < RW; x++) {
+        var R = 0, G = 0, Bl = 0, A = 0;
+        for (q = 0; q < 4; q++) {
+          i = x * 4 + q; var uu = ((x + rx0 + OFF[q][0]) * inv - cam.cx) / F1, wz = -((r + OFF[q][1]) * inv - cam.yh) / F1, wx = uu * ex[0] + ex[1], wy = uu * ey[0] + ey[1], T0 = tz[i], ax, sg, X, Y, Z;
+          seed = (Math.imul(x + rx0, 73856093) ^ Math.imul(r, 19349663) ^ Math.imul(q, 83492791)) >>> 0; rnd();
+          if (who[i] < 0) {
+            if (wz >= 0) continue;
+            T0 = -C[2] / wz; X = C[0] + wx * T0; Y = C[1] + wy * T0;
+            var off = Math.max(-X, X - L, -Y, Y - K, 0); if (off > reach) continue;
+            var fade = 1 - off / reach, sv = sunOn ? sunVis(ground.sh, X, Y, 0.01) : 1, oc = off < 2 ? occl(ground.ao, X, Y, 0.01, 2, 1, 3, 2) : 1;
+            A += ((1 - sv) * 0.52 + (1 - oc) * 0.35) * fade; continue;
+          }
+          b = B[who[i]]; X = C[0] + wx * T0; Y = C[1] + wy * T0; Z = C[2] + wz * T0;
+          var e = b.a, m0 = Math.min(Math.abs(X - e[0]), Math.abs(X - e[3])), m1 = Math.min(Math.abs(Y - e[1]), Math.abs(Y - e[4])), m2 = Math.min(Math.abs(Z - e[2]), Math.abs(Z - e[5]));
+          if (m0 < m1 && m0 < m2) { ax = 0; sg = wx > 0 ? -1 : 1; } else if (m1 < m2) { ax = 1; sg = wy > 0 ? -1 : 1; } else { ax = 2; sg = wz > 0 ? -1 : 1; }
+          albedo(b, ax, sg, X, Y, Z, T0 * pa * 2);
+          var cr = col[0], cg = col[1], cb = col[2], sp = spec, nd = sd[ax] * sg, sx = X + (ax === 0 ? sg * 0.004 : 0), sy = Y + (ax === 1 ? sg * 0.004 : 0), sz = Z + (ax === 2 ? sg * 0.004 : 0);
+          var sun = nd > 0 && sunOn ? nd * sunVis(b.sh, sx, sy, sz) : 0, ao = 0.25 + 0.75 * occl(b.ao, sx, sy, sz, ax, sg, 4, 1.3), up = ax === 2 ? (sg > 0 ? 1 : 0) : 0.5;
+          var am = ao * up, bo = ao * (1 - up) * (sunOn ? 1.15 : 0.7);
+          cr *= sun * sunC[0] + am * skyC[0] * 1.25 + bo * (gr[0] * 0.9 + 0.12); cg *= sun * sunC[1] + am * skyC[1] * 1.25 + bo * (gr[1] * 0.9 + 0.12); cb *= sun * sunC[2] + am * skyC[2] * 1.25 + bo * (gr[2] * 0.9 + 0.12);
+          if (sp) {
+            var len = 1 / Math.sqrt(wx * wx + wy * wy + wz * wz), co = Math.abs(ax === 0 ? wx : ax === 1 ? wy : wz) * len, fr = Math.min(1, sp * (0.34 + 0.66 * Math.pow(1 - co, 3)));
+            var sk = skyAt((ax === 0 ? -wx : wx) * len, (ax === 1 ? -wy : wy) * len, (ax === 2 ? -wz : wz) * len + 0.02 * (noise(X * 2 + Y * 2, Z * 2) - 0.5)); fr *= 0.45 + 0.55 * ao;
+            cr = cr * (1 - fr) + sk[0] * fr * 1.25; cg = cg * (1 - fr) + sk[1] * fr * 1.25; cb = cb * (1 - fr) + sk[2] * fr * 1.25;
+          }
+          cr *= expo; cg *= expo; cb *= expo;
+          if (rz[i] < T0) { cr = cr * 0.74 + s.hor[0] * 0.13 * s.expo; cg = cg * 0.78 + s.hor[1] * 0.14 * s.expo; cb = cb * 0.78 + s.hor[2] * 0.15 * s.expo; }
+          R += cr < 0.8 ? cr : 0.8 + 0.2 * (1 - Math.exp(-(cr - 0.8) * 5)); G += cg < 0.8 ? cg : 0.8 + 0.2 * (1 - Math.exp(-(cg - 0.8) * 5)); Bl += cb < 0.8 ? cb : 0.8 + 0.2 * (1 - Math.exp(-(cb - 0.8) * 5)); A += 1;
+        }
+        i = x * 4;
+        if (!A) { out[i + 3] = 0; continue; }
+        out[i] = OUT[Math.min(4096, R / A * 4096) | 0]; out[i + 1] = OUT[Math.min(4096, G / A * 4096) | 0]; out[i + 2] = OUT[Math.min(4096, Bl / A * 4096) | 0]; out[i + 3] = A * 63.75;
+      }
+      ctx.putImageData(img, rx0, r);
+    }
+    var stop = false;
+    (function go() {
+      if (stop) return;
+      var t = Date.now() + slice;
+      while (y < ry1) { row(); y++; if (slice && Date.now() > t) { setTimeout(go, 0); return; } }
+      done(cv);
+    })();
+    return function () { stop = true; };
+  }
+
+  window.LandDraw = { FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
+})();
