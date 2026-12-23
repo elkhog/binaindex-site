@@ -305,6 +305,11 @@ def site():
     Y = -6.2; box('sand', -8.6, Y, -.2, 8.6, 30, 0); box('soil', -40, Y, -.2, -8.6, 30, 0); box('soil', 8.6, Y, -.2, 40, 30, 0); box('paver', -60, Y - 2.4, -.2, 60, Y, .02)
     for i in range(120): box('curb' if i % 2 else 'curbb', -60 + i + .006, Y - 2.6, -.2, -60 + i + .994, Y - 2.4, .03)
     box('asphalt', -60, Y - 14, -.35, 60, Y - 2.6, -.13)
+    if STAGE == 'empty': # the bare plot, set out with stakes and string (card of the land calculator)
+        P = [(-7.6, -5.4), (7.6, -5.4), (7.6, 12), (-7.6, 12)]
+        for x, y in P + [(0, -5.4), (-7.6, 3), (7.6, 3)]: box('ply', x - .035, y - .035, 0, x + .035, y + .035, .75)
+        for (a, b), (c, d) in zip(P, P[1:] + P[:1]): box('trim', a - .008, b - .008, .6, c + .008, d + .008, .616)
+        return
     pile('sand', -5.2, -4.0, 1.7, 1.05); pile('gravel', 6.6, -4.3, 1.4, .8); stack(2.0, -4.6, 6, 4, 11); stack(3.9, -4.4, 4, 4, 7)
     for i in range(9): box('ply', -2.4 + R.uniform(-.1, .1), -4.9 + i * .13, .0, 1.2, -4.8 + i * .13, .06 + .05 * (i % 3))
 BLOCK = os.environ.get('BLOCK') # a block of flats that the chosen finish covers from end to end (facade calculator)
@@ -406,7 +411,7 @@ if STAGE or BLOCK:
     M['concrete'] = pbr('concrete', 'brushed_concrete_2', 2.2, (1.6, 1.65, 1.75), .004, 1, vary=.16, streak=.7, sat=.5); M['rust'] = plain('rust', (.13, .06, .035), .8, .3, bev=0)
     M['ply'] = pbr('ply', 'european_walnut_veneer_04', 1.0, (.95, .85, .62), .002, 1, vary=.3, bev=.003); M['sand'] = pbr('sand', 'clay_plaster', 1.3, (2.9, 2.9, 2.9), .02, 1.4, vary=.12, sat=.75, bev=0); M['gravel'] = pbr('gravel', 'clean_asphalt', .8, (3, 2.8, 2.5), .06, 1, vary=.2, bev=0)
     if BLOCK: M['main'] = {'bare': M['brick'], 'plaster': pbr('mortar', 'plastered_wall_04', 3, (1.5, 1.47, 1.4), .002, 1.2, vary=.1, streak=.85, sat=.2)}.get(FIN, M['main']); block(); pavement()
-    else: raw(); site()
+    else: STAGE == 'empty' or raw(); site()
 else: house(); garden()
 neighbour(-24.5, .5, 12.5, 14, 3, 'render2', 1); neighbour(12.5, 1.2, 13, 13, 3, 'render3', 2); neighbour(-13, 24, 13, 12, 4, 'render3', 5); neighbour(3.5, 25, 15, 12, 4, 'render2', 6); neighbour(-40, 4, 13, 14, 4, 'render3', 7); neighbour(29, 2, 14, 13, 4, 'render2', 8)
 for k, (v, f) in geo.items():
@@ -430,6 +435,7 @@ if BLOCK and FIN not in ('bare', 'plaster'):
     sh = lib('shrub_02', lambda n: n.endswith('LOD0')); s4 = lib('shrub_04', lambda n: n.endswith('LOD0')); s3 = lib('shrub_03', lambda n: n.endswith('LOD0'))
     for x0 in (-5.4, 5.4):
         for i in range(9): put(R.choice(sh), x0 - 1.4 + i * .35, -2.15 + R.uniform(-.12, .12), .45, R.uniform(.55, .8)); put(R.choice(s4), x0 - 1.4 + i * .35, -2.4, .5, R.uniform(1.2, 1.8))
+elif STAGE == 'empty': lawn(-8.4, 8.4, -6.0, 13, 900)
 elif not STAGE and not BLOCK:
     sh = lib('shrub_02', lambda n: n.endswith('LOD0')); s4 = lib('shrub_04', lambda n: n.endswith('LOD0')); s3 = lib('shrub_03', lambda n: n.endswith('LOD0'))
     lawn(1.45, 8.2, -6.0, -1.0, 9000); lawn(-4.1, -2.0, -6.0, -1.2, 2800); lawn(6.8, 8.2, -1, 6, 1500)
