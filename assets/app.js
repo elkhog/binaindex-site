@@ -662,6 +662,16 @@
     $('[data-blog-chips]').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { bc = b.getAttribute('data-k'); renderBlog(); } });
     renderBlog();
   }
+  /* Gulf blog pages (static cards): category chips filter the .pcard grid */
+  var gblog = $('[data-gblog]'), gchips = $('[data-gblog-chips]');
+  if (gblog && gchips) {
+    gchips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      $$('[data-k]', gchips).forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $$('.pcard', gblog).forEach(function (c) { c.style.display = (k === 'all' || c.getAttribute('data-k') === k) ? '' : 'none'; });
+    });
+  }
   $$('[data-latest]').forEach(function (el) {
     var only = el.getAttribute('data-only'), not = el.getAttribute('data-not');
     el.innerHTML = S.posts.filter(function (p) { return (!only || p.k === only) && p.slug !== not; }).slice(0, Number(el.getAttribute('data-latest')) || 3).map(postCard).join('');
