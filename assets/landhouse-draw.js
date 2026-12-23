@@ -97,18 +97,18 @@
     var o = D.o, f = D.f, B = [], X = ox + f.x, Y = f.y, W = f.w, d = f.d, modern = o.style === 'modern', her = o.style === 'heritage', n = o.floors;
     var main = o.mat, side = o.side || (f.open ? o.mat : 'paint'), trim = 'trim';
     var box = function (x0, y0, z0, x1, y1, z1, m, more) { var b = { a: [X + x0, Y + y0, z0, X + x1, Y + y1, z1], m: m, h: D, ox: ox }; for (var i in more || {}) b[i] = more[i]; B.push(b); return b; };
-    var stair = D.floors[0].rooms.filter(function (r) { return r.k === 'stair'; })[0], sx0 = stair.x0, sx1 = stair.x1;
+    var stair = D.floors[0].rooms.filter(function (r) { return r.k === 'stair'; })[0], sx0 = stair ? stair.x0 : 0, sx1 = stair ? stair.x1 : 0, ent = D.ent || { x0: sx0, x1: sx1, c: (sx0 + sx1) / 2 }, ax0 = Math.max(0, ent.x0), ax1 = Math.min(W, ent.x1), gar = D.floors[0].op.filter(function (p) { return p.gar; })[0];
     box(-0.04, -0.04, 0, W + 0.04, d + 0.04, ZP, 'base');
     var wall = function (s, l, z, ops) {
       var len = s === 'F' || s === 'B' ? W : d, t0 = s === 'F' || s === 'B' ? 0 : T, end = len - t0, m = s === 'F' ? main : side;
       var seg = function (a, b, z0, z1) {
         if (b - a < 0.01 || z1 - z0 < 0.01) return;
         var mm = m;
-        if (s === 'F' && modern && o.accent && a >= sx0 - 0.01 && b <= sx1 + 0.01) mm = 'accent';
+        if (s === 'F' && modern && o.accent && a >= ax0 - 0.01 && b <= ax1 + 0.01) mm = 'accent';
         if (s === 'F') box(a, 0, z0, b, T, z1, mm); else if (s === 'B') box(a, d - T, z0, b, d, z1, mm);
         else if (s === 'L') box(0, a, z0, T, b, z1, mm); else box(W - T, a, z0, W, b, z1, mm);
       };
-      ops = ops.slice(); if (s === 'F' && modern && o.accent) { ops.push({ cut: sx0 }); ops.push({ cut: sx1 }); }
+      ops = ops.slice(); if (s === 'F' && modern && o.accent) { [ax0, ax1].forEach(function (c) { if (!ops.some(function (p) { return p.w && Math.abs(p.c - c) < p.w / 2; })) ops.push({ cut: c }); }); }
       ops.sort(function (p, q) { return (p.cut != null ? p.cut : p.c) - (q.cut != null ? q.cut : q.c); });
       var x = t0;
       ops.forEach(function (p) {
@@ -128,7 +128,7 @@
         else if (!her) { box(-0.12, -0.12, z - 0.1, W + 0.12, d + 0.12, z + 0.05, trim, { big: 1 }); box(-0.06, -0.06, z - 0.22, W + 0.06, d + 0.06, z - 0.1, trim); }
       }
       by.F.concat(f.open ? by.L.concat(by.R) : []).forEach(function (p) {
-        if (p.door || p.w < 0.9) return;
+        if (p.door || p.gar || p.w < 0.9) return;
         var a = p.c - p.w / 2, b = p.c + p.w / 2, z0 = z + p.sill, z1 = z + p.head, pr = modern ? 0.2 : 0.07, t = modern ? 0.08 : her ? 0.1 : 0.16;
         var fr = function (a, b, z0, z1) {
           var trim = her ? 'wood' : 'trim';
@@ -164,7 +164,7 @@
       teeth(W, function (a, b, z0, z1) { box(a, 0, z0, b, 0.16, z1, side); });
       if (f.open) { teeth(d, function (a, b, z0, z1) { box(0, a, z0, 0.16, b, z1, side); }); teeth(d, function (a, b, z0, z1) { box(W - 0.16, a, z0, W, b, z1, side); }); }
     }
-    if (her && o.cc !== 'sa') { /* the stair room becomes a wind tower, as in the old Gulf ports */
+    if (!stair) { /* one floor: flat roof */ } else if (her && o.cc !== 'sa') { /* the stair room becomes a wind tower, as in the old Gulf ports */
       var tq = Math.min(sx1 - sx0 - 0.1, stair.y1 - stair.y0, 2.8);
       box(sx0 + 0.1, stair.y0, H + 0.16, sx0 + 0.1 + tq, stair.y0 + tq, H + 4.6, 'wind', { big: 1 }); box(sx0, stair.y0 - 0.1, H + 4.6, sx0 + 0.2 + tq, stair.y0 + tq + 0.1, H + 4.75, trim);
       [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (q) { box(sx0 + 0.1 + q[0] * (tq - 0.35), stair.y0 + q[1] * (tq - 0.35), H + 4.75, sx0 + 0.45 + q[0] * (tq - 0.35), stair.y0 + 0.35 + q[1] * (tq - 0.35), H + 5.15, side); });
@@ -172,21 +172,21 @@
       box(sx0 + 0.1, stair.y0, H + 0.16, sx1, stair.y1, H + 2.75, her ? side : 'paint', { big: 1 });
       box(sx0 - 0.1, stair.y0 - 0.2, H + 2.75, sx1 + 0.2, stair.y1 + 0.2, H + 2.9, trim, { big: 1 });
     }
-    if (modern && f.open && W - sx1 > 4) {
+    if (modern && f.open && stair && W - sx1 > 4) {
       var p0 = sx1 + 0.8, p1 = Math.min(W - 0.6, p0 + 4.6), q0 = 0.7, q1 = 4;
       [[p0, q0], [p1 - 0.14, q0], [p0, q1 - 0.14], [p1 - 0.14, q1 - 0.14]].forEach(function (q) { box(q[0], q[1], H + 0.16, q[0] + 0.14, q[1] + 0.14, H + 2.5, 'wood'); });
       box(p0 - 0.2, q0, H + 2.5, p1 + 0.2, q0 + 0.12, H + 2.68, 'wood'); box(p0 - 0.2, q1 - 0.12, H + 2.5, p1 + 0.2, q1, H + 2.68, 'wood');
       for (var g = p0; g < p1; g += 0.42) box(g, q0 - 0.3, H + 2.68, g + 0.07, q1 + 0.3, H + 2.82, 'wood');
     }
     /* entrance */
-    var dc = (sx0 + sx1) / 2, st = Math.min(f.front, 1.1);
+    var dc = ent.c, st = Math.min(f.front, 1.1);
     if (n > 0) box(dc - 1.15, -Math.min(1.1, st + 0.2), ZP + 2.72, dc + 1.15, 0, ZP + 2.9, modern ? 'metal' : her ? 'wood' : trim, { big: 1 });
     if (st > 0.3) for (var s = 0; s < 3; s++) box(dc - 1.05 - s * 0.12, -st * (s + 1) / 3, 0, dc + 1.05 + s * 0.12, -st * s / 3, ZP - s * 0.15, 'step');
     /* plot */
     var P = function (x0, y0, z0, x1, y1, z1, m, more) { return box(x0 - f.x, y0 - Y, z0, x1 - f.x, y1 - Y, z1, m, more); };
     var L = o.lw, K = o.ld, gx0 = f.x + dc - 1.05, gx1 = f.x + dc + 1.05;
     P(0, 0, -0.02, L, K, 0.03, 'plot', { grass: f.open, gx0: ox + gx0 - 0.1, gx1: ox + gx1 + 0.1 });
-    if (f.open && f.front >= 1.2) {
+    if (o.bare) { /* elevations: no fence and no hedge in front of the house */ } else if (f.open && f.front >= 1.2) {
       var fence = function (x0, y0, x1, y1) {
         P(x0, y0, 0, x1, y1, 0.7, main === 'cladding' || main === 'glass' ? 'paint' : main, { big: 1 }); P(x0 - 0.03, y0 - 0.03, 0.7, x1 + 0.03, y1 + 0.03, 0.77, trim);
         var c = x1 - x0 > y1 - y0; P(c ? x0 : x0 + 0.08, c ? y0 + 0.08 : y0, 0.77, c ? x1 : x0 + 0.12, c ? y0 + 0.12 : y1, 1.5, 'bars');
@@ -198,14 +198,16 @@
         };
         if (o.lived) { P(gx0, 0.02, 0.05, gx1, 0.12, 2.15, 'gate', { big: 1 }); }
       }
-      fence(0, 0, gx0 - 0.2, 0.2); fence(gx1 + 0.2, 0, L, 0.2); fence(0, 0.2, 0.2, K); fence(L - 0.2, 0.2, L, K);
+      var gaps = [[gx0 - 0.2, gx1 + 0.2]], at = 0; if (gar) gaps.push([f.x + gar.c - 1.7, f.x + gar.c + 1.7]); gaps.sort(function (p, q) { return p[0] - q[0]; }).concat([[L, L]]).forEach(function (g) { if (g[0] > at + 0.05) fence(at, 0, g[0], 0.2); at = Math.max(at, g[1]); });
+      if (gar) P(f.x + gar.c - 1.65, 0.05, 0.05, f.x + gar.c + 1.65, 0.1, 1.45, 'slats');
+      fence(0, 0.2, 0.2, K); fence(L - 0.2, 0.2, L, K);
       [gx0 - 0.4, gx1].forEach(function (x) { var ph = o.cc ? 2.45 : 1.8; P(x, -0.05, 0, x + 0.4, 0.35, ph, main === 'glass' ? 'paint' : main, { big: 1 }); P(x - 0.05, -0.1, ph, x + 0.45, 0.4, ph + 0.1, trim); });
-      P(0.4, 0.35, 0, gx0 - 0.6, 0.85, 0.95, 'hedge', { big: 1 }); P(gx1 + 0.6, 0.35, 0, L - 0.4, 0.85, 0.95, 'hedge', { big: 1 });
+      at = 0.4; gaps.concat([[L - 0.2, L]]).forEach(function (g) { if (g[0] - 0.4 > at + 0.3) P(at, 0.35, 0, g[0] - 0.4, 0.85, 0.95, 'hedge', { big: 1 }); at = Math.max(at, g[1] + 0.4); });
     } else if (f.front > 1) {
       if (gx0 > 1) P(0.1, f.front - 0.6, 0, gx0 - 0.5, f.front - 0.05, 0.55, 'hedge', { big: 1 });
       if (L - gx1 > 1) P(gx1 + 0.5, f.front - 0.6, 0, L - 0.1, f.front - 0.05, 0.55, 'hedge', { big: 1 });
     }
-    if (o.lived) { /* neighbours: air conditioners and a water tank, so that they look lived in */
+    if (o.lived && stair) { /* neighbours: air conditioners and a water tank, so that they look lived in */
       if (!o.cc) D.floors.forEach(function (F, l) { F.op.forEach(function (p, i) { if (p.door || p.w < 1.2 || hash(i + l * 7, D.H * 10) < 0.45) return; var z = ZP + l * FH + Math.max(0.3, p.sill - 0.62), u = p.c + (p.sill < 0.1 ? p.w / 2 + 0.5 : -0.4); if (p.s === 'F') box(u, -0.36, z, u + 0.82, -0.02, z + 0.56, 'ac'); else if (p.s === 'R' && f.open) box(W + 0.02, u, z, W + 0.36, u + 0.82, z + 0.56, 'ac'); }); });
       if (!(her && o.cc !== 'sa')) box(sx0 + 0.6, stair.y0 + 0.4, H + 2.9, sx0 + 1.7, stair.y0 + 1.5, H + 4.1, 'tank');
     }
@@ -219,8 +221,12 @@
   function camera(c, lw) {
     var g = function (p) { var Z = c.f / Math.max(2, p[1] - c.yh); return [(p[0] - c.cx) / c.f * Z, Z]; };
     var a = g(c.p1), b = g(c.p2), dx = b[0] - a[0], dz = b[1] - a[1], h = lw / Math.sqrt(dx * dx + dz * dz);
-    var ex = [dx * h / lw, dz * h / lw], ey = [-ex[1], ex[0]], P = [a[0] * h, a[1] * h];
-    var cam = { h: h, f: c.f, cx: c.cx, yh: c.yh, ex: ex, ey: ey, P: P };
+    var ex = [dx * h / lw, dz * h / lw], P = [a[0] * h, a[1] * h];
+    return view(ex, P, h, c);
+  }
+  /* ex: direction of the street in the picture plane (right, away), P: the plot's corner seen from the camera, h: height of the eye */
+  function view(ex, P, h, c) {
+    var ey = [-ex[1], ex[0]], cam = { h: h, f: c.f, cx: c.cx, yh: c.yh, ex: ex, ey: ey, P: P };
     cam.C = [-(P[0] * ex[0] + P[1] * ex[1]), -(P[0] * ey[0] + P[1] * ey[1]), h];
     cam.project = function (x, y, z) {
       var X = P[0] + x * ex[0] + y * ey[0], Z = P[1] + x * ex[1] + y * ey[1];
@@ -352,6 +358,7 @@
         var side = ax === 1 ? (sg < 0 ? 'F' : 'B') : (sg < 0 ? 'L' : 'R'), q = b.by[side], c = ax === 1 ? x - hx : y - f.y, zz = z - ZP - b.l * FH;
         for (k = 0; k < q.length; k++) if (Math.abs(c - q[k].c) <= q[k].w / 2 + 0.3) {
           var p = q[k], pu = c - p.c + p.w / 2, pv = zz - p.sill;
+          if (p.gar) { set([0.42, 0.43, 0.44], pv % 0.42 < 0.03 ? 0.45 : 0.95); spec = 0.06; return; }
           if (p.door) {
             var leaf = Math.abs(pu - p.w / 2), pan = Math.min(leaf, p.w / 2 - leaf);
             if (pv > 2.12) { if (pv < 2.18) return set(wood, 0.35); set([0.03, 0.03, 0.03], 1); spec = 1; return; }
@@ -491,7 +498,7 @@
   }
 
   /* ---------- 6. the house in a street with neighbours ---------- */
-  function street(D) {
+  function streetOf(D) {
     var o = D.o, cc = o.cc, villa = o.type === 'villa', n = o.floors, near = [], more = [], L = o.lw, K = o.ld;
     var add = function (w, side, x, v) {
       var p = { lw: w, ld: K, floors: clamp(v.floors, 1, 8), type: villa ? 'villa' : 'flat', cover: villa ? 0.55 : 0.68, style: v.style, mat: v.mat, tone: v.tone, accent: !!v.accent, lived: true, cc: cc, side: villa ? null : v.side || (cc ? 'paint' : 'rawbrick') }, H = design(p);
@@ -567,5 +574,97 @@
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(cv, x0, y0, W / K, H / K);
   }
 
-  window.LandDraw = { street: street, palm: palm, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
+  /* ---------- 7. pictures, the street view and the elevation: shared by calculator-land and calculator-plan ---------- */
+  function kit(url) {
+    var tex = {}, pics = {}, img = {}, car = null, date = null, K = { tex: tex, pics: pics }, street = { pic: null, D: null, stop: null };
+    var load = K.load = function (src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); };
+    var need = K.need = function (n) { if (!img[n]) img[n] = load(url('facade3d/' + n + '.webp')).then(function (i) { if (!/^(tree|sky)/.test(n)) tex[n] = mips(i); pics[n] = i; return i; }, function () { img[n] = null; return null; }); return img[n]; };
+    var ready = K.ready = function (o, street) { var l = ['granite', 'paving', 'treeB']; if (street) l.push('brick', 'asphalt', 'stone', 'hashemi', 'car', 'treeA'); if (['hashemi', 'stone', 'marble'].indexOf(o.mat) > -1) l.push(o.mat); return Promise.all(l.map(need)); };
+    var carMesh = function () { if (!car) car = (window.LAND_CAR ? Promise.resolve(window.LAND_CAR()) : fetch(url('facade3d/car.bin')).then(function (r) { return r.arrayBuffer(); })).then(mesh).catch(function () { return null; }); return car; };
+    var tree1 = function () { return date || (date = palm()); };
+    function plant(x, c, ti, px, py, height, l, stem) {
+      var p = ti && c.project(px, py, 0); if (!p) return;
+      var h = height * p[2], w = h * ti.width / ti.height, t = document.createElement('canvas'), k = Math.min(1, 900 / w); t.width = Math.max(1, w * k); t.height = Math.max(1, h * k);
+      var g = t.getContext('2d'); g.drawImage(ti, 0, 0, t.width, t.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,14,6,' + clamp(0.75 - l.expo * 0.7, 0, 0.45) + ')'; g.fillRect(0, 0, t.width, t.height);
+      x.save(); x.fillStyle = 'rgba(0,0,0,.10)'; for (var i = 1; i < 5; i++) { x.beginPath(); x.ellipse(p[0], p[1], p[2] * 0.42 * i, Math.max(1, p[2] * 0.1 * i * Math.min(1, c.h / 3)), 0, 0, 7); x.fill(); } x.restore();
+      x.drawImage(t, p[0] - w * stem, p[1] - h * 0.985, w, h);
+    }
+    /* on the pavement, at the end of the plot that hides the least of the house */
+    K.tree = function (x, D, c, l) { var ti = pics.treeB, o = D.o, q = c.C[0] > o.lw / 2 + 1 ? -1.6 : o.lw + 1.6; if (o.lw >= 8) o.cc ? plant(x, c, tree1(), q, -1.2, 6.2, l, 0.5) : plant(x, c, ti, q, -1.2, 4.3, l, 0.27); };
+    var DAY = { sky: lin('#7FA9D6'), hor: lin('#DCE6EE'), ground: lin('#B9AE9C'), warm: 0.1, expo: 1.05 };
+    /* straight from the front, or from the left with side = true → { c: canvas, s: pixels per metre, yb: ground line, x0: left end of the plot } */
+    K.elevation = function (D, W, H, side) {
+      var o = D.o, len = side ? o.ld : o.lw, s = Math.min((W - 60) / (len + 1), (H - 40) / (D.top + 2.4)), yb = H - 24, x0 = (W - len * s) / 2, h = D.top / 2, yh = yb - h * s, f = s * 400, cam;
+      cam = side ? view([0, 1], [(x0 + len * s - W / 2) / s, 400], h, { f: f, cx: W / 2, yh: yh }) : camera({ p1: [x0, yb], p2: [x0 + o.lw * s, yb], yh: yh, f: f, cx: W / 2 }, o.lw);
+      return ready(o).then(function () { return new Promise(function (ok) {
+        render(Object.assign({ D: D, cam: cam, tex: tex, sun: o.sun }, DAY), W, H, 1, 20, function (a) { var k = document.createElement('canvas'); k.width = W; k.height = H; var x = k.getContext('2d'); x.fillStyle = '#EEF2F5'; x.fillRect(0, 0, W, yb); x.fillStyle = '#CFCAC0'; x.fillRect(0, yb, W, H - yb); x.drawImage(a, 0, 0); ok({ c: k, s: s, yb: yb, x0: x0 }); });
+      }); });
+    };
+    K.stop = function () { if (street.stop) { street.stop(); street.stop = null; } };
+    /* the house in its street (Egyptian, or Gulf when o.cc is set): neighbours, blocks behind, parked cars, real sky and trees */
+    K.street = function (D, W) {
+      if (street.pic && street.D === D) return Promise.resolve(street.pic); K.stop();
+      var o = D.o, H = Math.round(W * 0.62), a = -0.3, villa = o.type === 'villa', size = Math.max(o.lw * (villa ? 1.5 : 1.7), D.top * 2), f = W * 0.86, dist = size * 0.86 / 0.62 + o.ld * 0.12, h = Math.max(4.6, D.top * 0.62);
+      var ex = [Math.cos(a), Math.sin(a)], ey = [-ex[1], ex[0]], mx = o.lw * 0.52, my = D.f.y, P = [-(mx * ex[0] + my * ey[0]), dist - (mx * ex[1] + my * ey[1])], yh = H * 0.56 + f * (D.top * 0.5 - h) / dist, cam = view(ex, P, h, { f: f, cx: W / 2, yh: yh }), st = streetOf(D), stopped = false;
+      street.stop = function () { stopped = true; };
+      return Promise.all([ready(o, true), need('sky-day'), carMesh()]).then(function (r) {
+        return new Promise(function (ok) {
+          if (stopped) return; var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), l = { sky: lin('#5F8FCB'), hor: lin('#C9D8E6'), ground: lin('#A89A84'), warm: 0.15, expo: 1 };
+          street.stop = render(Object.assign({ D: D, cam: cam, tex: tex, sun: o.sun, near: st.near, more: st.more, haze: 380 }, l), W, H, 1, 14, function (a) {
+            street.stop = null; if (r[1]) x.drawImage(r[1], 1330, 60, 700, 452, 0, yh - W * 452 / 700, W, W * 452 / 700); x.fillStyle = '#C9D8E6'; x.fillRect(0, yh - 1, W, H);
+            x.drawImage(a, 0, 0);
+            if (r[2] && tex.car) st.cars.forEach(function (q) { drawMesh(x, r[2], tex.car, cam, q[0], q[1], -0.12, q[2], q[2] ? 2.2 : 3); });
+            [[-1.2, 4.2, 'treeA'], [o.lw + 1.2, 4, 'treeB'], [-17, 4.6, 'treeB'], [o.lw + 15, 4.4, 'treeA'], [-31, 4.3, 'treeA'], [o.lw + 30, 4.3, 'treeB']].sort(function (p, q) { return Math.abs(q[0]) - Math.abs(p[0]); }).forEach(function (t) { o.cc ? plant(x, cam, tree1(), t[0], -1.3, t[1] * (t[2] === 'treeA' ? 1.75 : 1.5), l, 0.5) : plant(x, cam, pics[t[2]], t[0], -1.3, t[1], l, t[2] === 'treeA' ? 0.48 : 0.27); });
+            street.pic = c; street.D = D; ok(c);
+          });
+        });
+      });
+    };
+    return K;
+  }
+  function count(D, kinds) { return D.floors.reduce(function (s, f) { return s + f.rooms.filter(function (r) { return kinds.indexOf(r.k) > -1; }).length; }, 0); }
+  /* what the house costs in Egypt, with the rates of data.js (S = window.SITE) */
+  function cost(S, D, EN) {
+    var FA = S.calc.facade, FI = S.calc.finish, BU = S.calc.build, L = function (ar, en) { return EN ? en : ar; }, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); }, m1 = function (n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); };
+    var o = D.o, a = D.area, n = o.floors, m2 = a * n + a * BU.foundationPct / 100, st = S.prices.steel.rows[0], ce = S.prices.cement.rows[0], br = S.prices.brick.rows[0];
+    var sT = m2 * BU.steelKg / 1000, cT = m2 * BU.cementKg / 1000, bk = m2 * BU.bricks, sa = m2 * BU.sandM3, gv = m2 * BU.gravelM3, nm = function (r) { return EN ? r.name_en || r.name : r.name; };
+    var g = [{ t: L('الهيكل والمباني', 'Structure & masonry'), rows: [
+      [L('حديد تسليح', 'Rebar steel'), sT * st.price, m1(sT) + L(' طن × ', ' t × ') + fmt(st.price) + ' (' + nm(st) + ')'],
+      [L('أسمنت', 'Cement'), cT * ce.price, m1(cT) + L(' طن × ', ' t × ') + fmt(ce.price)],
+      [L('طوب أحمر', 'Red bricks'), bk / 1000 * br.price, fmt(bk) + L(' طوبة', ' bricks')],
+      [L('رمل وزلط', 'Sand & gravel'), sa * BU.sandPrice + gv * BU.gravelPrice, fmt(sa) + ' + ' + fmt(gv) + L(' م³', ' m³')],
+      [L('مصنعية الهيكل والمباني', 'Structure & masonry labour'), m2 * BU.labour[o.lvl], fmt(m2) + L(' م² × ', ' m² × ') + fmt(BU.labour[o.lvl])]
+    ] }];
+    var T = FA.types.filter(function (t) { return t.id === o.mat; })[0], P = FA.types[0], hh = n * FA.floorHeight, k = 1 - FA.openingsPct / 100, open = D.f.open;
+    var gm = (open ? 2 * (D.f.w + D.f.d) : D.f.w) * hh, gs = open ? 0 : D.f.w * hh, pl = (T.needsPlaster ? gm : 0) + gs, fr = [[(EN ? T.name_en : T.name), gm * k * T.rate, fmt(gm * k) + L(' م² × ', ' m² × ') + fmt(T.rate)]];
+    if (gs) fr.push([L('دهان الواجهة الخلفية', 'Paint for the back wall'), gs * k * P.rate, fmt(gs * k) + L(' م² × ', ' m² × ') + fmt(P.rate)]);
+    if (pl) fr.push([L('محارة خارجية', 'Exterior plaster'), pl * k * FA.plaster, fmt(pl * k) + L(' م² × ', ' m² × ') + fmt(FA.plaster)]);
+    fr.push([L('سقالات', 'Scaffolding'), (gm + gs) * FA.scaffold, fmt(gm + gs) + L(' م² × ', ' m² × ') + fmt(FA.scaffold)]);
+    g.push({ t: L('تشطيب الواجهات', 'Facade finishing'), rows: fr });
+    if (o.fin !== 'none') {
+      var ba = count(D, ['bath', 'ens', 'wc']), ki = count(D, ['kitchen']);
+      g.push({ t: L('التشطيب الداخلي', 'Interior finishing') + ' (' + (EN ? FI.levels_en : FI.levels)[o.fin] + ')', rows: FI.items.filter(function (i) { return !i.optional; }).map(function (i) {
+        var q = i.per === 'm2' ? a * n : i.per === 'bath' ? ba : i.per === 'wet' ? ba + ki : 1, r = i.rate[o.fin];
+        return [EN ? i.name_en : i.name, q * r, fmt(q) + (i.per === 'm2' ? L(' م² × ', ' m² × ') : ' × ') + fmt(r)];
+      }).filter(function (r) { return r[1] > 0; }) });
+    }
+    g.forEach(function (x) { x.sum = x.rows.reduce(function (s, r) { return s + r[1]; }, 0); });
+    var total = g.reduce(function (s, x) { return s + x.sum; }, 0);
+    return { groups: g, total: total, lo: total * 0.9, hi: total * 1.15, per: total / (a * n), built: a * n, beds: count(D, ['bed', 'master', 'guest']), baths: count(D, ['bath', 'ens', 'wc']) };
+  }
+  /* pages: [{ w, h, d: jpeg bytes }] → an A4 landscape PDF */
+  function pdf(im) {
+    var parts = [], len = 0, off = [], enc = new TextEncoder(), add = function (s) { var b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = function (n, f) { off[n] = len; add(n + ' 0 obj\n'); f(); add('\nendobj\n'); };
+    add('%PDF-1.4\n%\u00e2\u00e3\n'); obj(1, function () { add('<</Type/Catalog/Pages 2 0 R>>'); }); obj(2, function () { add('<</Type/Pages/Count ' + im.length + '/Kids[' + im.map(function (_, i) { return 3 + i * 3 + ' 0 R'; }).join(' ') + ']>>'); });
+    im.forEach(function (g, i) {
+      var n = 3 + i * 3, cs = 'q 841.89 0 0 595.28 0 0 cm /I Do Q';
+      obj(n, function () { add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>'); });
+      obj(n + 1, function () { add('<</Type/XObject/Subtype/Image/Width ' + g.w + '/Height ' + g.h + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + g.d.length + '>>stream\n'); add(g.d); add('\nendstream'); });
+      obj(n + 2, function () { add('<</Length ' + cs.length + '>>stream\n' + cs + '\nendstream'); });
+    });
+    var at = len, N = off.length; add('xref\n0 ' + N + '\n0000000000 65535 f \n'); for (var i = 1; i < N; i++) add(('0000000000' + off[i]).slice(-10) + ' 00000 n \n');
+    add('trailer\n<</Size ' + N + '/Root 1 0 R>>\nstartxref\n' + at + '\n%%EOF'); return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  window.LandDraw = { kit: kit, cost: cost, count: count, pdf: pdf, view: view, street: streetOf, palm: palm, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
 })();

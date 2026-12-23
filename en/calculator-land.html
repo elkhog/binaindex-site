@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="Bina Index">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261223est">
-<link rel="stylesheet" href="../assets/landhouse.css?v=20261223land3">
+<link rel="stylesheet" href="../assets/landhouse.css?v=20261223plan1">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -70,6 +70,7 @@
 <div class="lh-bar" data-when="mark"><p>Put the two orange points on <b>the street-side corners of the plot</b> and the dashed line on <b>the horizon</b> (where the ground meets the sky, about your eye level). Then enter the plot size below.</p><button type="button" class="btn btn-accent" data-draw>Draw the house</button></div>
 <div class="lh-bar" data-when="result"><button type="button" class="btn btn-accent" data-pdf="en" lang="en" disabled>Download the design in English (PDF)</button><button type="button" class="btn btn-dark" data-pdf="ar" lang="ar" disabled>نزّل التصميم بالعربي PDF</button><button type="button" class="btn btn-line" data-img disabled>Download the picture</button><button type="button" class="btn btn-line" data-edit>Move the plot</button><label class="btn btn-line lh-up">Another photo<input type="file" accept="image/*" aria-label="Another photo"></label></div>
 </div></section>
+<section class="wrap" data-given hidden style="padding-top:22px"><div class="card pad" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><p style="margin:0;flex:1 1 300px"><b>This is the plan you made.</b> Upload a photo of your land and it goes on it with the same rooms and sizes.</p><a class="btn btn-line" href="calculator-plan">New plan</a></div></section>
 <section class="wrap row" style="padding-top:22px">
 <form class="card pad calc grow lh-form" style="flex-basis:520px">
 <fieldset><legend>The plot</legend><div class="grid">
@@ -114,7 +115,9 @@
 <nav class="tabbar" aria-label="Quick navigation"><a href="./">Home</a><a href="prices">Prices</a><a href="calculators" class="active">Calculator</a><a href="companies">Brands</a><a href="blog">Articles</a></nav>
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js?v=20261223est"></script>
-<script src="../assets/landhouse-draw.js?v=20261223land3"></script>
-<script src="../assets/landhouse.js?v=20261223land3"></script>
+<script src="../assets/landhouse-draw.js?v=20261223plan1"></script>
+<script src="../assets/houseplan-engine.js?v=20261223plan1"></script>
+<script src="../assets/houseplan-draw.js?v=20261223plan1"></script>
+<script src="../assets/landhouse.js?v=20261223plan1"></script>
 </body>
 </html>
