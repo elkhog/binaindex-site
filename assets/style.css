@@ -346,3 +346,18 @@ html[data-home] .site-footer{margin-top:64px}
 }
 .calc-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3c97a;color:#5b4200;font-size:14px;line-height:1.7}
 :root[data-theme="dark"] .calc-note{background:#3a2e12;border-color:#7a5d1e;color:#f6e3b4}
+
+/* Gulf ads with a logo instead of a photo: Clinica (sa, bh), Popcorn (ae), GroTurn (qa, kw) */
+.ad-logo .ad-pic{width:45%;height:100%;flex:none;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.ad-logo .ad-pic img{width:min(100%,300px);height:auto;object-fit:contain}
+.ad-logo .ad-tag{font-size:19px;line-height:1.4;color:#fff}
+.ad-clinica{background:#0B3F7A}
+.ad-clinica .ad-pic{background:#fff}
+.ad-clinica .ad-line{color:#DCE9F8}
+.ad-popcorn{background:radial-gradient(circle at 0 110%,rgba(160,62,0,.75),transparent 45%),radial-gradient(circle at 100% 110%,rgba(74,32,140,.8),transparent 45%),#0B0B0E;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ad-popcorn .ad-tag{color:#FFF4DC}
+.ad-groturn{background:linear-gradient(100deg,#6A00F5,#4A35F0)}
+.ad-groturn .ad-pic{background:#fff}
+.ad-groturn .ad-pic img{width:min(100%,190px)}
+.ad-groturn .ad-line{color:#E9E2FF}
+@container (max-width:420px){.ad-logo .ad-tag{font-size:14px}}
