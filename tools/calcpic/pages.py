@@ -1,6 +1,6 @@
 """Puts the picture card above the calculators. python tools/calcpic/pages.py house [finish rebar cement alu cost] from the repo root; safe to run again."""
 import re, sys, os
-V = '20261223p1'
+V = '20261223p2'
 # kind: (page, form selector, first picture, options row, bare button, replay button)
 K = dict(house=('calculator-house', 'form[data-calc="house"]', 'house-3-hashemi', 1, 1, 1), finish=('calculator-finishing', 'form[data-calc="finish"]', 'room-mid', 1, 1, 0), rebar=('calculator-rebar-weight', 'form[data-calc="rebar"]', 'rebar-12-50', 0, 0, 0),
          cement=('calculator-cement-bags', 'form[data-calc="cement"]', 'cement-100', 0, 0, 0), alu=('calculator-aluminium', 'form[data-alu]', 'alu-square-2', 0, 0, 0), cost=('calculator-cost', 'form[data-gulf-cost]', 'cost', 0, 0, 0))

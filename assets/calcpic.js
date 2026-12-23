@@ -2,9 +2,12 @@
    They are plain images (rendered with Blender, see tools/calcpic/), so they work in every browser.
    A card is [data-pic="<kind>"]; it follows the calculator's own form and changes nothing in the calculation. */
 (() => {
-  const VER = '?v=20261223p1', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
+  const GULF = !!document.documentElement.dataset.up && /\/(sa|ae|kw|qa|bh)\//.test(location.pathname);
+  const M = (eg, msa, en) => (EN ? en : GULF ? msa : eg);
+  const near = (list, v) => list.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
+  const VER = '?v=20261223p2', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
   const base = document.currentScript.src.replace(/calcpic\.js.*$/, 'calc/');
-  const FLOORS = 3; /* the tallest house there are pictures of */
+  const FLOORS = 5; /* the tallest house there are pictures of */
   const num = (v) => parseFloat(String(v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, '')) || 0;
   const file = (n) => base + n + '.webp' + VER;
 
@@ -32,6 +35,54 @@
         return { list, story: n + '|' + form.found.checked, note: want > FLOORS ? L(`الصورة لحد ${FLOORS} أدوار، والسعر محسوب على عدد أدوارك. `, `The picture stops at ${FLOORS} floors; the price uses your number. `) : '' };
       };
     },
+
+    finish(form, root) {
+      const box = root.querySelector('[data-pic-options]'), bare = root.querySelector('[data-pic-bare]');
+      let raw = false;
+      [...form.lvl.options].forEach((o) => {
+        const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span');
+        b.type = 'button'; b.className = 'f3-mat'; b.dataset.v = o.value; i.alt = ''; i.width = 78; i.height = 44; i.src = file('mat-room-' + o.value); s.textContent = o.textContent; b.append(i, s);
+        b.addEventListener('click', () => { raw = false; form.lvl.value = o.value; form.lvl.dispatchEvent(new Event('input', { bubbles: true })); form.lvl.dispatchEvent(new Event('change', { bubbles: true })); root.refresh(); });
+        box.append(b);
+      });
+      form.lvl.addEventListener('change', () => { raw = false; });
+      bare.addEventListener('click', () => { raw = !raw; root.refresh(); });
+      return () => {
+        [...box.children].forEach((b) => b.setAttribute('aria-pressed', !raw && b.dataset.v === form.lvl.value)); bare.setAttribute('aria-pressed', raw);
+        const list = [['room-bare', L('قبل التشطيب', 'Before finishing')]];
+        if (!raw) list.push(['room-' + form.lvl.value, L('بعد التشطيب: ', 'Finished: ') + form.lvl.selectedOptions[0].textContent]);
+        return { list, story: 0 };
+      };
+    },
+    rebar(form) {
+      return () => {
+        const d = Number(form.d.value), n = Math.max(1, Math.round(num(form.n.value) || 1)), k = near([1, 10, 50, 100], n);
+        return {
+          list: [[`rebar-${near([8, 10, 12, 16, 20, 25, 32], d)}-${k}`, M(`حديد ${d} مم، عدد الأسياخ: ${n}`, `حديد ${d} مم، عدد الأسياخ: ${n}`, `${d} mm bars, quantity: ${n}`)]], story: 0,
+          note: k !== n ? L(`أقرب عدد في الصورة: ${k}. `, `The picture shows ${k}, the nearest quantity. `) : '',
+        };
+      };
+    },
+    cement(form) {
+      return () => {
+        const n = Math.max(1, Math.round(num(form.tons.value) * 20)), k = near([10, 20, 40, 100, 200, 400], n);
+        return {
+          list: [['cement-' + k, M(`عدد الشكاير: ${n}`, `عدد الأكياس: ${n}`, `Bags: ${n}`)]], story: 0,
+          note: k !== n ? M(`أقرب عدد شكاير في الصورة: ${k}. `, `أقرب عدد أكياس في الصورة: ${k}. `, `The picture shows ${k} bags, the nearest quantity. `) : '',
+        };
+      };
+    },
+    alu(form) {
+      return () => {
+        const w = num(form.w.value) || 120, h = num(form.h.value) || 120, n = Math.max(1, Math.round(num(form.n.value) || 1)), r = w / h;
+        const shape = h >= 190 ? 'door' : r > 1.3 ? 'wide' : r < 0.8 ? 'tall' : 'square';
+        return {
+          list: [[`alu-${shape}-${Math.min(4, n)}`, M(`${w} × ${h} سم، عدد الضلف: ${n}`, `${w} × ${h} سم، عدد الدرف: ${n}`, `${w} × ${h} cm, sashes: ${n}`)]], story: 0,
+          note: n > 4 ? M('الصورة لحد 4 ضلف. ', 'تعرض الصورة 4 درف كحد أقصى. ', 'The picture stops at 4 sashes. ') : '',
+        };
+      };
+    },
+    cost() { return () => ({ list: [['cost', L('مواد البناء', 'Building materials')]], story: 0 }); },
   };
 
   document.querySelectorAll('[data-pic]').forEach((root) => {
