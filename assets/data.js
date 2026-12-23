@@ -6,8 +6,8 @@
    upd / src: بالعربي، والترجمة في UPD_EN و SRC_EN تحت
    ============================================================ */
 window.SITE = {
-  updated: 'الثلاثاء ٢٢ ديسمبر ٢٠٢٦',
-  updated_en: 'Tue 22 Dec 2026',
+  updated: 'الأربعاء ٢٣ ديسمبر ٢٠٢٦',
+  updated_en: 'Wed 23 Dec 2026',
 
   UPD_EN: { 'النهارده': 'Today', 'امبارح': 'Yesterday', 'لم يتأكد': 'Not reconfirmed', 'من ساعة': '1 hour ago', 'من ساعتين': '2 hours ago', 'قائمة ١ ديسمبر': '1 Dec list', 'سبتمبر ٢٠٢٦': 'Sep 2026', 'أكتوبر ٢٠٢٦': 'Oct 2026', 'يونيو ٢٠٢٦': 'Jun 2026', 'نوفمبر ٢٠٢٦': 'Nov 2026', 'ديسمبر ٢٠٢٦': 'Dec 2026', 'يوليو ٢٠٢٦': 'Jul 2026', 'مايو ٢٠٢٦': 'May 2026', 'سارية منذ أبريل ٢٠٢٢': 'Valid since Apr 2022' },
   SRC_EN: { 'قائمة أسعار الشركة': 'Company price list', 'متوسط أسعار الشركات': 'Average of company prices', 'متوسط أسعار المصانع': 'Average of factory prices', 'متوسط أسعار الماركات': 'Average of brand prices', 'متوسط السوق': 'Market average', 'أسعار السوق (محاجر وتجار)': 'Market prices (quarries & dealers)', 'سعر معرض تجزئة': 'Retail showroom price', 'قائمة مصر للألومنيوم (ديسمبر)': 'Egyptalum list (December)', 'متوسط الأسعار | الهيئة العامة للإحصاء': 'Average prices | GASTAT', 'قائمة أسعار أشغال': 'Ashghal price list', 'صحيفة الخليج | استطلاع الموردين والمقاولين': 'Al Khaleej | suppliers and contractors survey', 'كالانيش (Kallanish) | تقرير سوق الحديد': 'Kallanish steel market report', 'نشرة أسعار مواد البناء | وزارة الإسكان': 'Building materials bulletin | Ministry of Housing', 'ملحق النشرة (المواد الحديثة) | وزارة الإسكان': 'Bulletin supplement (modern materials) | Ministry of Housing', 'هيئة المقاولين السعودية | تقرير أسعار مواد البناء': 'Saudi Contractors Authority | materials price report', 'أشغال | أسعار الركام (اتفاقية إطارية مع QPMC)': 'Ashghal | aggregate prices (QPMC framework)', 'اليوم السابع | تسليم أرض المصنع': 'Youm7 | ex-factory delivery', 'بي تك (B.TECH) | سعر البيع المعلن': 'B.TECH | advertised selling price', '2B | سعر البيع المعلن': '2B | advertised selling price', 'المشرقي للسيراميك | سعر البيع المعلن': 'El Mashreqy Ceramics | advertised selling price', '1 مصدر': '1 source', '2 مصادر': '2 sources', '3 مصادر': '3 sources' },
@@ -403,7 +403,7 @@ window.SITE = {
     }
   },
 
-  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 43050, 40850, 40850, 40850] },
+  history: { label: 'حديد عز', label_en: 'Ezz Steel', points: [43050, 43050, 43050, 43050, 40850, 40850, 40850, 40850] },
 
   /* ============ تاريخ الأسعار · Price history ============
      قراءات حقيقية بس: كل نقطة = سعر منشور فعلاً في تاريخها، ومعاه رابط المصدر (أو null = جدول الموقع نفسه يوم التحديث).
@@ -427,7 +427,8 @@ window.SITE = {
       ['2026-11-30', 3880, 'https://www.banker.news/163589'],
       ['2026-12-07', 3880, 'https://www.banker.news/164919'],
       ['2026-12-14', 3880, null],
-      ['2026-12-16', 3880, null]
+      ['2026-12-16', 3880, null],
+      ['2026-12-23', 3880, 'https://ahlmasrnews.com/news/economy/13512426']
     ]},
     aluminium: { ref: { i: 0 }, name: 'سلندرات ألومنيوم (قائمة مصر للألومنيوم)', name_en: 'Aluminium billets (Egyptalum list)', note: 'القائمة الشهرية، سارية من أول الشهر', note_en: 'Monthly list, valid from the 1st', pts: [
       ['2026-10-01', 190000, 'https://www.egyin.com/article/151766/%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%8A%D8%AF%D8%AE%D9%84-%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1-%D9%85%D8%AA%D8%A3%D8%AB%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9-%C2%AB%D9%85%D8%B5%D8%B1'],
