@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css?v=20261223gb">
+<link rel="stylesheet" href="assets/facade3d.css?v=20261223p3">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -51,6 +52,17 @@
 </div>
 <nav class="wrap chips" aria-label="حاسبة البناء" style="padding-top:18px"><a class="chip" href="calculator-house" style="display:inline-flex;align-items:center;text-decoration:none">بناء بيت</a><a class="chip" href="calculator-plan" style="display:inline-flex;align-items:center;text-decoration:none">مخطط بيت</a><a class="chip" href="calculator-land" style="display:inline-flex;align-items:center;text-decoration:none">بيتك على أرضك</a><a class="chip active" href="calculator-finishing" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب شقة</a><a class="chip" href="calculator-facade" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب الواجهات</a><a class="chip" href="calculator-rebar-weight" style="display:inline-flex;align-items:center;text-decoration:none">وزن الحديد</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت بالشيكارة</a></nav>
 
+<section class="wrap" id="finish-preview" style="padding-top:22px">
+<div class="card f3 pic" data-pic="finish" data-form='form[data-calc="finish"]'>
+<div class="f3-head"><h2>شوف شقتك بعد التشطيب</h2><p class="muted2">نفس الريسبشن بمستوى التشطيب اللي تختاره.</p></div>
+<div class="f3-stage" data-pic-stage>
+<img data-pic-first src="assets/calc/room-mid.webp?v=20261223p3" alt="" width="1280" height="720">
+<p class="f3-step" data-pic-step></p>
+<div class="f3-btns"><button type="button" data-pic-bare aria-pressed="false">على الطوب</button></div></div>
+<div class="f3-mats" data-pic-options role="group" aria-label="اختار"></div>
+<div class="f3-foot"><p><span data-pic-note></span>صورة تخيّلية للتوضيح. الفرش والنجف والستاير مش داخلين في السعر، والخامات بتختلف حسب اختيارك.</p></div>
+</div>
+</section>
 <section class="wrap row" id="finish" style="padding-top:22px">
 <form class="card pad calc grow" data-calc="finish" style="flex-basis:520px">
 <h2>حاسبة تشطيب شقة</h2><p class="muted2">اختار مستوى التشطيب والبنود اللي محتاجها.</p>
@@ -82,5 +94,6 @@
 <nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices">الأسعار</a><a href="calculators" class="active">حاسبة البناء</a><a href="companies">الشركات</a><a href="blog">المقالات</a></nav>
 <script src="assets/data.js"></script>
 <script src="assets/app.js?v=20261223gb"></script>
+<script src="assets/calcpic.js?v=20261223p3"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
   const GULF = !!document.documentElement.dataset.up && /\/(sa|ae|kw|qa|bh)\//.test(location.pathname);
   const M = (eg, msa, en) => (EN ? en : GULF ? msa : eg);
   const near = (list, v) => list.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
-  const VER = '?v=20261223p2', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
+  const VER = '?v=20261223p3', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
   const base = document.currentScript.src.replace(/calcpic\.js.*$/, 'calc/');
   const FLOORS = 5; /* the tallest house there are pictures of */
   const num = (v) => parseFloat(String(v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, '')) || 0;
@@ -33,6 +33,29 @@
         if (form.found.checked) list.unshift([p + 'found', L('الأساسات', 'Foundations')]);
         if (!raw) list.push([p + pick.id, L('بعد التشطيب: ', 'Finished: ') + name(pick)]);
         return { list, story: n + '|' + form.found.checked, note: want > FLOORS ? L(`الصورة لحد ${FLOORS} أدوار، والسعر محسوب على عدد أدوارك. `, `The picture stops at ${FLOORS} floors; the price uses your number. `) : '' };
+      };
+    },
+
+    facade(form, root) {
+      const ids = ['paint', 'graffiti', 'hashemi', 'stone', 'marble', 'cladding', 'glass'], heights = [1, 2, 3, 4, 5, 6, 8, 10]; /* the buildings there are pictures of */
+      const all = window.SITE.calc.facade.types, types = all.filter((t) => ids.includes(t.id)); /* the form's own list holds places in 'all' */
+      const box = root.querySelector('[data-pic-options]'), bare = root.querySelector('[data-pic-bare]'), name = (t) => t[EN ? 'name_en' : 'name'];
+      let raw = false;
+      types.forEach((t) => {
+        const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span');
+        b.type = 'button'; b.className = 'f3-mat'; b.dataset.v = t.id; i.alt = ''; i.width = i.height = 44; i.src = file('mat-' + t.id); s.textContent = name(t); b.append(i, s);
+        b.addEventListener('click', () => { raw = false; form.type.value = all.indexOf(t); form.type.dispatchEvent(new Event('input', { bubbles: true })); form.type.dispatchEvent(new Event('change', { bubbles: true })); root.refresh(); });
+        box.append(b);
+      });
+      form.type.addEventListener('change', () => { raw = false; });
+      bare.addEventListener('click', () => { raw = !raw; root.refresh(); });
+      return () => {
+        const want = Math.max(1, Math.round(num(form.floors.value) || 1)), n = near(heights, want), p = `facade-${n}-`, pick = types.find((t) => t === all[form.type.value]) || types[0];
+        [...box.children].forEach((b) => b.setAttribute('aria-pressed', !raw && b.dataset.v === pick.id)); bare.setAttribute('aria-pressed', raw);
+        const list = [[p + 'bare', L('قبل التشطيب: طوب أحمر', 'Before finishing: red brick')]];
+        if (!raw && form.plaster.checked) list.push([p + 'plaster', L('بعد المحارة', 'After plastering')]);
+        if (!raw) list.push([p + pick.id, L('بعد التشطيب: ', 'Finished: ') + name(pick)]);
+        return { list, story: n + '|' + form.plaster.checked, note: n !== want ? L(`أقرب عدد أدوار في الصورة: ${n}، والسعر محسوب على عدد أدوارك. `, `The picture shows ${n} floors, the nearest height; the price uses your own number. `) : '' };
       };
     },
 

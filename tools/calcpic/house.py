@@ -73,7 +73,7 @@ FINISH = dict(
     marble=lambda: pbr('main', 'marble_01', 2.6, (1.75, 1.85, 2.15), .001, .35, vary=.05, sat=.15),
     cladding=lambda: plain('main', (.50, .51, .52), .38, .7),
     glass=lambda: plain('main', (.10, .14, .17), .5, .2))
-M['main'] = FINISH[FIN]()
+M['main'] = FINISH.get(FIN, FINISH['paint'])()
 M['accent'] = pbr('accent', 'sandstone_blocks_05', 2.0, (1.25, 1.1, .92), .035, 1, vary=.08) if FIN != 'stone' else pbr('accent', 'marble_01', 1.5, (1.5, 1.44, 1.3), .01, .85, vary=.05, sat=.72)
 M['trim'] = pbr('trim', 'white_plaster_02', 2.2, (1.9, 1.86, 1.76), .001, 1, vary=.06, streak=.85)
 M['render2'] = pbr('render2', 'plastered_wall_04', 3, (1.75, 1.6, 1.36), .001, 1, vary=.05, streak=.9)
@@ -307,6 +307,64 @@ def site():
     box('asphalt', -60, Y - 14, -.35, 60, Y - 2.6, -.13)
     pile('sand', -5.2, -4.0, 1.7, 1.05); pile('gravel', 6.6, -4.3, 1.4, .8); stack(2.0, -4.6, 6, 4, 11); stack(3.9, -4.4, 4, 4, 7)
     for i in range(9): box('ply', -2.4 + R.uniform(-.1, .1), -4.9 + i * .13, .0, 1.2, -4.8 + i * .13, .06 + .05 * (i % 3))
+BLOCK = os.environ.get('BLOCK') # a block of flats that the chosen finish covers from end to end (facade calculator)
+def block():
+    raw_, flat = FIN in ('bare', 'plaster'), FIN in ('glass', 'cladding'); h1 = 3.1; g = .45; X, D = 8.2, 12.; top = g + FL * h1; par = top + 1.0; F, Rt = Face('front', 0), Face('right', X)
+    bays = [(-6.9, -5.3), (-4.1, -1.7), (-.75, .75), (1.7, 4.1), (5.3, 6.9)]; hf, kinds = [], []
+    for f in range(FL + 1):
+        z = g + f * h1; box('ceil', -X + .3, .3, z - .25, X - .3, D - .3, z - .02)
+        if f < FL:
+            box('floor', -X + .3, .02, z - .02, X - .3, D - .3, z); box('room', -X + .3, 4.6, z, X - .3, 4.72, z + h1 - .25)
+            for x in (-4.7, -1.2, 1.2, 4.7): box('room', x - .05, .32, z, x + .05, 4.6, z + h1 - .25)
+            if not raw_:
+                for x in (-6.4, -2.9, 0, 2.9, 6.4):
+                    if R.random() < .6: box('lamp', x - .22, 2.1, z + h1 - .3, x + .22, 2.5, z + h1 - .27)
+            for i, (a, b) in enumerate(bays):
+                bal = i in (1, 3) and f > 0 and FIN != 'glass'
+                if i == 2 and f == 0: hf.append((-1.0, 1.0, g, g + 2.65)); kinds.append('door'); continue
+                if FIN == 'glass': continue # a curtain wall has no windows cut into it
+                hf.append((a, b, z + (.02 if bal else 1.05 if i == 2 else .9), z + 2.5)); kinds.append('bal' if bal else 'win')
+    F.wall('main', -X, X, 0, par, hf); side = [(y, y + 1.4, g + f * h1 + .9, g + f * h1 + 2.5) for f in range(FL) for y in (1.6, 5.2, 8.8) if FIN != 'glass']; Rt.wall('main', .3, D - .3, 0, par, side)
+    Face('left', -X).wall('main', .3, D - .3, 0, par); Face('back', D).wall('main', -X, X, 0, par); box('ceil', -X + .3, .3, top - .02, X - .3, D - .3, top)
+    t = 0 if flat or raw_ else .13
+    for q, k in zip(hf, kinds):
+        if raw_: continue
+        if k == 'door':
+            F.box('frame', -1, -.2, g, -.93, -.05, q[3]); F.box('frame', .93, -.2, g, 1, -.05, q[3]); F.box('frame', -1, -.2, q[3] - .07, 1, -.05, q[3]); F.box('frame', -.035, -.17, g, .035, -.07, q[3]); F.quad('glass', -.93, g, .93, q[3] - .07, -.12); F.box('frame', -.93, -.16, g + .02, .93, -.08, g + .25)
+            for x in (-.12, .12): F.box('chrome', x - .015, -.07, g + .8, x + .015, -.03, g + 1.7)
+        else: F.window(q, 3 if k == 'bal' else 2, 0, sill=k != 'bal' and not flat, trim=t if k != 'bal' else 0)
+    if not raw_: [Rt.window(q, 2, 0, sill=not flat, trim=t) for q in side]
+    for f in range(1, FL):
+        z = g + f * h1
+        if FIN == 'glass': break
+        for a, b in ((-4.45, -1.35), (1.35, 4.45)):
+            F.box('concrete' if raw_ else 'trim', a, 0, z - .2, b, 1.25, z - .005)
+            if not raw_: F.box('path', a + .03, 0, z - .005, b - .03, 1.2, z + .012); rail(F, a + .03, b - .03, 1.21, z + .01, kind='iron' if FIN in ('hashemi', 'stone', 'graffiti') else 'glass'); F.box('lamp', (a + b) / 2 - .05, .55, z - .212, (a + b) / 2 + .05, .65, z - .203)
+    if raw_:
+        if FIN == 'bare':
+            for f in range(FL + 1): z = g + f * h1; F.box('concrete', -X, 0, z - .55, X, .014, z); Rt.box('concrete', 0, 0, z - .55, D, .014, z)
+            for x in (-X, -4.95, -1.4, 1.1, 4.65, X - .3): F.box('concrete', x, 0, 0, x + .3, .016, top)
+            for y in (0, 3.9, 7.5, D - .3): Rt.box('concrete', y, 0, 0, y + .3, .016, top)
+            for q in hf: F.box('concrete', q[0] - .2, -.1, q[3], q[1] + .2, .012, q[3] + .16)
+        box('concrete', -1.6, -1.1, 0, 1.6, 0, g - .02)
+    else:
+        if not flat: # string course, crown cornice
+            for lo, hi, d in ((g + h1 - .3, g + h1 - .1, .1), (top - .12, top + .06, .16), (par - .28, par - .14, .16), (par - .14, par, .28), (par, par + .08, .36)): F.box('trim', -X - d + .02, 0, lo, X + d, d, hi); Rt.box('trim', 0, 0, lo, D, d, hi)
+        else: F.box('frame', -X - .03, -.3, par, X + .03, .05, par + .06); Rt.box('frame', 0, -.3, par, D, .05, par + .06)
+        F.box('accent' if not flat else 'path', -X - .02, 0, 0, -1.7, .05, g); F.box('accent' if not flat else 'path', 1.7, 0, 0, X + .04, .05, g); Rt.box('accent' if not flat else 'path', 0, 0, 0, D, .05, g)
+        P = 'accent' if not flat else 'path'
+        for a in (-1.65, 1.0): F.box(P, a, 0, 0, a + .65, .35, g + 3.0)
+        F.box(P, -1.65, 0, g + 2.65, 1.65, .35, g + 3.0); F.box('trim', -1.85, 0, g + 3.0, 1.85, 1.3, g + 3.18); F.box('lamp', -.06, .7, g + 2.985, .06, .82, g + 2.996)
+        for i in range(3): box('path', -1.6 - .25 * i, -.95 - .3 * i, 0, 1.6 + .25 * i, 0, g - .02 - .145 * i)
+    box('main', -1.9, 4, top, 1.9, 9, top + 2.9); box('trim' if not raw_ else 'concrete', -2.05, 3.85, top + 2.9, 2.05, 9.15, top + 3.05)
+def pavement():
+    Y = -6.2; box('paver', -60, Y - 2.4, -.2, 60, 0, .0); box('soil', -40, 0, -.2, -8.3, 30, 0); box('soil', 8.3, 0, -.2, 40, 30, 0)
+    for i in range(120): box('curb' if i % 2 else 'curbb', -60 + i + .006, Y - 2.6, -.2, -60 + i + .994, Y - 2.4, .02)
+    box('asphalt', -60, Y - 14, -.35, 60, Y - 2.6, -.13)
+    if FIN in ('bare', 'plaster'): pile('sand', -5.6, -3.0, 1.5, .95); stack(4.2, -2.9, 6, 4, 9)
+    else:
+        for x in (-5.4, 5.4): # long planters
+            box('curb', x - 1.7, -2.6, 0, x + 1.7, -1.7, .5); box('soil', x - 1.62, -2.52, .5, x + 1.62, -1.78, .505)
 def garden():
     Y = -6.2 # boundary
     box('soil', -40, Y, -.2, 40, 30, 0); box('path', -1.9, Y, 0, 1.3, -2.3, .03); box('path', -7.6, Y, 0, -4.2, -1.3, .02)
@@ -343,11 +401,12 @@ def neighbour(x0, y0, w, d, fl, mat, seed):
     for f_, hs in ((Rt, hS), (Lf, hS)): [f_.window(h, 2, 0) for h in hs]
     box(mat, x0 + w * .3, y0 + d * .4, top - 1, x0 + w * .6, y0 + d * .75, top + 1.9); box('trim', x0 - .06, y0 - .06, top, x0 + w + .06, y0 + .3, top + .08); box('trim', x0 + w - .3, y0, top, x0 + w + .06, y0 + d, top + .08)
 
-if STAGE:
+if STAGE or BLOCK:
     M['brick'] = pbr('brick', 'red_brick', 1.75, (1.75, 1.45, 1.3), .008, 1, vary=.12, bev=0); M['loose'] = pbr('loose', 'clay_plaster', .8, (3.2, 1.75, 1.6), .004, 1.2, vary=.35, bev=.004)
     M['concrete'] = pbr('concrete', 'brushed_concrete_2', 2.2, (1.6, 1.65, 1.75), .004, 1, vary=.16, streak=.7, sat=.5); M['rust'] = plain('rust', (.13, .06, .035), .8, .3, bev=0)
     M['ply'] = pbr('ply', 'european_walnut_veneer_04', 1.0, (.95, .85, .62), .002, 1, vary=.3, bev=.003); M['sand'] = pbr('sand', 'clay_plaster', 1.3, (2.9, 2.9, 2.9), .02, 1.4, vary=.12, sat=.75, bev=0); M['gravel'] = pbr('gravel', 'clean_asphalt', .8, (3, 2.8, 2.5), .06, 1, vary=.2, bev=0)
-    raw(); site()
+    if BLOCK: M['main'] = {'bare': M['brick'], 'plaster': pbr('mortar', 'plastered_wall_04', 3, (1.5, 1.47, 1.4), .002, 1.2, vary=.1, streak=.85, sat=.2)}.get(FIN, M['main']); block(); pavement()
+    else: raw(); site()
 else: house(); garden()
 neighbour(-24.5, .5, 12.5, 14, 3, 'render2', 1); neighbour(12.5, 1.2, 13, 13, 3, 'render3', 2); neighbour(-13, 24, 13, 12, 4, 'render3', 5); neighbour(3.5, 25, 15, 12, 4, 'render2', 6); neighbour(-40, 4, 13, 14, 4, 'render3', 7); neighbour(29, 2, 14, 13, 4, 'render2', 8)
 for k, (v, f) in geo.items():
@@ -367,19 +426,23 @@ gr = [o for o in gr if .015 < max(o.dimensions) < .3 and len(o.data.polygons) < 
 print('grass', len(gr), [(o.name, [round(v, 2) for v in o.dimensions]) for o in gr][:6])
 def lawn(x0, x1, y0, y1, n):
     for _ in range(n): put(R.choice(gr), R.uniform(x0, x1), R.uniform(y0, y1), 0, R.uniform(.7, 1.25))
-if not STAGE:
-    lawn(1.45, 8.2, -6.0, -1.0, 9000); lawn(-4.1, -2.0, -6.0, -1.2, 2800); lawn(6.8, 8.2, -1, 6, 1500)
+if BLOCK and FIN not in ('bare', 'plaster'):
     sh = lib('shrub_02', lambda n: n.endswith('LOD0')); s4 = lib('shrub_04', lambda n: n.endswith('LOD0')); s3 = lib('shrub_03', lambda n: n.endswith('LOD0'))
+    for x0 in (-5.4, 5.4):
+        for i in range(9): put(R.choice(sh), x0 - 1.4 + i * .35, -2.15 + R.uniform(-.12, .12), .45, R.uniform(.55, .8)); put(R.choice(s4), x0 - 1.4 + i * .35, -2.4, .5, R.uniform(1.2, 1.8))
+elif not STAGE and not BLOCK:
+    sh = lib('shrub_02', lambda n: n.endswith('LOD0')); s4 = lib('shrub_04', lambda n: n.endswith('LOD0')); s3 = lib('shrub_03', lambda n: n.endswith('LOD0'))
+    lawn(1.45, 8.2, -6.0, -1.0, 9000); lawn(-4.1, -2.0, -6.0, -1.2, 2800); lawn(6.8, 8.2, -1, 6, 1500)
     for x in [v * .62 + 1.9 for v in range(11)]: put(R.choice(sh), x, -5.55 + R.uniform(-.1, .1), 0, R.uniform(1.05, 1.4))
     for x in (-3.7, -3.1, -2.5): put(R.choice(sh), x, -5.5, 0, 1.1)
     for x in [2.2 + .38 * i for i in range(12)]: put(R.choice(s4), x, -.45 + R.uniform(-.15, .1), 0, R.uniform(1.6, 2.3)); put(R.choice(s3), x + .15, -.8, 0, R.uniform(1.2, 1.8))
     for x in [-6.3 + .35 * i for i in range(12)]:
         if x > -4.1 or True: put(R.choice(s4), x, -1.42, 0, R.uniform(1.6, 2.6))
 small = lib('tree_small_02', lambda n: n == 'tree_small_02_LOD1'); isl = lib('island_tree_02', lambda n: n == 'island_tree_02_LOD1'); jac = lib('jacaranda_tree', lambda n: n == 'jacaranda_tree_LOD1')
-STAGE or put(small[0], 7.2, -4.0, 0, .72, 1.0); put(isl[0], -11.6, -5.0, 0, 1.25, 2.1); put(isl[0], 12.2, -4.4, 0, 1.3, .4); put(jac[0], -10.5, 15, 0, .62, 0.6); put(jac[0], 13.5, 19, 0, .6, 2.2); put(jac[0], -30, -1, 0, .5, 4.); put(small[0], 21, -5.6, 0, 1.3, 3.)
-for n, x, y, s in () if STAGE else (('potted_plant_01', -1.7, -1.15, .9), ('potted_plant_01', 1.1, -1.15, .9)):
+STAGE or BLOCK or put(small[0], 7.2, -4.0, 0, .72, 1.0); put(isl[0], -11.6, -5.0, 0, 1.25, 2.1); put(isl[0], 12.2, -4.4, 0, 1.3, .4); put(jac[0], -10.5, 15, 0, .62, 0.6); put(jac[0], 13.5, 19, 0, .6, 2.2); put(jac[0], -30, -1, 0, .5, 4.); put(small[0], 21, -5.6, 0, 1.3, 3.)
+for n, x, y, s in () if STAGE or BLOCK else (('potted_plant_01', -1.7, -1.15, .9), ('potted_plant_01', 1.1, -1.15, .9)):
     for o in lib(n, lambda k: True): put(o, x, y, G0, s, 0)
-for f in range(1, 0 if STAGE else FL):
+for f in range(1, 0 if STAGE or BLOCK else FL):
     for o in lib('potted_plant_02', lambda k: True): put(o, 5.9, -.9, G0 + f * FH + .012, .95, f)
     if f == 1:
         for o in lib('outdoor_table_chair_set_01', lambda k: True): c = o.copy(); c.matrix_world = Matrix.Translation((3.3, -.75, G0 + f * FH + .012)) @ o.matrix_world; S.collection.objects.link(c)
@@ -411,7 +474,7 @@ def palm(x, y, h, seed, s=1.):
     for nme, (v, f), mt in (('trunk', T, M['trunk']), ('fronds', Lf, M['frond'])):
         me = bpy.data.meshes.new(nme); me.from_pydata(v, [], f); me.materials.append(mt); me.update(); S.collection.objects.link(bpy.data.objects.new(nme, me))
 M['trunk'] = pbr('trunk', 'rough_plaster_brick_02', .9, (.95, .85, .72), .03, 1, bev=0, sat=.5); M['frond'] = leaf('frond', (.045, .085, .022))
-palm(-9.6 if STAGE else -8.9, -4.2, 6.6, 3); STAGE or palm(7.5, 1.6, 7.6, 8, .95); palm(-15.5, -7.4, 7.2, 5); palm(15.5, -7.4, 7.0, 6)
+palm(-10.4 if BLOCK else -9.6 if STAGE else -8.9, -4.2, 6.6, 3); STAGE or BLOCK or palm(7.5, 1.6, 7.6, 8, .95); palm(-15.5, -7.4, 7.2, 5); palm(15.5, -7.4, 7.0, 6)
 
 # ---------- light, camera ----------
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; e = node(nt, 'ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{HERE}/h/kloofendal_48d_partly_cloudy_puresky.hdr')
@@ -419,8 +482,9 @@ mp = node(nt, 'ShaderNodeMapping'); tc = node(nt, 'ShaderNodeTexCoord'); mp.inpu
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = .012; sun.color = (1, .87, .70); so = bpy.data.objects.new('sun', sun); S.collection.objects.link(so)
 so.rotation_euler = Vector((-.62, .80, -.62)).to_track_quat('-Z', 'Y').to_euler() # from the front right, afternoon
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
-hh = G0 + FL * FH + 3; dist = max(14.6, hh * 1.55 + 1)
-eye = Vector((8.6, -dist - 1.5, 1.75)); aim = Vector((.1, 0, 1.75)); co.location = eye; co.rotation_euler = (aim - eye).to_track_quat('-Z', 'Y').to_euler()
+hh = G0 + FL * FH + (2.2 if BLOCK else 3); dist = max(14.6, hh * 1.55 + 1)
+dist = max(dist, 18.5 + (FL > 3)) if BLOCK else dist
+eye = Vector((11.5 if BLOCK else 8.6, -dist - 1.5, 1.75)); aim = Vector((.1, 0, 1.75)); co.location = eye; co.rotation_euler = (aim - eye).to_track_quat('-Z', 'Y').to_euler()
 cam.sensor_width = 36; cam.lens = 29; cam.shift_y = .5 * (max(3.1, hh * .5) - 1.75) / dist * cam.lens / 18; cam.dof.use_dof = False
 S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 8; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 6; c.caustics_reflective = c.caustics_refractive = False
 S.render.resolution_x, S.render.resolution_y = W, H; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = float(os.environ.get('EXP', .75))
