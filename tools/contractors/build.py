@@ -88,6 +88,8 @@ STYLE = '''<style>
 .tc p a{position:relative;z-index:1}
 .co-l{padding:34px 20px;margin:0}.co-l img{max-height:110px}
 @media(max-width:760px){.co-sec{margin-top:18px}}
+.co-art{max-width:780px;margin:28px 0 0;font-size:17px;line-height:1.9}.co-art h2{font-size:23px;margin:28px 0 8px;line-height:1.4}.co-art p{margin:0 0 14px}.co-art ul{margin:0 0 14px;padding-inline-start:22px}.co-art li{margin-bottom:6px}
+.co-galw{margin-top:28px}.co-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.co-gal a{display:block;text-decoration:none;color:inherit;font-size:14px}.co-gal img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;border-radius:12px;margin-bottom:6px}@media(max-width:760px){.co-gal{grid-template-columns:1fr 1fr;gap:10px}}
 .co-s{margin:0;padding-inline-start:22px}.co-s li{margin-bottom:12px}.co-c p{margin:0 0 10px}
 .tc .tc-s{margin-top:auto;padding-top:8px;font-size:14px;color:var(--muted2)}
 .tc-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px}.tc-hero img{width:100%;height:240px;object-fit:cover;border-radius:14px;display:block}
@@ -176,6 +178,27 @@ def page(cc, en):
         i = h.index('</div>\n<section', h.index('<main'))
         wr(p, h[:i] + '<p class="tc-link" style="margin:0 0 18px"><a class="btn btn-dark" href="%s">%s</a></p>\n' % (SLUG, esc(L['title'])) + h[i:])
 
+def articles():
+    """Long text of every company page: articles/<cc>.txt, blocks "@@ <slug> ar|en", "## " heading, "- " list item, else paragraph."""
+    out = {}
+    for cc in DATA:
+        for b in rd('tools/contractors/articles/%s.txt' % cc).split('@@ ')[1:]:
+            k, t = b.split('\n', 1)
+            out[tuple(k.split())] = t.strip().split('\n')
+    return out
+ART = articles()
+
+def article(slug, en, A):
+    h, li = '', False
+    for l in ART[slug, 'en' if en else 'ar']:
+        if li and l[:2] != '- ': h += '</ul>'; li = False
+        if l[:3] == '## ': h += '<h2>%s</h2>' % esc(A(l[3:]))
+        elif l[:2] == '- ':
+            if not li: h += '<ul>'; li = True
+            h += '<li>%s</li>' % esc(A(l[2:]))
+        else: h += '<p>%s</p>' % esc(A(l))
+    return '<div class="co-art">%s</div>' % (h + ('</ul>' if li else ''))
+
 def company(cc, en, c):
     """Own page for a company in FIT, made from the finished top-contractors page of the same country and language."""
     na, ne, ba, be, ta, te, src, *more = c
@@ -234,6 +257,12 @@ def company(cc, en, c):
         more_ = ''
         srcs = '<p style="margin:16px 0 0;font-size:14px" class="muted2">%s: %s</p>' % (w('المصادر', 'المصادر', 'Sources'), ' · '.join(
             '<a href="%s"%s>%s</a>' % (esc(u), ext, t['site'] if l == '@site' else esc(l)) for l, u in src + list(m['src'])))
+    gal = ''
+    if m.get('photos'):
+        it = ''.join('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" width="800" height="480" loading="lazy" decoding="async"><span>%s</span></a>' % (
+            up + 'assets/contractors/%s-%d.jpg' % (m['logo'], i), up + 'assets/contractors/%s-%d-s.jpg' % (m['logo'], i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in m['photos'])
+        gal = '<div class="co-galw">' + h2 % w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company') + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (
+            w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'), it)
     badge = '' if own else '<p style="margin:0 0 8px"><span class="tc-b">%s</span></p>' % esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD)))
     body = f'''
 <div class="wrap" style="padding-top:28px">
@@ -243,7 +272,7 @@ def company(cc, en, c):
 {badge}<p style="margin:0" class="muted">{esc(A(desc))}</p>
 </div>
 <section class="wrap sec tc-two co-sec">{chr(10).join(boxes)}</section>
-<section class="wrap sec co-sec">{more_}{srcs}
+<section class="wrap sec co-sec">{more_}{gal}{article(m["slug"], en, A)}{srcs}
 <p style="margin:16px 0 0"><a href="{SLUG}">{esc(w('كل شركات التشطيب والبناء', 'كل شركات التشطيب والبناء', 'All finishing and construction companies'))}</a></p></section>
 {ad[0] if ad else ''}
 

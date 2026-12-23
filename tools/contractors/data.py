@@ -21,6 +21,10 @@ FIT = {
 'eg': [
  ('البراوي للعمارة والديكور', 'Barawy', 'مدينة نصر', 'Nasr City', 'مكتب هندسي للتصميم المعماري والداخلي وتشطيب الشقق والفيلات، مع إشراف هندسي على التنفيذ. بيشتغل في القاهرة الجديدة وأكتوبر والشيخ زايد والعاصمة الإدارية وباقي مصر.', 'Engineering office for architectural and interior design and the finishing of flats and villas, with engineering supervision on site. Works in New Cairo, October, Sheikh Zayed, the New Capital and the rest of Egypt.', [OFF('https://www.barawey.com/')],
   dict(slug='company-barawy', logo='barawy', full='Barawy Contracting & Interior Design',
+      # design pictures from barawey.com (the company agreed); replace or extend when Ahmed sends photos of finished projects
+      photos=[(1, ('واجهة فيلا كلاسيك', 'Classic villa exterior')), (2, ('غرفة نوم مع جلسة', 'Bedroom with sitting area')), (3, ('ليفنج بكنبة برتقالي', 'Living room with an orange sofa')),
+              (4, ('مدخل وسلم رخام', 'Marble lobby and staircase')), (5, ('ريسبشن وسفرة', 'Reception and dining')), (6, ('غرفة نوم أخضر', 'Green bedroom')),
+              (7, ('مطبخ أمريكي', 'Open kitchen')), (8, ('ريسبشن أزرق غامق', 'Dark blue reception')), (9, ('ليفنج مودرن فاتح', 'Light modern living room'))],
        # 'about' = the company's own "عن البراوي" text (spelling tidied), 'steps' = its working steps, shortened
        about=(['البراوي مكتب هندسي مكوّن من مجموعة مهندسين متخصصين في أعمال التصميم والإشراف الهندسي على التنفيذ لجميع البنود، بدءًا من أعمال الخرسانة إلى أعمال التشطيبات والديكور. ولكل قسم فريق هندسي متخصص، له من الخبرة العلمية والعملية ما يؤهله لإدارة العمل بشكل احترافي ومهني يتناسب مع احترام المهنة ويليق بعملائنا الكرام.',
                'نهدف إلى ترسيخ فكرة «أعمال التشطيبات الهندسية» طبقًا لخطوات عمل واضحة.'],

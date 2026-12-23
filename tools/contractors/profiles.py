@@ -200,3 +200,16 @@ PROFILES = {
   J('مركز الخليج الدولي للمؤتمرات|برج المؤيد|بنك الخليج الدولي|مركز النعيم الصحي|مركز عراد الصحي|أعمال في حلبة الفورمولا 1', 'Gulf International Convention Centre|Almoayyed Tower|Gulf International Bank|Naim Health Centre|Arad Health Centre|Works at the Formula 1 circuit'),
   phone='+97317404949', site='https://www.almoayyedcg.com/'),
 }
+
+# more sources, used in the long texts (articles/*.txt)
+_M25 = ('MEED 2025', 'https://guest.meed.com/contractors-take-on-more-work-in-2025')
+for _k, _s in {
+    'Orascom Construction': ('Wikipedia', 'https://en.wikipedia.org/wiki/Orascom_Construction'),
+    'Hassan Allam Holding': ('Hassan Allam history', 'https://hassanallam.com/about-us'),
+    'The Arab Contractors': ('Wikipedia', 'https://en.wikipedia.org/wiki/Arab_Contractors'),
+    'Almabani': ('Lebanese American University', 'https://www.lau.edu.lb/experience/career-guidance/career-fair/participating-companies-2026/almabani-general-contractors.php'),
+    'Saudi Binladin Group': _M25, 'Trojan General Contracting': _M25, 'Midmac Contracting': _M25, 'UCC Holding': _M25, 'Nass Contracting': _M25, 'Nesma & Partners': _M25,
+    'Sobha Constructions': ('Metropolitan', 'https://metropolitan.realestate/blog/who-is-sobha-realty/'),
+    'Urbacon Trading & Contracting': ('Construction Digital', 'https://constructiondigital.com/company-reports/ucc-urbacon-construction-and-trading'),
+}.items():
+    PROFILES[_k]['src'] = list(PROFILES[_k]['src']) + [_s]
