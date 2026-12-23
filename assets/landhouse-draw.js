@@ -594,7 +594,7 @@
     var DAY = { sky: lin('#7FA9D6'), hor: lin('#DCE6EE'), ground: lin('#B9AE9C'), warm: 0.1, expo: 1.05 };
     /* straight from the front, or from the left with side = true → { c: canvas, s: pixels per metre, yb: ground line, x0: left end of the plot } */
     K.elevation = function (D, W, H, side) {
-      var o = D.o, len = side ? o.ld : o.lw, s = Math.min((W - 60) / (len + 1), (H - 40) / (D.top + 2.4)), yb = H - 24, x0 = (W - len * s) / 2, h = D.top / 2, yh = yb - h * s, f = s * 400, cam;
+      var o = D.o, len = side ? o.ld : o.lw, s = Math.min((W - 60) / (len + 1), (H - 40) / (D.top + (o.style === 'heritage' && o.cc && o.cc !== 'sa' && o.floors > 1 ? 4.6 : 2.4))), yb = H - 24, x0 = (W - len * s) / 2, h = D.top / 2, yh = yb - h * s, f = s * 400, cam;
       cam = side ? view([0, 1], [(x0 + len * s - W / 2) / s, 400], h, { f: f, cx: W / 2, yh: yh }) : camera({ p1: [x0, yb], p2: [x0 + o.lw * s, yb], yh: yh, f: f, cx: W / 2 }, o.lw);
       return ready(o).then(function () { return new Promise(function (ok) {
         render(Object.assign({ D: D, cam: cam, tex: tex, sun: o.sun }, DAY), W, H, 1, 20, function (a) { var k = document.createElement('canvas'); k.width = W; k.height = H; var x = k.getContext('2d'); x.fillStyle = '#EEF2F5'; x.fillRect(0, 0, W, yb); x.fillStyle = '#CFCAC0'; x.fillRect(0, yb, W, H - yb); x.drawImage(a, 0, 0); ok({ c: k, s: s, yb: yb, x0: x0 }); });

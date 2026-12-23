@@ -55,10 +55,11 @@
     return { sky: sky, hor: hor, ground: gr, warm: G.clamp(Math.max((hor[0] - hor[2]) * 2.5, (gr[0] - gr[2]) / (gr[0] + gr[2] + 0.02) * 0.9), 0, 1), expo: G.clamp(0.55 + 0.9 * (lum(gr) * 0.6 + lum(hor) * 0.4), 0.45, 1.15), side: lum(avg(0, hy, 0, 12)) > lum(avg(0, hy, 20, 32)) ? 'left' : 'right' };
   }
 
+  if (GU && window.HousePlan) window.HousePlan.local(window.LAND_GULF_ROOMS);
   /* a plan made on calculator-plan comes in the address; its rooms and size stay as they are */
-  var hash = window.LAND_PLAN || location.hash, given = /^#plan=/.test(hash) && window.HousePlan && window.PlanDraw && !GU ? window.HousePlan.unpack(hash.slice(6)) : null, house = null;
+  var hash = window.LAND_PLAN || location.hash, given = /^#plan=/.test(hash) && window.HousePlan && window.PlanDraw ? window.HousePlan.unpack(hash.slice(6)) : null, house = null;
   if (given) {
-    house = window.HousePlan.build(given.plan); ['style', 'mat', 'tone', 'lvl', 'fin'].forEach(function (k) { var e = form[k], v = given.looks[k]; if ([].some.call(e.options, function (o) { return o.value === v; })) e.value = v; });
+    house = window.HousePlan.build(given.plan); ['style', 'mat', 'tone', 'lvl', 'fin'].forEach(function (k) { var e = form[k], v = given.looks[k]; if (e && [].some.call(e.options, function (o) { return o.value === v; })) e.value = v; });
     form.lw.value = Math.ceil(house.W + (given.plan.q.open ? 5 : 0)); form.ld.value = Math.ceil(house.H + (given.plan.q.open ? 6 : 4)); ['type', 'cover', 'floors'].forEach(function (k) { form[k].closest('.field').hidden = true; });
     form.type.value = given.plan.q.open ? 'villa' : 'flat'; form.floors.value = given.plan.floors.length; $('[data-given]').hidden = false;
   }
@@ -69,23 +70,14 @@
     return { lw: G.clamp(num(form.lw.value), 0, 60), ld: G.clamp(num(form.ld.value), 0, 80), floors: G.clamp(Math.round(num(form.floors.value)) || 1, 1, 8), type: form.type.value, cover: Number(form.cover.value), style: form.style.value, mat: form.mat.value, tone: form.tone.value, accent: form.style.value === 'modern' && form.mat.value !== 'glass', sun: form.sun.value, lvl: form.lvl ? form.lvl.value : '', fin: form.fin.value, cc: GU ? CC : '' };
   }
   var count = G.count, cost = function (D) { return GU ? gulfCost(D) : G.cost(S, D, EN); };
-  function round(v) { var k = v > 2e5 ? 5000 : v > 5e4 ? 1000 : 500; return Math.round(v / k) * k; }
-  /* the Gulf: built area × the range that local sources publish for the chosen level */
-  function gulfCost(D) {
-    var a = D.area * D.o.floors, lv = GU.levels, on = lv.filter(function (l) { return l.id === D.o.fin; })[0] || lv[0];
-    return { gulf: true, on: on, lo: round(a * on.lo), hi: round(a * on.hi), built: a, rows: lv.map(function (l) { return { l: l, on: l === on, lo: round(a * l.lo), hi: round(a * l.hi) }; }), beds: count(D, ['bed', 'master', 'guest']), baths: count(D, ['bath']) };
-  }
-  var span = function (a, b) { return '\u2066' + fmt(a) + ' – ' + fmt(b) + '\u2069'; } /* always low – high, also inside Arabic */;
-  var SRC = function (l) { return l.src.map(function (i) { return T2(GU.src[i].n) + ' (' + T2(GU.src[i].d) + ')'; }).join(EN ? ', ' : '، '); };
-  var NOTE = function () { if (GU) return (EN ? 'An estimate: built area × the price per m² published by the sources shown. It leaves out the land, permits, design, lift, boundary wall, garden and furniture. The sources do not all say whether VAT is included, and the facade finish does not change the figure. ' : 'تقدير فقط: مساحة البناء × سعر المتر الذي نشرته المصادر المذكورة. لا يشمل الأرض والتراخيص والتصميم والمصعد والسور وتنسيق الحديقة والأثاث. ولا توضّح كل المصادر هل السعر شامل الضريبة، ونوع تشطيب الواجهة لا يغيّر الرقم. ') + T2(GU.note); return L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
+  var GK = GU && window.LAND_GULF_COST(GU, function () { return EN; }), span = GK && GK.span;
+  function gulfCost(D) { return Object.assign(GK.cost(D.area * D.o.floors, D.o.fin), { beds: count(D, ['bed', 'master', 'guest']), baths: count(D, D.plan ? ['bath', 'ens', 'wc'] : ['bath']) }); }
+  var NOTE = function () { if (GU) return GK.note(); return L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
   var LAW = function () { return L('ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.', 'This is a concept, not an engineering drawing, and cannot be used for permits or construction. The local authority sets setbacks, coverage and height, and a licensed engineer must prepare the final design.'); };
 
   function showCost(c) {
     var o = D.o, facts = '<ul class="lh-facts"><li><b class="num">' + fmt(D.area) + '</b> ' + L('م² للدور', 'm² per floor') + '</li><li><b class="num">' + fmt(c.built) + '</b> ' + L('م² مباني', 'm² built') + '</li><li><b class="num">' + c.beds + '</b> ' + L('غرف نوم', 'bedrooms') + '</li><li><b class="num">' + c.baths + '</b> ' + L('حمامات', 'bathrooms') + '</li></ul>';
-    if (c.gulf) out.innerHTML = '<h3>' + L('تكلفة البيت التقديرية', 'Estimated cost of the house') + '</h3><p class="lh-total lh-span"><b class="num" dir="ltr">' + span(c.lo, c.hi) + '</b> ' + CUR() + '</p>' +
-      '<p class="muted2 lh-sm">' + esc(T2(c.on.n)) + ' · <b class="num" dir="ltr">' + span(c.on.lo, c.on.hi) + '</b> ' + CUR() + (EN ? ' per m²' : ' للمتر المربع') + '</p>' + facts +
-      '<table class="lh-lv">' + c.rows.map(function (r) { return '<tr' + (r.on ? ' class="on"' : '') + '><td>' + esc(T2(r.l.n)) + '<small><bdi dir="ltr">' + span(r.l.lo, r.l.hi) + '</bdi> ' + CUR() + (EN ? '/m²' : ' للمتر') + ' · ' + r.l.src.map(function (i) { var s = GU.src[i]; return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener nofollow">' + esc(T2(s.n)) + '</a> (' + T2(s.d) + ')'; }).join(EN ? ', ' : '، ') + '</small></td><td class="num" dir="ltr">' + span(r.lo, r.hi) + '</td></tr>'; }).join('') + '</table>' +
-      (GU.weak ? '<p class="lh-weak">' + (EN ? 'Published prices for this country are few, so treat this as a rough figure.' : 'الأسعار المنشورة لهذه الدولة قليلة، فاعتبر الرقم تقريبيًا.') + '</p>' : '') + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
+    if (c.gulf) out.innerHTML = GK.html(c, facts);
     else out.innerHTML = '<h3>' + L('تكلفة البيت التقديرية', 'Estimated cost of the house') + '</h3><p class="lh-total"><b class="num">' + fmt(c.total) + '</b> ' + L('جنيه', 'EGP') + '</p>' +
       '<p class="muted2 lh-sm">' + L('المدى المتوقع ', 'Likely range ') + '<b class="num">' + fmt(c.lo) + ' – ' + fmt(c.hi) + '</b> · ' + L('المتر حوالي ', 'about ') + '<b class="num">' + fmt(c.per) + '</b>' + L(' جنيه', ' EGP per m²') + '</p>' +
       facts +
@@ -293,18 +285,6 @@
   }
   function head(p, t, px, py) { text(p.x, t, px, py, 27, { w: 700, a: p.A }); }
   function wrap(p, t, px, py, w, size, c) { var l = '', y = py; p.x.font = '400 ' + size + 'px ' + FONT; t.split(' ').forEach(function (k) { p.x.font = '400 ' + size + 'px ' + FONT; if (p.x.measureText(l + k).width > w) { text(p.x, l, px, y, size, { a: p.A, c: c }); l = ''; y += size * 1.6; } l += k + ' '; }); text(p.x, l, px, y, size, { a: p.A, c: c }); return y + size * 1.6; }
-  function gulfPage(p, c, D, y) { /* page 5 of a Gulf design */
-    var x = p.x, w = PW - 2 * M, col = [0, 0.4, 0.68], cell = function (t, i, o) { var q = p.s + p.d * (16 + w * col[i]); text(x, t, q, y + 36, 25, Object.assign({ a: p.A, max: w * 0.3 }, o || {})); };
-    text(x, m1(D.area) + ' × ' + D.o.floors + ' = ' + fmt(c.built) + L(' م²', ' m²') + (EN ? ' built area' : ' مساحة البناء'), p.s, y, 25, { a: p.A, c: '#4B5058' }); y += 34;
-    x.fillStyle = '#1C1F23'; x.fillRect(M, y, w, 62); [EN ? 'Level' : 'المستوى', (EN ? 'Published price per m²' : 'سعر المتر المنشور') + ' (' + CUR() + ')', (EN ? 'This house' : 'هذا البيت') + ' (' + CUR() + ')'].forEach(function (t, i) { cell(t, i, { w: 700, c: '#fff' }); }); y += 62;
-    c.rows.forEach(function (r) {
-      x.fillStyle = r.on ? '#FFEDD5' : '#fff'; x.fillRect(M, y, w, 104); var o = { w: r.on ? 700 : 400, c: r.on ? '#9A3412' : '#1C1F23' }; cell(T2(r.l.n), 0, o); cell(span(r.l.lo, r.l.hi), 1, o); cell(span(r.lo, r.hi), 2, o);
-      text(x, (EN ? 'Source: ' : 'المصدر: ') + SRC(r.l), p.s + p.d * 16, y + 78, 20, { a: p.A, c: '#5B6068' }); y += 104; x.fillStyle = '#E2DED6'; x.fillRect(M, y - 1, w, 1);
-    }); y += 26;
-    x.fillStyle = '#C2410C'; x.fillRect(M, y, w, 72); text(x, L('الإجمالي التقديري', 'Estimated total') + ' · ' + T2(c.on.n), p.s + p.d * 16, y + 37, 27, { w: 700, c: '#fff', a: p.A }); text(x, span(c.lo, c.hi) + ' ' + CUR(), p.e - p.d * 16, y + 37, 30, { w: 700, c: '#fff', a: p.Z }); y += 118;
-    y = wrap(p, NOTE(), p.s, y, w, 23, '#4B5058'); y = wrap(p, LAW(), p.s, y + 10, w, 23, '#4B5058');
-    text(x, EN ? 'Sources' : 'المصادر', p.s, y + 22, 23, { w: 700, a: p.A }); y += 62; GU.src.forEach(function (s) { text(x, T2(s.n) + ' · ' + s.u.split('/')[2].replace('www.', ''), p.s, y, 21, { a: p.A, c: '#4B5058' }); y += 36; });
-  }
   function makePdf() {
     var D = shown.D, c = cost(shown.D), o = D.o, pic = cv, pages = [];
     var kind = { villa: L('فيلا لعيلة واحدة', 'Single-family villa'), flat: L('شقة في كل دور', 'One flat per floor'), two: D.f.two ? L('شقتين في كل دور', 'Two flats per floor') : L('شقة في كل دور', 'One flat per floor') }[o.type];
@@ -329,7 +309,7 @@
       head(p, L('مواصفات التصميم', 'Design notes'), tx, 868); var y = 912;
       [L('الارتفاع لحد السور: ', 'Height to parapet: ') + m1(D.top) + MT(), L('ارتفاع الدور: ', 'Floor height: ') + G.FH + MT(), L('ارتداد أمامي: ', 'Front setback: ') + m1(D.f.front) + MT() + L(' · خلفي: ', ' · back: ') + m1(D.f.back) + MT() + L(' · جانبي: ', ' · sides: ') + m1(D.f.side) + MT(), L('نسبة البناء: ', 'Coverage: ') + Math.round(o.cover * 100) + '%', L('غرف النوم: ', 'Bedrooms: ') + c.beds + L(' · الحمامات: ', ' · bathrooms: ') + c.baths].forEach(function (t) { text(x, t, tx, y, 22, { a: p.A, c: '#4B5058', max: 590 }); y += 42; });
       pages.push(p.c);
-      p = page(5, L('التكلفة التقديرية', 'Estimated cost')); x = p.x; y = 134; if (c.gulf) return gulfPage(p, c, D, y), pages.push(p.c), Promise.all(pages.map(jpeg)); var rows = c.groups.reduce(function (s, g) { return s + g.rows.length + 1.35; }, 1), rh = Math.min(46, 830 / rows);
+      p = page(5, L('التكلفة التقديرية', 'Estimated cost')); x = p.x; y = 134; if (c.gulf) return GK.page(p, c, D.area, D.o.floors, y, { W: PW, M: M, text: text, law: LAW(), wrap: function (t, y) { return wrap(p, t, p.s, y, PW - 2 * M, 23, '#4B5058'); } }), pages.push(p.c), Promise.all(pages.map(jpeg)); var rows = c.groups.reduce(function (s, g) { return s + g.rows.length + 1.35; }, 1), rh = Math.min(46, 830 / rows);
       c.groups.forEach(function (g) {
         x.fillStyle = '#F3F1EC'; x.fillRect(M, y, PW - 2 * M, rh); text(x, g.t, p.s + p.d * 16, y + rh / 2, rh * 0.52, { w: 700, a: p.A }); text(x, fmt(g.sum), p.e - p.d * 16, y + rh / 2, rh * 0.52, { w: 700, a: p.Z, ltr: 1 }); y += rh;
         g.rows.forEach(function (r) { text(x, r[0], p.s + p.d * 16, y + rh / 2, rh * 0.46, { a: p.A }); text(x, r[2], PW / 2 + (EN ? -60 : 60), y + rh / 2, rh * 0.42, { a: p.A, c: '#5B6068' }); text(x, fmt(r[1]), p.e - p.d * 16, y + rh / 2, rh * 0.46, { a: p.Z, ltr: 1 }); y += rh; x.fillStyle = '#E2DED6'; x.fillRect(M, y, PW - 2 * M, 1); }); y += rh * 0.35;

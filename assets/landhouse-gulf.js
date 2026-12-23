@@ -40,6 +40,76 @@
     'ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.': 'هذا تصميم مبدئي للفكرة، وليس رسومات هندسية، ولا يصلح للترخيص أو التنفيذ. تحدد البلدية أو الجهة المختصة الارتدادات ونسبة البناء والارتفاع، ويجب أن يعدّ التصميم النهائي مهندس مرخّص.',
     'شقتين في كل دور': 'شقتان في كل دور', 'شكل المنظور غريب شوية. دوس "عدّل مكان الأرض" وظبط خط الأفق والنقطتين.': 'المنظور غير مضبوط. اضغط "عدّل مكان الأرض" واضبط خط الأفق والنقطتين.',
     'عرض المبنى أقل من ١٤ متر، فحسبناه شقة واحدة في الدور.': 'عرض المبنى أقل من ١٤ مترًا، لذلك حسبناه شقة واحدة في كل دور.', 'فيلا لعيلة واحدة': 'فيلا لعائلة واحدة', 'بنجهّز الملف…': 'جارٍ تجهيز الملف…',
+    /* calculator-plan */
+    'الدور التاني': 'الدور الثاني',
+    'المساحة كبيرة على دور واحد بالأوض دي. زوّد الأدوار أو الأوض.': 'المساحة كبيرة على دور واحد بهذه الغرف. زد عدد الأدوار أو الغرف.',
+    'المساحة دي متكفيش الأوض اللي اخترتها. أقل مساحة تنفع حوالي ': 'هذه المساحة لا تكفي الغرف التي اخترتها. أقل مساحة مناسبة نحو ',
+    ' م². زوّد المساحة، أو قلل الأوض أو الأدوار.': ' م². زد المساحة، أو قلّل الغرف أو الأدوار.',
+    'مقدرناش نوزّع الأوض دي. جرّب تقلل عددها أو تغيّر المساحة.': 'تعذّر توزيع هذه الغرف. جرّب تقليل عددها أو تغيير المساحة.',
+    'زوّدنا فوق ': 'أضفنا في الأدوار العليا: ',
+    ' عشان الأدوار تبقى بنفس مساحة الأرضي.': ' لتكون الأدوار بمساحة الدور الأرضي.',
+    'اختيار ': 'الخيار ',
+    'صالة في النص': 'صالة في الوسط',
+    'طرقة بالطول': 'ممر طولي',
+    'طرقة بالعرض': 'ممر عرضي',
+    'دوس على أي غرفة تغيّرها أو تبدّل مكانها، واسحب الحيطة بين غرفتين تكبّر واحدة وتصغّر التانية.': 'اضغط على أي غرفة لتغييرها أو تبديل مكانها، واسحب الجدار بين غرفتين لتغيير مقاسهما.',
+    'لف المجسم بصباعك أو بالماوس.': 'أدر المجسم بإصبعك أو بالفأرة.',
+    'لوحة كاملة تنزّلها وتوريها للمهندس.': 'لوحة كاملة يمكنك تنزيلها وعرضها على المهندس.',
+    'حرّك الحيطة بين ': 'حرّك الجدار بين ',
+    ' · من غير شباك': ' · بلا نافذة',
+    'دوس على الغرفة التانية': 'اضغط على الغرفة الأخرى',
+    'الغرفة دي مكانها ثابت، اختار غرفة تانية.': 'مكان هذه الغرفة ثابت. اختر غرفة أخرى.',
+    'المباني': 'مساحة البناء',
+    'تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. التكلفة تقديرية.': 'تصميم مبدئي للفكرة، وليس رسومات هندسية، ولا يصلح للترخيص أو التنفيذ. التكلفة تقديرية.',
+    'بنجهّز اللوحة…': 'جارٍ تجهيز اللوحة…',
+    'حصلت مشكلة في تجهيز اللوحة. جرّب تاني.': 'تعذّر تجهيز اللوحة. حاول مرة أخرى.',
+    'الأوض والمقاسات (متر)': 'الغرف والمقاسات (متر)',
+    'البيت من بره': 'البيت من الخارج',
+    'الشارع والبيوت اللي حواليه مرسومة للتوضيح، مش صورة لمكان حقيقي.': 'الشارع والبيوت المجاورة مرسومة للتوضيح، وليست صورة لمكان حقيقي.',
+    'الارتفاع لحد السور ': 'الارتفاع حتى سترة السطح ',
+    'اتحسبت يوم ': 'حُسبت يوم ',
+    'الأرض أصغر من المبنى اللي صممته: ': 'الأرض أصغر من المبنى الذي صممته: ',
+    ' م. اكتب عرض وعمق أكبر، أو غيّر المخطط.': ' م. أدخل عرضًا وعمقًا أكبر، أو غيّر المخطط.',
     'سفرة': 'غرفة طعام', 'معيشة': 'صالة', 'ريسبشن': 'صالة', 'سلم': 'درج', 'طرقة': 'ممر', 'شقة في كل دور': 'شقة في كل دور'
+  };
+
+  /* the Gulf cost, used by calculator-land and calculator-plan: built area × the range that local sources publish for the chosen level */
+  window.LAND_GULF_COST = function (GU, EN) { /* EN: a function, because a PDF can be made in the other language */
+    var T2 = function (p) { return p[EN() ? 1 : 0]; }, CUR = function () { return T2(GU.cur); }, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); }, m1 = function (n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); };
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    function round(v) { var k = v > 2e5 ? 5000 : v > 5e4 ? 1000 : 500; return Math.round(v / k) * k; }
+    function cost(a, fin) {
+      var lv = GU.levels, on = lv.filter(function (l) { return l.id === fin; })[0] || lv[0];
+      return { gulf: true, on: on, lo: round(a * on.lo), hi: round(a * on.hi), built: a, rows: lv.map(function (l) { return { l: l, on: l === on, lo: round(a * l.lo), hi: round(a * l.hi) }; }) };
+    }
+    var span = function (a, b) { return '\u2066' + fmt(a) + ' – ' + fmt(b) + '\u2069'; }; /* always low – high, also inside Arabic */
+    var SRC = function (l) { return l.src.map(function (i) { return T2(GU.src[i].n) + ' (' + T2(GU.src[i].d) + ')'; }).join(EN() ? ', ' : '، '); };
+    var NOTE = function () { return (EN() ? 'An estimate: built area × the price per m² published by the sources shown. It leaves out the land, permits, design, lift, boundary wall, garden and furniture. The sources do not all say whether VAT is included, and the facade finish does not change the figure. ' : 'تقدير فقط: مساحة البناء × سعر المتر الذي نشرته المصادر المذكورة. لا يشمل الأرض والتراخيص والتصميم والمصعد والسور وتنسيق الحديقة والأثاث. ولا توضّح كل المصادر هل السعر شامل الضريبة، ونوع تشطيب الواجهة لا يغيّر الرقم. ') + T2(GU.note); };
+    function html(c, facts) {
+      return '<h3>' + (EN() ? 'Estimated cost of the house' : 'تكلفة البيت التقديرية') + '</h3><p class="lh-total lh-span"><b class="num" dir="ltr">' + span(c.lo, c.hi) + '</b> ' + CUR() + '</p>' +
+        '<p class="muted2 lh-sm">' + esc(T2(c.on.n)) + ' · <b class="num" dir="ltr">' + span(c.on.lo, c.on.hi) + '</b> ' + CUR() + (EN() ? ' per m²' : ' للمتر المربع') + '</p>' + (facts || '') +
+        '<table class="lh-lv">' + c.rows.map(function (r) { return '<tr' + (r.on ? ' class="on"' : '') + '><td>' + esc(T2(r.l.n)) + '<small><bdi dir="ltr">' + span(r.l.lo, r.l.hi) + '</bdi> ' + CUR() + (EN() ? '/m²' : ' للمتر') + ' · ' + r.l.src.map(function (i) { var s = GU.src[i]; return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener nofollow">' + esc(T2(s.n)) + '</a> (' + T2(s.d) + ')'; }).join(EN() ? ', ' : '، ') + '</small></td><td class="num" dir="ltr">' + span(r.lo, r.hi) + '</td></tr>'; }).join('') + '</table>' +
+        (GU.weak ? '<p class="lh-weak">' + (EN() ? 'Published prices for this country are few, so treat this as a rough figure.' : 'الأسعار المنشورة لهذه الدولة قليلة، فاعتبر الرقم تقريبيًا.') + '</p>' : '') + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
+    }
+    function page(p, c, area, floors, y, o0) { /* the cost page of the PDF */
+      var PW = o0.W, M = o0.M, text = o0.text;
+      var x = p.x, w = PW - 2 * M, col = [0, 0.4, 0.68], cell = function (t, i, o) { var q = p.s + p.d * (16 + w * col[i]); text(x, t, q, y + 36, 25, Object.assign({ a: p.A, max: w * 0.3 }, o || {})); };
+      text(x, (EN() ? 'Built area: ' : 'مساحة البناء: ') + '\u2066' + m1(area) + ' × ' + floors + ' = ' + fmt(c.built) + '\u2069' + (EN() ? ' m²' : ' م²'), p.s, y, 25, { a: p.A, c: '#4B5058' }); y += 34;
+      x.fillStyle = '#1C1F23'; x.fillRect(M, y, w, 62); [EN() ? 'Level' : 'المستوى', (EN() ? 'Published price per m²' : 'سعر المتر المنشور') + ' (' + CUR() + ')', (EN() ? 'This house' : 'هذا البيت') + ' (' + CUR() + ')'].forEach(function (t, i) { cell(t, i, { w: 700, c: '#fff' }); }); y += 62;
+      c.rows.forEach(function (r) {
+        x.fillStyle = r.on ? '#FFEDD5' : '#fff'; x.fillRect(M, y, w, 104); var o = { w: r.on ? 700 : 400, c: r.on ? '#9A3412' : '#1C1F23' }; cell(T2(r.l.n), 0, o); cell(span(r.l.lo, r.l.hi), 1, o); cell(span(r.lo, r.hi), 2, o);
+        text(x, (EN() ? 'Source: ' : 'المصدر: ') + SRC(r.l), p.s + p.d * 16, y + 78, 20, { a: p.A, c: '#5B6068' }); y += 104; x.fillStyle = '#E2DED6'; x.fillRect(M, y - 1, w, 1);
+      }); y += 26;
+      x.fillStyle = '#C2410C'; x.fillRect(M, y, w, 72); text(x, (EN() ? 'Estimated total' : 'الإجمالي التقديري') + ' · ' + T2(c.on.n), p.s + p.d * 16, y + 37, 27, { w: 700, c: '#fff', a: p.A }); text(x, span(c.lo, c.hi) + ' ' + CUR(), p.e - p.d * 16, y + 37, 30, { w: 700, c: '#fff', a: p.Z }); y += 118;
+      y = o0.wrap(NOTE(), y); y = o0.wrap(o0.law, y + 10);
+      text(x, EN() ? 'Sources' : 'المصادر', p.s, y + 22, 23, { w: 700, a: p.A }); y += 62; GU.src.forEach(function (s) { text(x, T2(s.n) + ' · ' + s.u.split('/')[2].replace('www.', ''), p.s, y, 21, { a: p.A, c: '#4B5058' }); y += 36; });
+    }
+    return { cost: cost, html: html, page: page, note: NOTE, span: span, cur: CUR };
+  };
+
+  /* what the rooms are called in a Gulf house; the majlis stays a room of its own, never the central hall */
+  window.LAND_GULF_ROOMS = {
+    n: { living: ['مجلس', 'Majlis'], family: ['صالة عائلية', 'Family hall'], dining: ['غرفة طعام', 'Dining'], master: ['نوم رئيسية', 'Master bed'], maid: ['غرفة عاملة', 'Maid room'], garage: ['كراج', 'Garage'], laundry: ['غسيل', 'Laundry'], dress: ['غرفة ملابس', 'Dressing'], stair: ['درج', 'Stairs'], hall: ['ممر', 'Corridor'], shaft: ['منور', 'Shaft'], balcony: ['شرفة', 'Balcony'] },
+    k: { living: { a: 30, own: 1 }, family: { a: 24 }, wc: { key: 1.2 } }
   };
 })();

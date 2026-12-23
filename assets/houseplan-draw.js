@@ -14,7 +14,7 @@
     var s = Math.min((bw - pad * 2) / B.W, (bh - pad * 2) / (B.H + up + dn)), ox = bx + (bw - B.W * s) / 2, oy = by + (bh - (B.H + up + dn) * s) / 2, X = function (v) { return ox + v * s; }, Y = function (v) { return oy + (B.H + up - v) * s; };
     var rc = function (a, f, st, w) { x.beginPath(); x.rect(X(a.x0), Y(a.y1), (a.x1 - a.x0) * s, (a.y1 - a.y0) * s); if (f) { x.fillStyle = f; x.fill(); } if (st) { x.strokeStyle = st; x.lineWidth = w || 1; x.stroke(); } };
     x.save(); x.lineCap = 'butt'; x.lineJoin = 'miter';
-    out.forEach(function (o) { rc(o, '#EFEDE6', '#8b8f96', 1.2); if (th) return; x.strokeStyle = '#d6d2c8'; x.lineWidth = 1; x.beginPath(); for (var v = o.x0 + 0.6; v < o.x1; v += 0.6) { x.moveTo(X(v), Y(o.y0)); x.lineTo(X(v), Y(o.y1)); } x.stroke(); var t = o.k === 'terrace' ? ['تراس', 'Terrace'] : ['بلكونة', 'Balcony']; text(x, t[opt.en ? 1 : 0], X((o.x0 + o.x1) / 2), Y((o.y0 + o.y1) / 2), Math.min(17, s * 0.42), { w: 600, c: '#5B6068' }); });
+    out.forEach(function (o) { rc(o, '#EFEDE6', '#8b8f96', 1.2); if (th) return; x.strokeStyle = '#d6d2c8'; x.lineWidth = 1; x.beginPath(); for (var v = o.x0 + 0.6; v < o.x1; v += 0.6) { x.moveTo(X(v), Y(o.y0)); x.lineTo(X(v), Y(o.y1)); } x.stroke(); var t = window.HousePlan.NAMES[o.k]; text(x, t[opt.en ? 1 : 0], X((o.x0 + o.x1) / 2), Y((o.y0 + o.y1) / 2), Math.min(17, s * 0.42), { w: 600, c: '#5B6068' }); });
     F.rooms.forEach(function (r) { rc(r, FILL[r.k]); });
     if (!th) F.rooms.forEach(function (r) { r.items.forEach(function (i) { item(x, i, X, Y, s); }); });
     if (opt.sel != null) F.rooms.forEach(function (r) { if (r.id === opt.sel) rc(r, 'rgba(194,65,12,.16)', '#C2410C', 4); });

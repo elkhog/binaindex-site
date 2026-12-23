@@ -13,6 +13,7 @@
     bath: { n: ['حمام', 'Bathroom'], a: 5, min: 1.6, el: 0.2, key: 6 }, wc: { n: ['حمام ضيوف', 'Guest WC'], a: 3, min: 1.4, el: 0.1, key: 3.5 }, ens: { n: ['حمام خاص', 'En-suite'], a: 5, min: 1.6, el: 0.2 }, dress: { n: ['دريسنج', 'Dressing'], a: 4, min: 1.4, el: 0.2 },
     stair: { n: ['سلم', 'Stairs'], a: 11, min: 2.6, el: 0 }, lobby: { n: ['مدخل', 'Entrance'], a: 8, min: 1.9, el: 0 }, hall: { n: ['طرقة', 'Corridor'], a: 0 }, shaft: { n: ['منور', 'Shaft'], a: 3 }
   };
+  var NAMES = { terrace: ['تراس', 'Terrace'], balcony: ['بلكونة', 'Balcony'] };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, rep = function (k, n) { var a = []; for (var i = 0; i < n; i++) a.push(k); return a; }, sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
 
   /* ---------- 1. which room goes on which floor ---------- */
@@ -82,7 +83,7 @@
   }
   function floorBest(rooms, S, level, floors, seedOrder) {
     var spineK = 'hall', list = rooms.slice(), V = S.dir === 'V';
-    if (S.wide) { var i = list.indexOf('family'); if (i < 0) i = list.indexOf('living'); if (i < 0) spineK = 'family'; else spineK = list.splice(i, 1)[0]; }
+    if (S.wide) { var i = list.indexOf('family'); if (i < 0) i = K.living.own ? -1 : list.indexOf('living'); if (i < 0) spineK = 'family'; else spineK = list.splice(i, 1)[0]; }
     var G = groups(list, S.open), n = G.length, best = null; if (n < 2 || n > 11) return null;
     G.forEach(function (g) { g.forEach(function (c) { if (c.k === 'garage') c.v = V; }); });
     var fixed = []; if (floors > 1) fixed.push({ k: 'stair', fix: 1 }); if (!V && level === 0) fixed.push({ k: 'lobby', fix: 1 });
@@ -237,8 +238,14 @@
       wall('tv', 1.6, 0.4, [opp(i)]); wall('plant', 0.45, 0.45, solid, 0);
     };
     var eat = function (cx, cy) { var v = d > w, n = Math.max(w, d) > 3.8 ? 1.9 : 1.4, a = v ? [cx - 0.45, cy - n / 2, cx + 0.45, cy + n / 2] : [cx - n / 2, cy - 0.45, cx + n / 2, cy + 0.45], b = [a[0] - (v ? 0.5 : 0), a[1] - (v ? 0 : 0.5), a[2] + (v ? 0.5 : 0), a[3] + (v ? 0 : 0.5)]; if (!hit(b)) push('dine', b, v ? 1 : 0); };
+    var around = function () { /* a majlis: seats along the walls, tables and a carpet in the middle */
+      quiet.forEach(function (i) { var hi = i % 2 ? y1 : x1, a = i % 2 ? y0 : x0; while (a + 1.7 <= hi + 0.01) { var l = Math.min(2.4, hi - a), s = spot(i, a, l, 0.8); if (l >= 1.7 && !hit(s)) { push('sofa', s, i); a += l + 0.06; } else a += 0.1; } });
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, v = d > w, n = Math.max(w, d) > 6 ? 2 : 1; if (Math.min(w, d) < 3) return; push('rug', [x0 + 1.05, y0 + 1.05, x1 - 1.05, y1 - 1.05], 0);
+      for (var j = 0; j < n; j++) { var g = n > 1 ? (j ? 1 : -1) * Math.max(w, d) * 0.17 : 0, tx = cx + (v ? 0 : g), ty = cy + (v ? g : 0), t = v ? [tx - 0.3, ty - 0.6, tx + 0.3, ty + 0.6] : [tx - 0.6, ty - 0.3, tx + 0.6, ty + 0.3]; if (!hit(t)) push('table', t, v ? 1 : 0); }
+    };
     switch (r.k) {
       case 'living': case 'family':
+        if (r.k === 'living' && K.living.own && !r.spine) { around(); break; }
         if (r.spine) { var y0b = y0, y1b = y1, x1b = x1, x0b = x0; if (d > w) { y0 = r.ent || r.y0 < 0.01 ? Math.max(y0, y1 - Math.max(4.6, d * 0.55)) : y0; d = y1 - y0; } sit(); y0 = y0b; d = y1 - y0; if (d > 9 && w > 3) wall('console', 1.2, 0.35, [1, 3]); break; }
         sit(); break;
       case 'dining': eat((x0 + x1) / 2, (y0 + y1) / 2); wall('console', 1.4, 0.4, solid); break;
@@ -283,6 +290,8 @@
     var lx = x.len, ly = y.len; a[A.i] = Object.assign({}, y, { len: lx }); b[B.i] = Object.assign({}, x, { len: ly }); return true;
   }
   function setKind(p, l, r, k) { var c = cellsOf(p, l, r.band)[r.i]; if (!c || c.fix) return false; if (r.part) c[r.part] = k; else c.k = k; return true; }
+  /* other room names and usual sizes, for a page about another country */
+  function local(o) { Object.keys(o.n).forEach(function (k) { if (K[k]) K[k].n = o.n[k]; else NAMES[k] = o.n[k]; }); Object.keys(o.k).forEach(function (k) { Object.assign(K[k], o.k[k]); }); }
   /* a plan written into an address by houseplan.js (pack) → { plan, looks }, or null when it is not one */
   function unpack(t) {
     try {
@@ -294,5 +303,5 @@
   }
   var count = function (B, kinds) { return sum(B.floors.map(function (f) { return f.rooms.filter(function (r) { return kinds.indexOf(r.k) > -1; }).length; })); };
 
-  window.HousePlan = { K: K, FH: FH, program: program, generate: generate, build: build, house: house, slide: slide, swap: swap, setKind: setKind, unpack: unpack, count: count };
+  window.HousePlan = { K: K, NAMES: NAMES, local: local, FH: FH, program: program, generate: generate, build: build, house: house, slide: slide, swap: swap, setKind: setKind, unpack: unpack, count: count };
 })();
