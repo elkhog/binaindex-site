@@ -56,7 +56,7 @@
   }
 
   /* a plan made on calculator-plan comes in the address; its rooms and size stay as they are */
-  var given = /^#plan=/.test(location.hash) && window.HousePlan && window.PlanDraw && !GU ? window.HousePlan.unpack(location.hash.slice(6)) : null, house = null;
+  var hash = window.LAND_PLAN || location.hash, given = /^#plan=/.test(hash) && window.HousePlan && window.PlanDraw && !GU ? window.HousePlan.unpack(hash.slice(6)) : null, house = null;
   if (given) {
     house = window.HousePlan.build(given.plan); ['style', 'mat', 'tone', 'lvl', 'fin'].forEach(function (k) { var e = form[k], v = given.looks[k]; if ([].some.call(e.options, function (o) { return o.value === v; })) e.value = v; });
     form.lw.value = Math.ceil(house.W + (given.plan.q.open ? 5 : 0)); form.ld.value = Math.ceil(house.H + (given.plan.q.open ? 6 : 4)); ['type', 'cover', 'floors'].forEach(function (k) { form[k].closest('.field').hidden = true; });
