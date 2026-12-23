@@ -21,7 +21,7 @@
 .lh-h[data-h=h]::after{content:"↕";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px}
 .lh-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 20px}
 .lh-bar p{margin:0;flex:1 1 320px}.lh-bar .btn{min-height:46px}
-.lh-msg{margin:0;padding:10px 20px;background:var(--accent-soft);color:#7C2D12;font-weight:600;font-size:14px}
+.lh-msg{margin:0;padding:10px 20px;background:var(--accent-soft);color:var(--accent-d);font-weight:600;font-size:14px}
 [data-land] [hidden]{display:none!important}
 .lh-form{display:flex;flex-direction:column;gap:18px}
 .lh-form fieldset{border:0;margin:0;padding:0}.lh-form legend{font-weight:700;font-size:17px;padding:0;margin-bottom:10px}
@@ -42,3 +42,5 @@
 .lh-plans figcaption{padding:12px 16px 0;font-weight:700;color:#1C1F23}.lh-plans canvas{display:block;width:100%;height:auto}
 @media (max-width:760px){.lh-empty{padding:28px 16px}.lh-bar{padding:12px 16px}.lh-bar .btn{flex:1 1 auto}.lh-total b{font-size:28px}.lh-facts{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.lh-stage.busy::after{animation:none;background-size:100% 100%}}
+.lh-span b{font-size:27px;white-space:nowrap}.lh-lv{margin-top:4px}.lh-lv tr{border-bottom:1px solid var(--line2)}.lh-lv .on td{color:var(--accent-d);font-weight:700}.lh-lv td{padding:9px 0!important}.lh-lv small{font-weight:400}.lh-weak{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-d);font-size:14px;font-weight:600}
+@media (max-width:760px){.lh-span b{font-size:23px}}

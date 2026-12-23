@@ -7,7 +7,7 @@
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   /* ---------- 1. design ---------- */
-  /* o: { lw, ld: plot, floors, type: villa|flat|two, cover: 0.5–0.8, style: modern|classic } */
+  /* o: { lw, ld: plot, floors, type: villa|flat|two, cover: 0.5–0.8, style: modern|classic|heritage, cc: Gulf country or nothing for Egypt } */
   function footprint(o) {
     var villa = o.type === 'villa', w = o.lw, d = o.ld, sx = 0, front, back;
     if (villa) { /* the same setback on every side */
@@ -94,7 +94,7 @@
   /* ---------- 2. boxes ---------- */
   function boxes(D, ox) {
     ox = ox || 0;
-    var o = D.o, f = D.f, B = [], X = ox + f.x, Y = f.y, W = f.w, d = f.d, modern = o.style !== 'classic', n = o.floors;
+    var o = D.o, f = D.f, B = [], X = ox + f.x, Y = f.y, W = f.w, d = f.d, modern = o.style === 'modern', her = o.style === 'heritage', n = o.floors;
     var main = o.mat, side = o.side || (f.open ? o.mat : 'paint'), trim = 'trim';
     var box = function (x0, y0, z0, x1, y1, z1, m, more) { var b = { a: [X + x0, Y + y0, z0, X + x1, Y + y1, z1], m: m, h: D, ox: ox }; for (var i in more || {}) b[i] = more[i]; B.push(b); return b; };
     var stair = D.floors[0].rooms.filter(function (r) { return r.k === 'stair'; })[0], sx0 = stair.x0, sx1 = stair.x1;
@@ -125,12 +125,13 @@
       ['F', 'B', 'L', 'R'].forEach(function (s) { wall(s, l, z, by[s]); });
       if (l) {
         if (modern) box(-0.05, -0.05, z - 0.14, W + 0.05, d + 0.05, z + 0.06, trim, { big: 1 });
-        else { box(-0.12, -0.12, z - 0.1, W + 0.12, d + 0.12, z + 0.05, trim, { big: 1 }); box(-0.06, -0.06, z - 0.22, W + 0.06, d + 0.06, z - 0.1, trim); }
+        else if (!her) { box(-0.12, -0.12, z - 0.1, W + 0.12, d + 0.12, z + 0.05, trim, { big: 1 }); box(-0.06, -0.06, z - 0.22, W + 0.06, d + 0.06, z - 0.1, trim); }
       }
       by.F.concat(f.open ? by.L.concat(by.R) : []).forEach(function (p) {
         if (p.door || p.w < 0.9) return;
-        var a = p.c - p.w / 2, b = p.c + p.w / 2, z0 = z + p.sill, z1 = z + p.head, pr = modern ? 0.2 : 0.07, t = modern ? 0.08 : 0.16;
+        var a = p.c - p.w / 2, b = p.c + p.w / 2, z0 = z + p.sill, z1 = z + p.head, pr = modern ? 0.2 : 0.07, t = modern ? 0.08 : her ? 0.1 : 0.16;
         var fr = function (a, b, z0, z1) {
+          var trim = her ? 'wood' : 'trim';
           if (p.s === 'F') box(a, -pr, z0, b, 0, z1, trim); else if (p.s === 'L') box(-pr, a, z0, 0, b, z1, trim); else box(W, a, z0, W + pr, b, z1, trim);
         };
         var balc = p.s === 'F' && p.sill < 0.1;
@@ -140,26 +141,37 @@
     }
     /* balconies */
     D.bal.forEach(function (b) {
-      var z = ZP + b.l * FH, r = modern ? 'rail' : 'balu', y = -b.d;
+      var z = ZP + b.l * FH, r = modern ? 'rail' : her ? 'screen' : 'balu', y = -b.d;
       box(b.x0, y, z - 0.18, b.x1, 0, z + 0.04, trim, { big: 1 });
       box(b.x0 + 0.05, y + 0.05, z + 0.04, b.x1 - 0.05, y + (modern ? 0.07 : 0.15), z + 1, r);
       box(b.x0 + 0.05, y + 0.07, z + 0.04, b.x0 + (modern ? 0.07 : 0.15), 0, z + 1, r);
       box(b.x1 - (modern ? 0.07 : 0.15), y + 0.07, z + 0.04, b.x1 - 0.05, 0, z + 1, r);
-      var hm = modern ? 'metal' : trim, h = modern ? 0.05 : 0.1, k = modern ? 0.09 : 0.2;
+      var hm = modern ? 'metal' : her ? 'wood' : trim, h = modern ? 0.05 : 0.1, k = modern ? 0.09 : 0.2;
       box(b.x0 + 0.03, y + 0.03, z + 1, b.x1 - 0.03, y + 0.03 + k, z + 1 + h, hm);
       box(b.x0 + 0.03, y + 0.03 + k, z + 1, b.x0 + 0.03 + k, 0, z + 1 + h, hm);
       box(b.x1 - 0.03 - k, y + 0.03 + k, z + 1, b.x1 - 0.03, 0, z + 1 + h, hm);
     });
     /* roof */
-    var H = D.H, e = modern ? 0.08 : 0.3;
+    var H = D.H, e = modern ? 0.08 : her ? 0.02 : 0.3;
     box(-e, -e, H, W + e, d + e, H + 0.16, trim, { big: 1 });
-    if (!modern) box(-0.16, -0.16, H - 0.16, W + 0.16, d + 0.16, H, trim);
+    if (!modern && !her) box(-0.16, -0.16, H - 0.16, W + 0.16, d + 0.16, H, trim);
     [[0, 0, W, 0.16], [0, d - 0.16, W, d], [0, 0.16, 0.16, d - 0.16], [W - 0.16, 0.16, W, d - 0.16]].forEach(function (q, i) {
       box(q[0], q[1], H + 0.16, q[2], q[3], H + 0.95, i === 0 ? main : side, { big: 1 });
       box(q[0] - 0.05, q[1] - 0.05, H + 0.95, q[2] + 0.05, q[3] + 0.05, H + 1.03, trim);
     });
-    box(sx0 + 0.1, stair.y0, H + 0.16, sx1, stair.y1, H + 2.75, 'paint', { big: 1 });
-    box(sx0 - 0.1, stair.y0 - 0.2, H + 2.75, sx1 + 0.2, stair.y1 + 0.2, H + 2.9, trim, { big: 1 });
+    if (her) { /* stepped battlements along the front and the sides */
+      var teeth = function (len, put) { var c = Math.max(3, Math.round(len / 1.15)), w = len / c; for (var i = 0; i < c; i++) { put(i * w + w * 0.18, i * w + w * 0.82, H + 1.03, H + 1.3); put(i * w + w * 0.34, i * w + w * 0.66, H + 1.3, H + 1.55); } };
+      teeth(W, function (a, b, z0, z1) { box(a, 0, z0, b, 0.16, z1, side); });
+      if (f.open) { teeth(d, function (a, b, z0, z1) { box(0, a, z0, 0.16, b, z1, side); }); teeth(d, function (a, b, z0, z1) { box(W - 0.16, a, z0, W, b, z1, side); }); }
+    }
+    if (her && o.cc !== 'sa') { /* the stair room becomes a wind tower, as in the old Gulf ports */
+      var tq = Math.min(sx1 - sx0 - 0.1, stair.y1 - stair.y0, 2.8);
+      box(sx0 + 0.1, stair.y0, H + 0.16, sx0 + 0.1 + tq, stair.y0 + tq, H + 4.6, 'wind', { big: 1 }); box(sx0, stair.y0 - 0.1, H + 4.6, sx0 + 0.2 + tq, stair.y0 + tq + 0.1, H + 4.75, trim);
+      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (q) { box(sx0 + 0.1 + q[0] * (tq - 0.35), stair.y0 + q[1] * (tq - 0.35), H + 4.75, sx0 + 0.45 + q[0] * (tq - 0.35), stair.y0 + 0.35 + q[1] * (tq - 0.35), H + 5.15, side); });
+    } else {
+      box(sx0 + 0.1, stair.y0, H + 0.16, sx1, stair.y1, H + 2.75, her ? side : 'paint', { big: 1 });
+      box(sx0 - 0.1, stair.y0 - 0.2, H + 2.75, sx1 + 0.2, stair.y1 + 0.2, H + 2.9, trim, { big: 1 });
+    }
     if (modern && f.open && W - sx1 > 4) {
       var p0 = sx1 + 0.8, p1 = Math.min(W - 0.6, p0 + 4.6), q0 = 0.7, q1 = 4;
       [[p0, q0], [p1 - 0.14, q0], [p0, q1 - 0.14], [p1 - 0.14, q1 - 0.14]].forEach(function (q) { box(q[0], q[1], H + 0.16, q[0] + 0.14, q[1] + 0.14, H + 2.5, 'wood'); });
@@ -168,7 +180,7 @@
     }
     /* entrance */
     var dc = (sx0 + sx1) / 2, st = Math.min(f.front, 1.1);
-    if (n > 0) box(dc - 1.15, -Math.min(1.1, st + 0.2), ZP + 2.72, dc + 1.15, 0, ZP + 2.9, modern ? 'metal' : trim, { big: 1 });
+    if (n > 0) box(dc - 1.15, -Math.min(1.1, st + 0.2), ZP + 2.72, dc + 1.15, 0, ZP + 2.9, modern ? 'metal' : her ? 'wood' : trim, { big: 1 });
     if (st > 0.3) for (var s = 0; s < 3; s++) box(dc - 1.05 - s * 0.12, -st * (s + 1) / 3, 0, dc + 1.05 + s * 0.12, -st * s / 3, ZP - s * 0.15, 'step');
     /* plot */
     var P = function (x0, y0, z0, x1, y1, z1, m, more) { return box(x0 - f.x, y0 - Y, z0, x1 - f.x, y1 - Y, z1, m, more); };
@@ -179,16 +191,23 @@
         P(x0, y0, 0, x1, y1, 0.7, main === 'cladding' || main === 'glass' ? 'paint' : main, { big: 1 }); P(x0 - 0.03, y0 - 0.03, 0.7, x1 + 0.03, y1 + 0.03, 0.77, trim);
         var c = x1 - x0 > y1 - y0; P(c ? x0 : x0 + 0.08, c ? y0 + 0.08 : y0, 0.77, c ? x1 : x0 + 0.12, c ? y0 + 0.12 : y1, 1.5, 'bars');
       };
+      if (o.cc) { /* the Gulf villa stands behind a solid wall: lower on the visitor's house, so that the design stays visible */
+        var wh = o.lived ? 2.3 : 1.25; fence = function (x0, y0, x1, y1) {
+          var fm = main === 'cladding' || main === 'glass' ? 'paint' : main, c = x1 - x0 > y1 - y0; P(x0, y0, 0, x1, y1, wh, fm, { big: 1 }); P(x0 - 0.04, y0 - 0.04, wh, x1 + 0.04, y1 + 0.04, wh + 0.08, trim);
+          if (!o.lived) P(c ? x0 : x0 + 0.07, c ? y0 + 0.07 : y0, wh + 0.08, c ? x1 : x0 + 0.13, c ? y0 + 0.13 : y1, 1.95, her ? 'screen' : 'slats');
+        };
+        if (o.lived) { P(gx0, 0.02, 0.05, gx1, 0.12, 2.15, 'gate', { big: 1 }); }
+      }
       fence(0, 0, gx0 - 0.2, 0.2); fence(gx1 + 0.2, 0, L, 0.2); fence(0, 0.2, 0.2, K); fence(L - 0.2, 0.2, L, K);
-      [gx0 - 0.4, gx1].forEach(function (x) { P(x, -0.05, 0, x + 0.4, 0.35, 1.8, main === 'glass' ? 'paint' : main, { big: 1 }); P(x - 0.05, -0.1, 1.8, x + 0.45, 0.4, 1.9, trim); });
+      [gx0 - 0.4, gx1].forEach(function (x) { var ph = o.cc ? 2.45 : 1.8; P(x, -0.05, 0, x + 0.4, 0.35, ph, main === 'glass' ? 'paint' : main, { big: 1 }); P(x - 0.05, -0.1, ph, x + 0.45, 0.4, ph + 0.1, trim); });
       P(0.4, 0.35, 0, gx0 - 0.6, 0.85, 0.95, 'hedge', { big: 1 }); P(gx1 + 0.6, 0.35, 0, L - 0.4, 0.85, 0.95, 'hedge', { big: 1 });
     } else if (f.front > 1) {
       if (gx0 > 1) P(0.1, f.front - 0.6, 0, gx0 - 0.5, f.front - 0.05, 0.55, 'hedge', { big: 1 });
       if (L - gx1 > 1) P(gx1 + 0.5, f.front - 0.6, 0, L - 0.1, f.front - 0.05, 0.55, 'hedge', { big: 1 });
     }
     if (o.lived) { /* neighbours: air conditioners and a water tank, so that they look lived in */
-      D.floors.forEach(function (F, l) { F.op.forEach(function (p, i) { if (p.door || p.w < 1.2 || hash(i + l * 7, D.H * 10) < 0.45) return; var z = ZP + l * FH + Math.max(0.3, p.sill - 0.62), u = p.c + (p.sill < 0.1 ? p.w / 2 + 0.5 : -0.4); if (p.s === 'F') box(u, -0.36, z, u + 0.82, -0.02, z + 0.56, 'ac'); else if (p.s === 'R' && f.open) box(W + 0.02, u, z, W + 0.36, u + 0.82, z + 0.56, 'ac'); }); });
-      box(sx0 + 0.6, stair.y0 + 0.4, H + 2.9, sx0 + 1.7, stair.y0 + 1.5, H + 4.1, 'tank');
+      if (!o.cc) D.floors.forEach(function (F, l) { F.op.forEach(function (p, i) { if (p.door || p.w < 1.2 || hash(i + l * 7, D.H * 10) < 0.45) return; var z = ZP + l * FH + Math.max(0.3, p.sill - 0.62), u = p.c + (p.sill < 0.1 ? p.w / 2 + 0.5 : -0.4); if (p.s === 'F') box(u, -0.36, z, u + 0.82, -0.02, z + 0.56, 'ac'); else if (p.s === 'R' && f.open) box(W + 0.02, u, z, W + 0.36, u + 0.82, z + 0.56, 'ac'); }); });
+      if (!(her && o.cc !== 'sa')) box(sx0 + 0.6, stair.y0 + 0.4, H + 2.9, sx0 + 1.7, stair.y0 + 1.5, H + 4.1, 'tank');
     }
     B.push({ a: [X, Y, 0, X + W, Y + d, H + 0.95], m: 'proxy', h: D, ox: ox });
     return B.filter(function (b) { var a = b.a; return a[3] > a[0] && a[4] > a[1] && a[5] > a[2]; });
@@ -246,7 +265,7 @@
     var wm = s.warm || 0, sunC = [2.7 + 0.5 * wm, 2.6 - 0.3 * wm, 2.35 - 1.1 * wm], skyC = s.sky.map(function (v, i) { return 0.35 * v + 0.28 + [0, 0.02, 0.05][i]; });
     if (!sunOn) { sunC = [0, 0, 0]; skyC = skyC.map(function (v) { return v * 1.9; }); }
     var gr = s.ground, expo = s.expo * 0.62;
-    var paint = function (o) { return { tone: lin(TONES[o.tone] || TONES.beige), tint: TINT[o.tone] || TINT.beige, trim: o.style === 'classic' ? lin('#EDE6D6') : lin(o.tone === 'white' ? '#8A8B8C' : '#EEECE6') }; };
+    var paint = function (o) { return { tone: lin(TONES[o.tone] || TONES.beige), tint: TINT[o.tone] || TINT.beige, trim: o.style === 'heritage' ? lin(TONES[o.tone] || TONES.beige).map(function (v) { return v * 1.08; }) : o.style === 'classic' ? lin('#EDE6D6') : lin(o.tone === 'white' ? '#8A8B8C' : '#EEECE6') }; };
     var own = paint(o), tone = own.tone, tint = own.tint, trimC = own.trim, hx = f.x;
     B.forEach(function (b) { if (!b.h) b.h = D; if (!b.h.pal || b.h === D) b.h.pal = paint(b.h.o); });
     var acc = lin('#7A4A2B'), metal = lin('#2B2D31'), wood = lin('#8A5530');
@@ -271,7 +290,7 @@
       var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, cut = false;
       for (var k = 0; k < 8; k++) { var p = cam.project(a[k & 1 ? 3 : 0], a[k & 2 ? 4 : 1], a[k & 4 ? 5 : 2]); if (!p) { cut = true; break; } x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
       b.r = cut ? [0, 0, W, H] : [Math.floor(x0 * scale) - 1, Math.floor(y0 * scale) - 1, Math.ceil(x1 * scale) + 1, Math.ceil(y1 * scale) + 1];
-      b.t = b.m === 'rail' || b.m === 'balu' || b.m === 'bars';
+      b.t = b.m === 'rail' || b.m === 'balu' || b.m === 'bars' || b.m === 'screen' || b.m === 'slats';
     });
     if (s.more) { rowsOnly = true; }
     var ground = { a: [-30, -30, -0.02, 60, 60, 0], ao: bigs.filter(function (b) { return b.a[2] < 0.5; }), sh: sunOn ? bigs : [] };
@@ -355,7 +374,11 @@
         case 'trim': return set(trimC, 0.94 + 0.08 * noise(u * 1.3, v * 1.3));
         case 'metal': set(metal, 1); spec = 0.1; return;
         case 'balu': return set(trimC, 0.95);
-        case 'bars': return set(metal, 0.9);
+        case 'bars': case 'slats': return set(metal, 0.9);
+        case 'screen': return set(wood, 0.75 + 0.3 * noise(u * 9, v * 9));
+        case 'gate': if ((u - b.a[0]) % 1.15 < 0.03 || (v % 0.42) < 0.02) return set(metal, 0.4); set(b.h.o.style === 'modern' ? metal : wood, 0.95); spec = 0.08; return;
+        case 'wind': /* tall openings in the upper part of the wind tower */
+          var wu0 = (ax === 0 ? y - b.a[1] : x - b.a[0]) / (b.a[3] - b.a[0]), wv0 = z - b.a[2]; if (wv0 > 1.9 && wv0 < 4.1 && wu0 > 0.12 && wu0 < 0.88 && (wu0 - 0.12) % 0.19 > 0.05) return set(tone, 0.13); return set(tone, 0.92 + 0.1 * noise(u * 2, v * 2));
         case 'base': case 'step': tex('granite', u, v, px); return;
         case 'rawbrick': /* a bare side wall, as built in Egypt: red brick between concrete columns and slabs */
           var cy = (y - f.y) % 3.6, cz = (z - ZP + 0.2) % FH; if (cz < 0.42 || cy < 0.32) { k = 0.8 + 0.3 * noise(u * 3, v * 3); return set([0.36, 0.34, 0.31], k); }
@@ -392,6 +415,8 @@
       if (!b.t || b.m === 'rail') return true;
       var a = b.a, u = a[3] - a[0] > a[4] - a[1] ? X : Z;
       if (b.m === 'balu') { var k = (zz - a[2]) / (a[5] - a[2]), hw = 0.035 + 0.03 * Math.sin(k * 9); return k < 0.07 || Math.abs((u - Math.floor(u / 0.17) * 0.17) - 0.085) < hw; }
+      if (b.m === 'screen') return (u - Math.floor(u / 0.13) * 0.13) < 0.045 || (zz - Math.floor(zz / 0.13) * 0.13) < 0.045;
+      if (b.m === 'slats') return (zz - a[2]) % 0.14 > 0.045 || (u - Math.floor(u / 1.5) * 1.5) < 0.05;
       return zz > a[5] - 0.05 || zz < a[2] + 0.12 && zz > a[2] + 0.07 || (u - Math.floor(u / 0.12) * 0.12) < 0.03;
     };
     function row() {
@@ -467,27 +492,52 @@
 
   /* ---------- 6. the house in a street with neighbours ---------- */
   function street(D) {
-    var o = D.o, villa = o.type === 'villa', n = o.floors, near = [], more = [], L = o.lw, K = o.ld;
+    var o = D.o, cc = o.cc, villa = o.type === 'villa', n = o.floors, near = [], more = [], L = o.lw, K = o.ld;
     var add = function (w, side, x, v) {
-      var p = { lw: w, ld: K, floors: clamp(v.floors, 1, 8), type: villa ? 'villa' : 'flat', cover: villa ? 0.55 : 0.68, style: v.style, mat: v.mat, tone: v.tone, accent: !!v.accent, lived: true, side: villa ? null : v.side || 'rawbrick' }, H = design(p);
+      var p = { lw: w, ld: K, floors: clamp(v.floors, 1, 8), type: villa ? 'villa' : 'flat', cover: villa ? 0.55 : 0.68, style: v.style, mat: v.mat, tone: v.tone, accent: !!v.accent, lived: true, cc: cc, side: villa ? null : v.side || (cc ? 'paint' : 'rawbrick') }, H = design(p);
       if (!H.f.ok) { p.lw = Math.max(w, 12); p.ld = Math.max(K, 17); H = design(p); }
       near.push({ D: H, x: side < 0 ? x - p.lw : x }); return p.lw;
     };
     var m = o.mat === 'stone' ? 'hashemi' : 'stone', w = villa ? 15 : 12.5, a;
+    if (cc) { /* Gulf neighbours: villas of about the same height behind walls, in the colours usual there */
+      var GT = { sa: ['beige', 'sand', 'white', 'beige', 'white'], ae: ['white', 'beige', 'white', 'grey', 'white'], kw: ['beige', 'sand', 'white', 'sand', 'beige'], qa: ['white', 'sand', 'beige', 'white', 'sand'], bh: ['white', 'beige', 'sand', 'white', 'beige'] }[cc], fl = villa ? 2 : n;
+      a = add(w, -1, 0, { floors: fl, style: 'heritage', mat: 'paint', tone: GT[0] }); add(w + 1, -1, -a, { floors: villa ? 2 : n + 1, style: 'modern', mat: m, tone: GT[1], accent: true }); add(w, -1, -a - w - 1, { floors: fl, style: 'classic', mat: 'paint', tone: GT[2] });
+      a = add(w + 0.5, 1, L, { floors: villa ? 2 : Math.max(2, n - 1), style: 'modern', mat: 'paint', tone: GT[3], accent: true }); add(w, 1, L + a, { floors: fl, style: 'classic', mat: 'hashemi', tone: GT[4] });
+    } else {
     a = add(w, -1, 0, { floors: villa ? 2 : n + 1, style: 'classic', mat: 'paint', tone: 'beige' }); add(w + 1, -1, -a, { floors: villa ? 3 : n + 2, style: 'modern', mat: m, tone: 'beige' }); add(w, -1, -a - w - 1, { floors: villa ? 2 : n, style: 'modern', mat: 'graffiti', tone: 'terra' });
     a = add(w + 0.5, 1, L, { floors: villa ? 2 : Math.max(2, n - 1), style: 'modern', mat: 'graffiti', tone: o.tone === 'grey' ? 'sand' : 'grey', accent: true, side: 'paint' }); add(w, 1, L + a, { floors: villa ? 2 : n + 1, style: 'classic', mat: 'hashemi', tone: 'beige' });
+    }
     var S = function (a, m, e) { var b = { a: a, m: m, street: true, ox: 0 }; for (var i in e || {}) b[i] = e[i]; more.push(b); return b; };
     S([-140, -60, -0.3, 160, 220, -0.16], 'sand'); S([-140, -2.6, -0.15, 160, -0.001, 0.03], 'curb'); S([-140, -13, -0.15, 160, -2.6, -0.12], 'asphalt', { mid: -7.8 });
     S([-140, -15, -0.15, 160, -13, 0.03], 'curb'); S([-140, -70, -0.15, 160, -15, -0.12], 'asphalt', { mid: -20 });
-    var pal = ['#C9B48E', '#B98F68', '#D8CDB8', '#A9785A', '#BFB7A8', '#CDBB98', '#9C5F45'], k = 0;
+    var pal = cc ? ['#DCCDAE', '#E6DECE', '#D2BD97', '#ECE8DE', '#C8AE86', '#DDD3BF', '#CDB48D'] : ['#C9B48E', '#B98F68', '#D8CDB8', '#A9785A', '#BFB7A8', '#CDBB98', '#9C5F45'], k = 0;
     for (var r = 0; r < 4; r++) for (var x = -120 - r * 7; x < 140; k++) {
-      var bw = 11 + hash(k, 5) * 8, h = (villa ? 7 : 12) + r * 2.4 + Math.floor(hash(k, 9) * 4) * FH, y = K + 9 + r * 26, c = lin(pal[Math.floor(hash(k, 3) * 7)]).map(function (v) { return v; });
+      var bw = 11 + hash(k, 5) * 8, h = cc ? (villa ? 6.8 : 9) + r * 1.5 + Math.floor(hash(k, 9) * 2) * FH : (villa ? 7 : 12) + r * 2.4 + Math.floor(hash(k, 9) * 4) * FH, y = K + 9 + r * 26, c = lin(pal[Math.floor(hash(k, 3) * 7)]).map(function (v) { return v; });
       S([x, y, 0, x + bw, y + 14, h], 'city', { c: c, n: k, street: false }); S([x + 2, y + 4, h, x + 5, y + 8, h + 2.7], 'city', { c: c, n: k, street: false });
       if (hash(k, 11) > 0.4) S([x + 6, y + 3, h, x + 7.3, y + 4.3, h + 1.5], 'tank'); x += bw + (hash(k, 7) > 0.7 ? 5 : 0.4);
+    }
+    if (cc && cc !== 'sa') for (var t = 0; t < 13; t++) { /* the towers of the city, far away in the haze */
+      var tx = -330 + t * 62 + hash(t, 21) * 40, tw = 22 + hash(t, 22) * 14, ty = 520 + hash(t, 23) * 160; S([tx, ty, 0, tx + tw, ty + 24, 60 + hash(t, 24) * 110], 'city', { c: lin(['#8FA3B2', '#A9B4BC', '#C3BBAA', '#7F96A8'][t % 4]), n: t + 90, street: false });
     }
     /* parked cars leave a shadow through a hidden block */
     var cars = [[-9.5, -3.9, 1], [L + 3.2, -3.9, 0]]; cars.forEach(function (c) { more.push({ a: [c[0] + 0.15, c[1] - 0.75, 0.05, c[0] + 3.9, c[1] + 0.75, 1.1], m: 'proxy', street: true, ox: 0 }); });
     return { near: near, more: more, cars: cars };
+  }
+  /* a date palm, drawn once: arching fronds over a rough trunk */
+  function palm() {
+    var c = document.createElement('canvas'); c.width = 560; c.height = 900; var x = c.getContext('2d'), cx = 280, cy = 262, i, j;
+    x.fillStyle = '#3A2F24'; x.beginPath(); x.moveTo(cx - 25, 890); x.lineTo(cx + 25, 890); x.lineTo(cx + 18, cy); x.lineTo(cx - 18, cy); x.fill();
+    for (i = 0; i < 88; i++) { var ty = 885 - i * 7, w = 19 + 7 * (1 - i / 88) + (i < 5 ? 8 - i : 0), g = 74 + hash(i, 1) * 34; for (j = -4; j <= 4; j++) { var lt = 1 - 0.13 * Math.abs(j + 2); x.fillStyle = 'rgb(' + [g * 1.18 * lt, g * 0.96 * lt, g * 0.7 * lt].map(Math.round) + ')'; x.beginPath(); x.moveTo(cx + (j - 0.6) * w / 4.5, ty + 7); x.lineTo(cx + (j + 0.6) * w / 4.5, ty + 7); x.lineTo(cx + (j + 0.1) * w / 4.2, ty - 6 - hash(i, j) * 5); x.fill(); } }
+    var fr = []; for (i = 0; i < 40; i++) fr.push({ a: -Math.PI / 2 + (hash(i, 31) * 2 - 1) * 2.05, l: 215 + hash(i, 32) * 60, z: hash(i, 33), s: hash(i, 34) }); fr.sort(function (p, q) { return p.z - q.z; });
+    fr.forEach(function (f, n) {
+      var dx = Math.cos(f.a), dy = Math.sin(f.a), px = cx, py = cy, L = 0.45 + 0.6 * f.z, fore = 0.62 + 0.38 * Math.abs(dx);
+      for (var t = 0; t < 1; t += 0.02) {
+        var l = f.l * fore, X = cx + dx * l * t, Y = cy + dy * l * t * 0.85 + l * (0.42 + 0.35 * f.s) * t * t, ang = Math.atan2(Y - py, X - px), len = 46 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.13)) * (0.8 + 0.3 * f.s);
+        if (t > 0.06) for (j = -1; j < 2; j += 2) { var la = ang + j * (0.75 - 0.25 * t), k = L * (0.65 + 0.7 * hash(n * 90 + t * 999, j)) * (j < 0 ? 1.12 : 0.82); x.strokeStyle = 'rgb(' + [112 * k, 122 * k, 76 * k].map(Math.round) + ')'; x.lineWidth = 1.25; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + Math.cos(la) * len * 0.55, Y + Math.sin(la) * len * 0.55, X + Math.cos(la) * len, Y + Math.sin(la) * len + len * 0.22); x.stroke(); }
+        x.strokeStyle = 'rgb(' + [132 * L, 128 * L, 74 * L].map(Math.round) + ')'; x.lineWidth = 3.4 * (1 - t) + 0.8; x.beginPath(); x.moveTo(px, py); x.lineTo(X, Y); x.stroke(); px = X; py = Y;
+      }
+    });
+    return c;
   }
   /* the car model of the facade preview (car.bin + car.webp), drawn triangle by triangle */
   function mesh(buf) {
@@ -517,5 +567,5 @@
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(cv, x0, y0, W / K, H / K);
   }
 
-  window.LandDraw = { street: street, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
+  window.LandDraw = { street: street, palm: palm, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
 })();
