@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261223ads">
+<link rel="stylesheet" href="../assets/facade3d.css?v=20261223p2">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -49,6 +50,17 @@
 <p style="margin:10px 0 0;max-width:820px">احسب وزن قطاعات الألمنيوم وتكلفة النافذة أو الباب: الإطار والضلف والزجاج والإكسسوارات، من وزن متر القطاع في كتالوج المصنع وسعر الكيلو الذي عرضه عليك المورّد.</p>
 </div>
 <nav class="wrap chips" aria-label="صفحات السعودية" style="padding-top:18px"><a class="chip" href="../sa/" style="display:inline-flex;align-items:center;text-decoration:none">السعودية</a><a class="chip" href="../sa/prices" style="display:inline-flex;align-items:center;text-decoration:none">كل الأسعار</a><a class="chip" href="../sa/prices-aluminium" style="display:inline-flex;align-items:center;text-decoration:none">الألمنيوم</a><a class="chip" href="../sa/prices-steel" style="display:inline-flex;align-items:center;text-decoration:none">الحديد</a><a class="chip" href="../sa/prices-cement" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت</a><a class="chip" href="../sa/prices-concrete" style="display:inline-flex;align-items:center;text-decoration:none">الخرسانة الجاهزة</a><a class="chip" href="../sa/prices-cables" style="display:inline-flex;align-items:center;text-decoration:none">الأسلاك والكابلات</a><a class="chip" href="../sa/prices-blocks" style="display:inline-flex;align-items:center;text-decoration:none">البلوك</a><a class="chip" href="../sa/prices-tiles" style="display:inline-flex;align-items:center;text-decoration:none">البلاط</a><a class="chip" href="../sa/prices-sand" style="display:inline-flex;align-items:center;text-decoration:none">الرمل</a><a class="chip active" href="../sa/calculators" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">حاسبة البناء</a><a class="chip" href="../sa/blog" style="display:inline-flex;align-items:center;text-decoration:none">المقالات</a><a class="chip" href="../sa/sources" style="display:inline-flex;align-items:center;text-decoration:none">المصادر</a></nav>
+<section class="wrap" id="alu-preview" style="padding-top:22px;max-width:900px;margin-inline:auto">
+<div class="card f3 pic" data-pic="alu" data-form='form[data-alu]'>
+<div class="f3-head"><h2>شكل النافذة التي تحسبها</h2><p class="muted2">النافذة أو الباب حسب المقاس وعدد الدرف.</p></div>
+<div class="f3-stage" data-pic-stage>
+<img data-pic-first src="../assets/calc/alu-square-2.webp?v=20261223p2" alt="" width="1280" height="720">
+<p class="f3-step" data-pic-step></p>
+</div>
+
+<div class="f3-foot"><p><span data-pic-note></span>صورة تخيّلية للتوضيح، ويختلف القطاع واللون حسب المصنع.</p></div>
+</div>
+</section>
 <section class="wrap" style="padding-top:22px;max-width:640px;margin-inline:auto">
 <form class="card pad calc" data-alu data-cur="ريال|SAR">
 <h2>تكلفة نافذة أو باب من الألمنيوم</h2><p class="muted2">أدخل المقاسات والأسعار المتوفرة لديك، وتُحسب النتيجة فورًا.</p>
@@ -87,5 +99,6 @@
 <nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices">الأسعار</a><a href="calculators" class="active">حاسبة البناء</a><a href="sources">المصادر</a><a href="blog">المقالات</a></nav>
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js?v=20261223gb"></script>
+<script src="../assets/calcpic.js?v=20261223p2"></script>
 </body>
 </html>

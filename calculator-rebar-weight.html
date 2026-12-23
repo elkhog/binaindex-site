@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="مؤشر البناء">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css?v=20261223gb">
+<link rel="stylesheet" href="assets/facade3d.css?v=20261223p2">
 <!-- Google Analytics 4: ضيف كود G-XXXXXXX هنا لما تعمل الحساب / paste your GA4 tag here -->
 </head>
 <body>
@@ -51,6 +52,17 @@
 </div>
 <nav class="wrap chips" aria-label="حاسبة البناء" style="padding-top:18px"><a class="chip" href="calculator-house" style="display:inline-flex;align-items:center;text-decoration:none">بناء بيت</a><a class="chip" href="calculator-plan" style="display:inline-flex;align-items:center;text-decoration:none">مخطط بيت</a><a class="chip" href="calculator-land" style="display:inline-flex;align-items:center;text-decoration:none">بيتك على أرضك</a><a class="chip" href="calculator-finishing" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب شقة</a><a class="chip" href="calculator-facade" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب الواجهات</a><a class="chip active" href="calculator-rebar-weight" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">وزن الحديد</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت بالشيكارة</a></nav>
 
+<section class="wrap" id="rebar-preview" style="padding-top:22px;max-width:900px;margin-inline:auto">
+<div class="card f3 pic" data-pic="rebar" data-form='form[data-calc="rebar"]'>
+<div class="f3-head"><h2>شكل الحديد اللي بتحسبه</h2><p class="muted2">الأسياخ بالقطر والعدد اللي بتكتبهم.</p></div>
+<div class="f3-stage" data-pic-stage>
+<img data-pic-first src="assets/calc/rebar-12-50.webp?v=20261223p2" alt="" width="1280" height="720">
+<p class="f3-step" data-pic-step></p>
+</div>
+
+<div class="f3-foot"><p><span data-pic-note></span>صورة تخيّلية للتوضيح.</p></div>
+</div>
+</section>
 <section class="wrap" id="rebar" style="padding-top:22px;max-width:640px;margin-inline:auto">
 <form class="card pad calc" data-calc="rebar">
 <h2>وزن حديد التسليح</h2><p class="muted2">وزن المتر والسيخ، وعدد الأسياخ في الطن.</p>
@@ -78,5 +90,6 @@
 <nav class="tabbar" aria-label="تنقل سريع"><a href="./">الرئيسية</a><a href="prices">الأسعار</a><a href="calculators" class="active">حاسبة البناء</a><a href="companies">الشركات</a><a href="blog">المقالات</a></nav>
 <script src="assets/data.js"></script>
 <script src="assets/app.js?v=20261223gb"></script>
+<script src="assets/calcpic.js?v=20261223p2"></script>
 </body>
 </html>
