@@ -51,6 +51,7 @@
 <nav class="wrap chips" aria-label="حاسبة البناء" style="padding-top:18px"><a class="chip active" href="calculator-land" aria-current="page" style="display:inline-flex;align-items:center;text-decoration:none">بيتك على أرضك</a><a class="chip" href="calculator-plan" style="display:inline-flex;align-items:center;text-decoration:none">مخطط بيت</a><a class="chip" href="calculator-house" style="display:inline-flex;align-items:center;text-decoration:none">بناء بيت</a><a class="chip" href="calculator-finishing" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب شقة</a><a class="chip" href="calculator-facade" style="display:inline-flex;align-items:center;text-decoration:none">تشطيب الواجهات</a><a class="chip" href="calculator-rebar-weight" style="display:inline-flex;align-items:center;text-decoration:none">وزن الحديد</a><a class="chip" href="calculator-cement-bags" style="display:inline-flex;align-items:center;text-decoration:none">الأسمنت بالشيكارة</a></nav>
 
 <div data-land>
+<section class="wrap" data-given hidden style="padding-top:22px"><div class="card pad" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><p style="margin:0;flex:1 1 300px"><b>بنرسم المخطط اللي عملته.</b> ارفع صورة أرضك وهيتحط عليها بنفس الأوض والمقاسات.</p><a class="btn btn-line" href="calculator-plan">مخطط جديد</a></div></section>
 <section class="wrap" style="padding-top:22px"><div class="card lh-card">
 <div class="lh-stage" data-stage data-mode="empty">
 <div class="lh-empty" data-when="empty">
@@ -70,7 +71,6 @@
 <div class="lh-bar" data-when="mark"><p>حط النقطتين البرتقالي على <b>ركنين الأرض من ناحية الشارع</b>، والخط المتقطع على <b>الأفق</b> (آخر الأرض عند السما، تقريبًا مستوى عينك). واكتب مقاسات الأرض تحت.</p><button type="button" class="btn btn-accent" data-draw>ارسم البيت</button></div>
 <div class="lh-bar" data-when="result"><button type="button" class="btn btn-accent" data-pdf="ar" lang="ar" disabled>نزّل التصميم بالعربي PDF</button><button type="button" class="btn btn-dark" data-pdf="en" lang="en" disabled>Download in English (PDF)</button><button type="button" class="btn btn-line" data-img disabled>نزّل الصورة</button><button type="button" class="btn btn-line" data-edit>عدّل مكان الأرض</button><label class="btn btn-line lh-up">صورة تانية<input type="file" accept="image/*" aria-label="صورة تانية"></label></div>
 </div></section>
-<section class="wrap" data-given hidden style="padding-top:22px"><div class="card pad" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><p style="margin:0;flex:1 1 300px"><b>بنرسم المخطط اللي عملته.</b> ارفع صورة أرضك وهيتحط عليها بنفس الأوض والمقاسات.</p><a class="btn btn-line" href="calculator-plan">مخطط جديد</a></div></section>
 <section class="wrap row" style="padding-top:22px">
 <form class="card pad calc grow lh-form" style="flex-basis:520px">
 <fieldset><legend>الأرض</legend><div class="grid">

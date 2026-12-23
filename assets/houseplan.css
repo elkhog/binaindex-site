@@ -32,3 +32,4 @@
 @media (max-width:1000px){.hp-gen{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.hp-act .btn{flex:1 1 100%}.hp-tabs{width:100%}.hp-tabs button{flex:1;padding:0 6px}.hp-opt{flex-basis:160px}}
 @media (prefers-reduced-motion:reduce){.hp-stage.busy::after,.hp-ext.busy::after{animation:none;background-size:100% 100%}}
+.hp-form .hp-two+.field{margin-top:12px}
