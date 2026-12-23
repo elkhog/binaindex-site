@@ -1,0 +1,5 @@
+s=open('get.py').read();i=s.index('with C.ThreadPoolExecutor');exec(s[:i])
+for n in 'construction_yard abandoned_construction photo_studio_loft_hall suburban_garden'.split(): safe(hdr,n,'4k')
+for n in 'concrete_floor_worn_001 rust_coarse_01 square_tiles large_floor_tiles_02 marble_tiles interior_tiles long_white_tiles laminate_floor_02 rough_linen wool_boucle velour_velvet concrete_floor_02 concrete_block_wall_02 herringbone_parquet marble_mosaic_tiles grey_cartago_02 cotton_jersey'.split(): safe(tex,n)
+for n in 'sofa_02 sofa_03 modern_arm_chair_01 mid_century_lounge_chair modern_coffee_table_01 modern_coffee_table_02 side_table_01 throw_pillows_01 ceramic_vase_01 ceramic_vase_03 hanging_picture_frame_01 decorative_book_set_01 potted_plant_04 modern_wooden_cabinet television_02 Chandelier_03 ceramic_vase_02 brass_vase_01'.split(): safe(model,n)
+with C.ThreadPoolExecutor(6) as x: list(x.map(lambda t:safe(dl,*t),jobs))
