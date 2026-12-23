@@ -1,13 +1,15 @@
 """Puts the picture card above the calculators. python tools/calcpic/pages.py house [finish rebar cement alu cost] from the repo root; safe to run again."""
 import re, sys, os
-V = '20261223p2'
+V = '20261223p3'
 # kind: (page, form selector, first picture, options row, bare button, replay button)
-K = dict(house=('calculator-house', 'form[data-calc="house"]', 'house-3-hashemi', 1, 1, 1), finish=('calculator-finishing', 'form[data-calc="finish"]', 'room-mid', 1, 1, 0), rebar=('calculator-rebar-weight', 'form[data-calc="rebar"]', 'rebar-12-50', 0, 0, 0),
+K = dict(house=('calculator-house', 'form[data-calc="house"]', 'house-3-hashemi', 1, 1, 1), facade=('calculator-facade', 'form[data-calc="facade"]', 'facade-4-paint', 1, 1, 1), finish=('calculator-finishing', 'form[data-calc="finish"]', 'room-mid', 1, 1, 0), rebar=('calculator-rebar-weight', 'form[data-calc="rebar"]', 'rebar-12-50', 0, 0, 0),
          cement=('calculator-cement-bags', 'form[data-calc="cement"]', 'cement-100', 0, 0, 0), alu=('calculator-aluminium', 'form[data-alu]', 'alu-square-2', 0, 0, 0), cost=('calculator-cost', 'form[data-gulf-cost]', 'cost', 0, 0, 0))
 # texts: Egyptian, Modern Standard (Gulf), English: heading, line under it, note
 T = dict(
     house=(('شوف بيتك وهو بيتبني', 'البيت بيتبني قدامك بعدد الأدوار اللي بتكتبه، وبالخامة اللي تختارها.', 'صورة تخيّلية للتوضيح، ومساحة بيتك وتصميمه هيختلفوا. السعر تحت لحد الطوب الأحمر بس، وتشطيب الواجهة احسبه من <a href="calculator-facade">حاسبة الواجهات</a>.'), None,
            ('Watch your house being built', 'The house is built in front of you with the number of floors you enter and the finish you choose.', 'An imagined picture; the size and design of your house will differ. The price below covers the house up to bare brick only; use the <a href="calculator-facade">facade calculator</a> for the finish.')),
+    facade=(('شوف واجهتك قبل ما تشطبها', 'نفس العمارة على الطوب وبعد المحارة وبعد التشطيب، بعدد الأدوار والخامة اللي بتختارهم.', 'صورة تخيّلية للتوضيح. عرض واجهتك وتصميمها هيختلفوا، ودرجة الخامة الحقيقية بتختلف حسب المورد.'), None,
+            ('See your facade before you finish it', 'The same building in bare brick, plastered and finished, with the floors and material you choose.', 'An imagined picture. The width and design of your facade will differ, and the real shade of the material depends on the supplier.')),
     finish=(('شوف شقتك بعد التشطيب', 'نفس الريسبشن بمستوى التشطيب اللي تختاره.', 'صورة تخيّلية للتوضيح. الفرش والنجف والستاير مش داخلين في السعر، والخامات بتختلف حسب اختيارك.'), None,
             ('See your apartment finished', 'The same living room at the finishing level you choose.', 'An imagined picture. Furniture, chandeliers and curtains are not in the price, and materials depend on your choice.')),
     rebar=(('شكل الحديد اللي بتحسبه', 'الأسياخ بالقطر والعدد اللي بتكتبهم.', 'صورة تخيّلية للتوضيح.'), ('شكل الحديد الذي تحسبه', 'الأسياخ بالقطر والعدد اللذين تدخلهما.', 'صورة تخيّلية للتوضيح.'), ('The bars you are working out', 'Bars in the size and number you enter.', 'An imagined picture.')),
