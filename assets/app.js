@@ -674,7 +674,11 @@
   }
   $$('[data-latest]').forEach(function (el) {
     var only = el.getAttribute('data-only'), not = el.getAttribute('data-not');
-    el.innerHTML = S.posts.filter(function (p) { return (!only || p.k === only) && p.slug !== not; }).slice(0, Number(el.getAttribute('data-latest')) || 3).map(postCard).join('');
+    var self = not && S.posts.filter(function (p) { return p.slug === not; })[0];
+    /* في صفحة المقال: مقالات نفس القسم الأول، وبعدها الأحدث */
+    var list = S.posts.filter(function (p) { return (!only || p.k === only) && p.slug !== not; });
+    if (self) list = list.filter(function (p) { return p.k === self.k; }).concat(list.filter(function (p) { return p.k !== self.k; }));
+    el.innerHTML = list.slice(0, Number(el.getAttribute('data-latest')) || 3).map(postCard).join('');
   });
 
   /* WhatsApp daily post generator (Arabic channel) */
