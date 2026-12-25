@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Builds /top-contractors (AR+EN, Egypt + 5 Gulf countries) from data.py and links it from the calculators
 and country pages. Safe to re-run: python3 tools/contractors/build.py   (run tools from the repo root)"""
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from data import DATA, DME, FIT
+from data import CATS, DATA, DME, FIT, MORE
 from profiles import PROFILES
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 B, SLUG, CHECKED = 'https://binaindex.com/', 'top-contractors', ('23 ديسمبر 2026', '23 December 2026')
@@ -49,6 +49,24 @@ def T(cc, en):
       add=e('عندك شركة، أو شايف معلومة قديمة؟', 'لديك شركة، أو لاحظت معلومة قديمة؟'), addl=e('كلّمنا', 'تواصل معنا'), src='المصدر', links='روابط', addr='العنوان', tel='التليفون' if eg else 'الهاتف', wa='واتساب', site='موقع الشركة', upd=e('آخر مراجعة: ', 'آخر مراجعة: ') + CHECKED[0],
       tools=e('احسب التكلفة قبل ما تطلب عروض', 'احسب التكلفة قبل طلب العروض'), toolsl='حاسبة البناء', card='أفضل شركات التشطيب والبناء', cards=e('أسماء معروفة في مصر بالمصادر، وتسأل عن إيه قبل ما تمضي.', 'أسماء معروفة في %s مع مصادرها، وما تسأل عنه قبل التوقيع ←' % n), pick='شركات التشطيب والبناء', picks=e('أسماء ومصادر ونصايح', 'أسماء ومصادر ونصائح'))
 
+def added(cc):
+    """Every company the site owner added in this country, all categories."""
+    return FIT.get(cc, []) + [c for k, _, _ in CATS for c in MORE.get(cc, {}).get(k, [])]
+
+def check():
+    """No owner-added company goes out without Ahmed's approval date, and no unknown country, category or tier."""
+    keys = {k for k, _, _ in CATS}
+    for cc, cats in MORE.items():
+        assert cc in DATA and set(cats) <= keys, 'unknown country or category in MORE: %s %s' % (cc, sorted(cats))
+    for cc in DATA:
+        for c in added(cc):
+            m = c[7] if len(c) > 7 else {}
+            assert re.fullmatch(r'\d{4}-\d\d-\d\d', m.get('approved', '')), c[1] + ': no approval date, so it cannot be listed'
+            assert m.get('tier', 'free') in ('free', 'featured'), c[1] + ': unknown tier'
+
+paid = lambda c: len(c) > 7 and c[7].get('tier') == 'featured'
+first = lambda rows: sorted(rows, key=lambda c: not paid(c))  # paid places first; the order is otherwise kept
+
 def plate(m, up, name, cls='', alt=''):
     """Logo on a white plate (dark when the logo itself is white); without a logo file, the name."""
     dark = m.get('dark') or 'steps' in m
@@ -58,21 +76,23 @@ def plate(m, up, name, cls='', alt=''):
 
 def cards(rows, en, t, up=''):
     out = []
-    for na, ne, ba, be, ta, te, src, *more in rows:
+    for na, ne, ba, be, ta, te, src, *more in first(rows):
+        ad = bool(more) and more[0].get('tier') == 'featured'
+        rel = 'sponsored nofollow noopener' if ad else 'nofollow noopener'
         name, sub = (ne, '') if en else (na, ne)
-        links = ' · '.join('<a href="%s" target="_blank" rel="nofollow noopener">%s</a>' % (esc(u), t['site'] if l == '@site' else esc(l)) for l, u in src)
+        links = ' · '.join('<a href="%s" target="_blank" rel="%s">%s</a>' % (esc(u), rel, t['site'] if l == '@site' else esc(l)) for l, u in src)
         info = ''; logo = ''; title = esc(name)
         if more:
             m = more[0]
             info = '<p class="tc-i"><b>%s:</b> %s</p>' % (t['addr'], esc(m['addr'][1] if en else ar(m['addr'][0])))
-            info += '<p class="tc-i"><b>%s:</b> <a href="tel:+2%s" dir="ltr">%s</a> · <a href="https://wa.me/%s" target="_blank" rel="nofollow noopener">%s</a></p>' % (t['tel'], m['phone'], m['phone'], m['wa'], t['wa'])
-            links += ''.join(' · <a href="%s" target="_blank" rel="nofollow noopener">%s</a>' % (esc(u), l) for l, u in m['links'])
+            info += '<p class="tc-i"><b>%s:</b> <a href="tel:+2%s" dir="ltr">%s</a> · <a href="https://wa.me/%s" target="_blank" rel="%s">%s</a></p>' % (t['tel'], m['phone'], m['phone'], m['wa'], rel, t['wa'])
+            links += ''.join(' · <a href="%s" target="_blank" rel="%s">%s</a>' % (esc(u), rel, l) for l, u in m['links'])
         m = more[0] if more else PROFILES.get(ne)
         if m:
             logo = plate(m, up, name)
             title = '<a class="tc-a" href="%s">%s</a>' % (m['slug'], title)
-        out.append('<article class="card pad tc">%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
-                   % (logo, esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
+        out.append('<article class="card pad tc">%s%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
+                   % (logo, '<span class="tc-b">%s</span>' % ('Ad' if en else 'إعلان مدفوع') if ad else '', esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
                       '<p class="tc-en" lang="en" dir="ltr">%s</p>' % esc(sub) if sub else '', esc(te if en else ar(ta)), info, t['links'] if more else t['src'], links))
     return '<div class="grid g-3 tc-g">' + ''.join(out) + '</div>'
 
@@ -103,11 +123,17 @@ def page(cc, en):
     up = '../' * d.count('/')
     t = T(cc, en)
     L = t if en else {k: ([ar(x) for x in v] if isinstance(v, list) else ar(v)) for k, v in t.items()}
-    if FIT.get(cc):  # finishing companies are added by the site owner: say so instead of claiming the same criteria
+    if added(cc):  # companies added by the site owner: say so instead of claiming the same criteria
         L = dict(L, how=[x.replace('no company paid', 'no construction company paid').replace('ومفيش شركة دفعت', 'ومفيش شركة بناء دفعت')
                           .replace('ولم تدفع أي شركة مقابل', 'ولم تدفع أي شركة بناء مقابل') for x in L['how']])
-        L['how'].append('Finishing companies are added by the site team, described from their own websites.' if en else
+        if FIT.get(cc): L['how'].append('Finishing companies are added by the site team, described from their own websites.' if en else
                         'شركات التشطيب بيضيفها فريق الموقع، ووصفها من مواقعها.' if cc == 'eg' else 'شركات التشطيب يضيفها فريق الموقع، ووصفها من مواقعها.')
+    if any(MORE.get(cc, {}).values()):
+        L['how'].append('Companies in the other sections are added by the site team after its own review.' if en else
+                        'شركات باقي الأقسام بيضيفها فريق الموقع بعد مراجعته.' if cc == 'eg' else 'شركات بقية الأقسام يضيفها فريق الموقع بعد مراجعته.')
+    if any(paid(c) for c in added(cc)):  # a paid place is never presented as a recommendation
+        L = dict(L, how=L['how'] + ['Cards marked “Ad” are paid places. Payment is not a check or a guarantee of quality.' if en else
+                                    'الكروت اللي عليها «إعلان مدفوع» دافعة مقابل مكانها. الدفع مش مراجعة ولا ضمان للجودة.' if cc == 'eg' else 'البطاقات التي تحمل «إعلان مدفوع» مدفوعة المقابل. والدفع ليس مراجعة ولا ضمانًا للجودة.'])
     h = rd(d + 'calculators.html')
     full = t['title'] + (' | Bina Index' if en else ' | مؤشر البناء')
     h = re.sub(r'<title>.*?</title>', '<title>' + esc(full) + '</title>', h, count=1)
@@ -119,7 +145,7 @@ def page(cc, en):
     head = re.sub(r'(https://binaindex\.com/(?:en/)?(?:\w\w/)?)calculators"', r'\1' + SLUG + '"', head)
     head = re.sub(r'<link rel="stylesheet" href="[^"]*facade3d\.css[^"]*">\n?', '', head)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate(FIT.get(cc, []) + DATA[cc]['build'])]}
+        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate([c for rows in [FIT.get(cc, [])] + [MORE.get(cc, {}).get(k, []) for k, _, _ in CATS] for c in first(rows)] + DATA[cc]['build'])]}
     head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' + STYLE + '\n'
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
     pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + SLUG, pre)
@@ -137,6 +163,9 @@ def page(cc, en):
     sec = '<section class="wrap sec"><h2 style="margin:0 0 4px">%s</h2><p class="muted" style="margin:0 0 16px">%s</p>%s</section>'
     fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up)) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
            '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
+    for k, name, line in CATS:
+        rows = MORE.get(cc, {}).get(k)
+        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
@@ -231,7 +260,7 @@ def company(cc, en, c):
     crumb = re.search(r'<p class="crumb">.*?</p>', main, re.S)[0]
     crumb = re.sub(r' / ([^/<]*)</p>$', lambda x: ' / <a href="%s">%s</a> / %s</p>' % (SLUG, x[1], esc(ne if en else na)), crumb)
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
-    ext = ' target="_blank" rel="nofollow noopener"'
+    ext = ' target="_blank" rel="%snofollow noopener"' % ('sponsored ' if paid(c) else '')
     h2 = '<h2 style="margin:0 0 10px;font-size:22px">%s</h2>'
     card = '<div class="card pad co-c">%s</div>'
     about = m['about'][en] if own else [m['about'][en]]
@@ -303,14 +332,16 @@ def links():
         if h != o: wr(p, h)
 
 
+check()
 urls = []
 for cc in DATA:
     for en in (0, 1):
         page(cc, en)
-        for c in FIT.get(cc, []) + DATA[cc]['build']: company(cc, en, c)
+        for c in added(cc) + DATA[cc]['build']: company(cc, en, c)
     seg = '' if cc == 'eg' else cc + '/'
     s = '' if cc == 'eg' else '-' + cc.upper()
     alt = ''.join('<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, s, B, e, seg, SLUG) for l, e in (('ar', ''), ('en', 'en/')))
     urls += ['<url><loc>%s%s%s%s</loc>%s</url>' % (B, e, seg, SLUG, alt) for e in ('', 'en/')]
 links()
+subprocess.run([sys.executable, 'tools/seo/schema.py'], check=True)  # breadcrumb data of the rebuilt pages
 if len(sys.argv) > 1: wr(sys.argv[1], '\n'.join(urls))

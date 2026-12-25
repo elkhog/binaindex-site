@@ -16,11 +16,13 @@ def est(y): return ('منذ %d' % y, 'Since %d' % y)
 HAVELOCK = 'https://www.havelockone.com/about-us'
 
 # Finishing companies shown on the site: only the ones Ahmed adds himself (23 Dec 2026). 'fit_hidden' = earlier research, not shown.
-# 8th item = contact details: addr (ar, en), phone, wa, links
+# 8th item = contact details: addr (ar, en), phone, wa, links, and
+#   approved = the day Ahmed approved the company (YYYY-MM-DD). build.py stops if it is missing.
+#   tier     = 'free' (default) or 'featured' (a paid place: labelled as an ad, listed first in its category). Not sold yet.
 FIT = {
 'eg': [
  ('البراوي للعمارة والديكور', 'Barawy', 'مدينة نصر', 'Nasr City', 'مكتب هندسي للتصميم المعماري والداخلي وتشطيب الشقق والفيلات، مع إشراف هندسي على التنفيذ. بيشتغل في القاهرة الجديدة وأكتوبر والشيخ زايد والعاصمة الإدارية وباقي مصر.', 'Engineering office for architectural and interior design and the finishing of flats and villas, with engineering supervision on site. Works in New Cairo, October, Sheikh Zayed, the New Capital and the rest of Egypt.', [OFF('https://www.barawey.com/')],
-  dict(slug='company-barawy', logo='barawy', full='Barawy Contracting & Interior Design',
+  dict(slug='company-barawy', approved='2026-12-23', logo='barawy', full='Barawy Contracting & Interior Design',
       # design pictures from barawey.com (the company agreed); replace or extend when Ahmed sends photos of finished projects
       photos=[(1, ('واجهة فيلا كلاسيك', 'Classic villa exterior')), (2, ('غرفة نوم مع جلسة', 'Bedroom with sitting area')), (3, ('ليفنج بكنبة برتقالي', 'Living room with an orange sofa')),
               (4, ('مدخل وسلم رخام', 'Marble lobby and staircase')), (5, ('ريسبشن وسفرة', 'Reception and dining')), (6, ('غرفة نوم أخضر', 'Green bedroom')),
@@ -124,3 +126,17 @@ DATA = {
  ('كيوبك إنتيريرز', 'Cubic Interiors', 'السيف', 'Al Seef', 'تصميم وتجهيز داخلي ونجارة وصيانة كهروميكانيكية. من أعمالها المعلنة إتش آند إم في مراسي غاليريا وسامسونج في الجفير مول.', 'Interior design, fit-out, carpentry and MEP maintenance. Listed work includes H&M at Marassi Galleria and Samsung at Juffair Mall.', [OFF('https://cubicinteriorsco.com/')]),
  ]),
 }
+
+# Other directory categories, in page order: key, title (ar, en), line under the title (Egypt ar, Gulf ar, en).
+# A category shows on a country's page only once it has a company in MORE, so visitors never see empty sections.
+CATS = [
+ ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
+ ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
+ ('hvac', ('شركات التكييف والتهوية', 'Air conditioning and HVAC companies'), ('سبليت ومركزي: توريد وتركيب وصيانة.', 'سبليت ومركزي: توريد وتركيب وصيانة.', 'Split and central: supply, installation and maintenance.')),
+ ('electrical', ('شركات الكهرباء', 'Electrical companies'), ('تأسيس ولوحات وتشطيب كهرباء.', 'تأسيس ولوحات وتشطيبات كهربائية.', 'Wiring, panels and electrical finishing.')),
+ ('plumbing', ('شركات السباكة', 'Plumbing companies'), ('تغذية وصرف وتركيب أدوات صحية.', 'تغذية وصرف وتركيب أدوات صحية.', 'Supply, drainage and sanitary ware installation.')),
+ ('insulation', ('شركات العزل', 'Insulation companies'), ('عزل مياه وحرارة للأساسات والحمامات والأسطح.', 'عزل مائي وحراري للأساسات والحمامات والأسطح.', 'Waterproofing and thermal insulation for foundations, bathrooms and roofs.')),
+ ('special', ('خدمات بناء متخصصة', 'Specialised construction services'), ('خدمات بتحتاج شركة متخصصة.', 'خدمات تحتاج إلى شركة متخصصة.', 'Work that needs a specialist company.')),
+]
+# Companies in those categories, only the ones Ahmed approved: {'eg': {'elevators': [ same 8 items as in FIT, ... ]}}
+MORE = {}
