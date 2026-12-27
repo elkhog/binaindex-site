@@ -901,7 +901,7 @@
   var country = NAMES[cc][EN ? 1 : 0];
   var subj = (EN ? 'Price request - ' : 'طلب سعر خامة - ') + country;
   var body = EN ? 'Material:\nSize / grade / brand:\nQuantity:\nCity:\n' : 'الخامة:\nالمقاس / النوع / الماركة:\nالكمية:\nالمدينة:\n';
-  var href = 'mailto:binaindex.mena@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  var href = 'mailto:contact@binaindex.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
   var s = document.createElement('section');
   s.className = 'wrap ask-price';
   s.style.paddingTop = '22px';
