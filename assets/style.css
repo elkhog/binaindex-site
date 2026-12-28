@@ -375,3 +375,4 @@ html[data-home] .site-footer{margin-top:64px}
 .scope li{display:flex;gap:8px;align-items:flex-start}.scope li>span{flex:none;width:16px;font-weight:700;text-align:center}
 .scope-in>b,.scope-in li>span{color:var(--green)}.scope-out>b,.scope-out li>span{color:var(--red)}.scope-ask>b,.scope-ask li>span{color:var(--accent-d)}
 .scope-line{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.scope .scope-slab{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.scope .scope-slab p{margin:4px 0 0}

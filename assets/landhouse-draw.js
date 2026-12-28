@@ -658,8 +658,9 @@
     var fin = L('التشطيب الداخلي: محارة وكهربا وسباكة وأرضيات ودهان وأبواب وتجهيز الحمامات', 'Interior finishing: plaster, electrical, plumbing, floors, paint, doors and bathroom fit-out');
     return window.BINA_SCOPE({
       lead: n === 1 ? L('دور واحد بس، هو الأرضي.', 'One floor only: the ground floor.') : L(window.BINA_FLOORS(n) + '، والأرضي محسوب منهم.', window.BINA_FLOORS(n, 1) + ', counting the ground floor.'),
-      yes: [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + f + '</b> جنيه، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + f + '</b>, for ordinary soil'), L('الأعمدة والكمرات وسقف خرسانة لكل دور', 'Columns, beams and a concrete slab over each floor'), L('حيطان الطوب الأحمر', 'Red-brick walls'), L('تشطيب الواجهات', 'Facade finishing')].concat(none ? [] : [fin]),
-      no: (none ? [fin] : []).concat([L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees'), L('الأسانسير والسور والحديقة ووحدات المطبخ', 'Lift, fence, garden and kitchen units')])
+      yes: [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + f + '</b> جنيه، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + f + '</b>, for ordinary soil'), L('الأعمدة وسقف خرسانة لكل دور', 'Columns and a concrete slab over each floor'), L('حيطان الطوب الأحمر', 'Red-brick walls'), L('تشطيب الواجهات', 'Facade finishing')].concat(none ? [] : [fin]),
+      no: (none ? [fin] : []).concat([L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees'), L('الأسانسير والسور والحديقة ووحدات المطبخ', 'Lift, fence, garden and kitchen units')]),
+      slab: window.BINA_SLAB_EG(EN)
     });
   }
   /* pages: [{ w, h, d: jpeg bytes }] → an A4 landscape PDF */

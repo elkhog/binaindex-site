@@ -38,7 +38,13 @@ window.BINA_SCOPE = function (o) {
   };
   return '<section class="scope"><h4>' + (EN ? 'What does this number cover?' : MSA ? 'ماذا يشمل هذا الرقم؟' : 'الرقم ده بيحسب إيه؟') + '</h4>' + (o.lead ? '<p>' + o.lead + '</p>' : '') +
     part('in', '✓', EN ? 'Included' : 'محسوب', o.yes) + part('out', '✕', EN ? 'Not included' : MSA ? 'غير محسوب' : 'مش محسوب', o.no) +
-    part('ask', EN ? '?' : '؟', EN ? 'Check with the contractor' : 'تأكد منه مع المقاول', o.ask) + '</section>';
+    part('ask', EN ? '?' : '؟', EN ? 'Check with the contractor' : 'تأكد منه مع المقاول', o.ask) +
+    (o.slab ? '<div class="scope-slab"><b>' + (EN ? 'Flat slab or slab with beams?' : MSA ? 'سقف فلات أم بكمرات؟' : 'سقف فلات ولا بكمرات؟') + '</b><p>' + o.slab + '</p></div>' : '') + '</section>';
+};
+/* Egypt: one average rate for every slab type (data.js calc.build); no sourced rate per type yet, so the box says so */
+window.BINA_SLAB_EG = function (en) {
+  return en ? 'The calculator uses one average rate for steel and concrete and <b>does not tell the two apart</b>. A flat slab (no beams) usually needs more steel and concrete, so it may cost more than this number. Your structural engineer decides the type.'
+    : 'الحاسبة بتستخدم متوسط واحد للحديد والخرسانة، و<b>مش بتفرّق بين النوعين</b>. السقف الفلات (من غير كمرات) في العادة بيحتاج حديد وخرسانة أكتر، فممكن يتكلف أكتر من الرقم ده. والنوع بيحدده المهندس الإنشائي.';
 };
 /* Arabic count of floors: دور واحد، دورين (MSA: دوران)، 3 أدوار، 11 دور */
 window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor' : ' floors') : n === 1 ? 'دور واحد' : n === 2 ? (msa ? 'دوران' : 'دورين') : n + (n <= 10 ? ' أدوار' : msa ? ' دورًا' : ' دور'); };
@@ -322,7 +328,7 @@ window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor'
       });
       var scope = window.BINA_SCOPE({
         msa: 1, yes: [L('ثمن المواد التي أدخلت كمياتها فقط، بالسعر المنشور لكل مادة', 'Only the materials you entered a quantity for, at the published price of each')],
-        no: [L('<b>الأساسات والأعمدة والأسقف لا تُضاف تلقائيًا</b>: أدخل حديدها وخرسانتها ضمن الكميات', '<b>Foundations, columns and slabs are not added for you</b>: put their steel and concrete in the quantities'), L('المصنعية، والنقل، والتشطيب، والتراخيص', 'Labour, transport, finishing and permits')]
+        no: [L('<b>الأساسات والأعمدة والأسقف لا تُضاف تلقائيًا</b>: أدخل حديدها وخرسانتها ضمن الكميات، وهي تختلف بين السقف الفلات والسقف بكمرات والهوردي', '<b>Foundations, columns and slabs are not added for you</b>: put their steel and concrete in the quantities. They differ between flat, beamed and hollow-block (hordi) slabs'), L('المصنعية، والنقل، والتشطيب، والتراخيص', 'Labour, transport, finishing and permits')]
       }) + '<p class="muted2" style="margin:10px 0 0;font-size:14px">' + L('تريد تكلفة بيت كامل بالمساحة وعدد الأدوار؟ جرّب <a href="calculator-plan">مخطط البيت</a>.', 'Want the cost of a whole house from its area and floors? Try the <a href="calculator-plan">house plan tool</a>.') + '</p>';
       $('[data-cost-out]', gc).innerHTML = (lines.length ? '<table class="bd">' + lines.join('') + '<tr><th>' + L('الإجمالي', 'Total') + '</th><th class="num">' + (lo === hi ? fmt(lo) : '<bdi dir="ltr">' + fmt(lo) + '–' + fmt(hi) + '</bdi>') + gcur + '</th></tr></table>' : '<p class="muted2" style="margin:0">' + L('أدخل كمية مادة واحدة على الأقل.', 'Enter a quantity for at least one material.') + '</p>') + scope;
     };
@@ -588,11 +594,12 @@ window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor'
       var scope = window.BINA_SCOPE({
         lead: f === 1 ? L('دور واحد بس، مساحته ' + fmt(a) + ' م².', 'One floor only, ' + fmt(a) + ' m².') : L(fl + '، كل دور ' + fmt(a) + ' م²، يعني ' + fmt(a * f) + ' م² مباني. الأرضي محسوب منهم.', fl + ' of ' + fmt(a) + ' m² each, so ' + fmt(a * f) + ' m² in total. The ground floor is one of them.'),
         yes: [
-          f === 1 ? L('الأعمدة والكمرات وسقف خرسانة واحد', 'Columns, beams and one concrete roof slab') : L('الأعمدة والكمرات وسقف خرسانة لكل دور (' + (f === 2 ? 'سقفين' : f + (f <= 10 ? ' أسقف' : ' سقف')) + ')', 'Columns, beams and a concrete slab over each floor (' + f + ' slabs)'),
+          f === 1 ? L('الأعمدة وسقف خرسانة واحد', 'Columns and one concrete roof slab') : L('الأعمدة وسقف خرسانة لكل دور (' + (f === 2 ? 'سقفين' : f + (f <= 10 ? ' أسقف' : ' سقف')) + ')', 'Columns and a concrete slab over each floor (' + f + ' slabs)'),
           L('حيطان الطوب الأحمر', 'Red-brick walls'), L('الخامات والمصنعية للبنود دي', 'Materials and labour for these items')
         ].concat(on ? [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + fmt(fnd) + '</b> جنيه من الإجمالي، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + fmt(fnd) + '</b> of the total, for ordinary soil')] : []),
         no: (on ? [] : [L('<b>الأساسات (القواعد والسملات)</b>: هتزوّد حوالي <b class="num">' + fmt(fnd) + '</b> جنيه في التربة العادية. علّم على «ضيف الأساسات» عشان تدخل في الرقم.', '<b>Foundations (footings and tie beams)</b>: they add about EGP <b class="num">' + fmt(fnd) + '</b> on ordinary soil. Tick “Add the foundations” to count them.')]).concat([
-          L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('التشطيب: محارة وكهربا وسباكة وأرضيات ودهان وواجهات', 'Finishing: plaster, electrical, plumbing, floors, paint and facades'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees')])
+          L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('التشطيب: محارة وكهربا وسباكة وأرضيات ودهان وواجهات', 'Finishing: plaster, electrical, plumbing, floors, paint and facades'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees')]),
+        slab: window.BINA_SLAB_EG(EN)
       });
       out.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">' + L('تكلفة بيت ' + fl + ' × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
         '<p class="scope-line">' + L('على الطوب الأحمر، ', 'Bare brick, ') + (on ? L('<b>بالأساسات</b>', '<b>with foundations</b>') : L('<b>من غير الأساسات</b>', '<b>without foundations</b>')) + '</p>' +
