@@ -117,12 +117,12 @@
   ['pointerup', 'pointercancel'].forEach(function (t) { cv.addEventListener(t, function () { drag = null; }); });
 
   /* ---------- cost ---------- */
-  var NOTE = function () { return L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة ووحدات المطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
+  var NOTE = function () { return L('الرقم تقديري، وشامل الأساسات لتربة عادية، ومن غير الحفر والردم والعزل وتمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة ووحدات المطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that includes foundations for ordinary soil and leaves out excavation, backfill, waterproofing, the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
   var LAW = function () { return L('ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.', 'This is a concept, not an engineering drawing, and cannot be used for permits or construction. The local authority sets setbacks, coverage and height, and a licensed engineer must prepare the final design.'); };
   function showCost() {
     var c = cost(); if (GU) { $('[data-out]').innerHTML = GK.html(c); return; }
     $('[data-out]').innerHTML = '<h3>' + L('تكلفة البيت التقديرية', 'Estimated cost of the house') + '</h3><p class="lh-total"><b class="num">' + fmt(c.total) + '</b> ' + L('جنيه', 'EGP') + '</p><p class="muted2 lh-sm">' + L('المدى المتوقع ', 'Likely range ') + '<b class="num" dir="ltr">' + fmt(c.lo) + ' – ' + fmt(c.hi) + '</b> · ' + L('المتر حوالي ', 'about ') + '<b class="num">' + fmt(c.per) + '</b>' + L(' جنيه', ' EGP per m²') + '</p>' +
-      c.groups.map(function (g) { return '<details><summary><span>' + esc(g.t) + '</span><b class="num">' + fmt(g.sum) + '</b></summary><table>' + g.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[2]) + '</small></td><td class="num">' + fmt(r[1]) + '</td></tr>'; }).join('') + '</table></details>'; }).join('') + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
+      c.groups.map(function (g) { return '<details><summary><span>' + esc(g.t) + '</span><b class="num">' + fmt(g.sum) + '</b></summary><table>' + g.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[2]) + '</small></td><td class="num">' + fmt(r[1]) + '</td></tr>'; }).join('') + '</table></details>'; }).join('') + G.scope(S, D, c, EN) + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
   }
 
   /* ---------- the outside view: drawn when the visitor gets near it ---------- */

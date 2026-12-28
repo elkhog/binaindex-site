@@ -652,6 +652,16 @@
     var total = g.reduce(function (s, x) { return s + x.sum; }, 0);
     return { groups: g, total: total, lo: total * 0.9, hi: total * 1.15, per: total / (a * n), built: a * n, beds: count(D, ['bed', 'master', 'guest']), baths: count(D, ['bath', 'ens', 'wc']) };
   }
+  /* the "what this number covers" box for Egypt (calculator-land, calculator-plan) */
+  function scope(S, D, c, EN) {
+    var L = function (ar, en) { return EN ? en : ar; }, n = D.o.floors, BU = S.calc.build, p = BU.foundationPct / 100, f = Math.round(c.groups[0].sum * p / (n + p)).toLocaleString('en-US'), none = D.o.fin === 'none';
+    var fin = L('التشطيب الداخلي: محارة وكهربا وسباكة وأرضيات ودهان وأبواب وتجهيز الحمامات', 'Interior finishing: plaster, electrical, plumbing, floors, paint, doors and bathroom fit-out');
+    return window.BINA_SCOPE({
+      lead: n === 1 ? L('دور واحد بس، هو الأرضي.', 'One floor only: the ground floor.') : L(window.BINA_FLOORS(n) + '، والأرضي محسوب منهم.', window.BINA_FLOORS(n, 1) + ', counting the ground floor.'),
+      yes: [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + f + '</b> جنيه، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + f + '</b>, for ordinary soil'), L('الأعمدة والكمرات وسقف خرسانة لكل دور', 'Columns, beams and a concrete slab over each floor'), L('حيطان الطوب الأحمر', 'Red-brick walls'), L('تشطيب الواجهات', 'Facade finishing')].concat(none ? [] : [fin]),
+      no: (none ? [fin] : []).concat([L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees'), L('الأسانسير والسور والحديقة ووحدات المطبخ', 'Lift, fence, garden and kitchen units')])
+    });
+  }
   /* pages: [{ w, h, d: jpeg bytes }] → an A4 landscape PDF */
   function pdf(im) {
     var parts = [], len = 0, off = [], enc = new TextEncoder(), add = function (s) { var b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = function (n, f) { off[n] = len; add(n + ' 0 obj\n'); f(); add('\nendobj\n'); };
@@ -666,5 +676,5 @@
     add('trailer\n<</Size ' + N + '/Root 1 0 R>>\nstartxref\n' + at + '\n%%EOF'); return new Blob(parts, { type: 'application/pdf' });
   }
 
-  window.LandDraw = { kit: kit, cost: cost, count: count, pdf: pdf, view: view, street: streetOf, palm: palm, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
+  window.LandDraw = { scope: scope, kit: kit, cost: cost, count: count, pdf: pdf, view: view, street: streetOf, palm: palm, mesh: mesh, drawMesh: drawMesh, FH: FH, ZP: ZP, design: design, camera: camera, render: render, mips: mips, TONES: TONES, lin: lin, clamp: clamp, WALL: T };
 })();

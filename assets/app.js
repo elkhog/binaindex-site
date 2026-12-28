@@ -29,6 +29,20 @@
   if (copy) copy.parentNode.insertBefore(fb, copy);
 })();
 
+/* "what this number covers": the same box under the result of every calculator that prices a house or its materials (also used by landhouse*.js and houseplan.js).
+   Rows are HTML; ask = things the published source does not settle. */
+window.BINA_SCOPE = function (o) {
+  var EN = document.documentElement.lang === 'en', MSA = document.documentElement.getAttribute('data-up') === '../' || !!o.msa;
+  var part = function (cls, mark, t, rows) {
+    return rows && rows.length ? '<div class="scope-' + cls + '"><b>' + t + '</b><ul>' + rows.map(function (r) { return '<li><span aria-hidden="true">' + mark + '</span><div>' + r + '</div></li>'; }).join('') + '</ul></div>' : '';
+  };
+  return '<section class="scope"><h4>' + (EN ? 'What does this number cover?' : MSA ? 'ماذا يشمل هذا الرقم؟' : 'الرقم ده بيحسب إيه؟') + '</h4>' + (o.lead ? '<p>' + o.lead + '</p>' : '') +
+    part('in', '✓', EN ? 'Included' : 'محسوب', o.yes) + part('out', '✕', EN ? 'Not included' : MSA ? 'غير محسوب' : 'مش محسوب', o.no) +
+    part('ask', EN ? '?' : '؟', EN ? 'Check with the contractor' : 'تأكد منه مع المقاول', o.ask) + '</section>';
+};
+/* Arabic count of floors: دور واحد، دورين (MSA: دوران)، 3 أدوار، 11 دور */
+window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor' : ' floors') : n === 1 ? 'دور واحد' : n === 2 ? (msa ? 'دوران' : 'دورين') : n + (n <= 10 ? ' أدوار' : msa ? ' دورًا' : ' دور'); };
+
 (function () {
   var S = window.SITE;
   var EN = document.documentElement.lang === 'en';
@@ -306,7 +320,11 @@
         lo += a1; hi += a2;
         lines.push('<tr><td>' + esc(T(it.r, 'name')) + ' × ' + fmt2(q) + '</td><td class="num">' + (a1 === a2 ? fmt(a1) : '<bdi dir="ltr">' + fmt(a1) + '–' + fmt(a2) + '</bdi>') + gcur + '</td></tr>');
       });
-      $('[data-cost-out]', gc).innerHTML = lines.length ? '<table class="bd">' + lines.join('') + '<tr><th>' + L('الإجمالي', 'Total') + '</th><th class="num">' + (lo === hi ? fmt(lo) : '<bdi dir="ltr">' + fmt(lo) + '–' + fmt(hi) + '</bdi>') + gcur + '</th></tr></table>' : '<p class="muted2" style="margin:0">' + L('أدخل كمية مادة واحدة على الأقل.', 'Enter a quantity for at least one material.') + '</p>';
+      var scope = window.BINA_SCOPE({
+        msa: 1, yes: [L('ثمن المواد التي أدخلت كمياتها فقط، بالسعر المنشور لكل مادة', 'Only the materials you entered a quantity for, at the published price of each')],
+        no: [L('<b>الأساسات والأعمدة والأسقف لا تُضاف تلقائيًا</b>: أدخل حديدها وخرسانتها ضمن الكميات', '<b>Foundations, columns and slabs are not added for you</b>: put their steel and concrete in the quantities'), L('المصنعية، والنقل، والتشطيب، والتراخيص', 'Labour, transport, finishing and permits')]
+      }) + '<p class="muted2" style="margin:10px 0 0;font-size:14px">' + L('تريد تكلفة بيت كامل بالمساحة وعدد الأدوار؟ جرّب <a href="calculator-plan">مخطط البيت</a>.', 'Want the cost of a whole house from its area and floors? Try the <a href="calculator-plan">house plan tool</a>.') + '</p>';
+      $('[data-cost-out]', gc).innerHTML = (lines.length ? '<table class="bd">' + lines.join('') + '<tr><th>' + L('الإجمالي', 'Total') + '</th><th class="num">' + (lo === hi ? fmt(lo) : '<bdi dir="ltr">' + fmt(lo) + '–' + fmt(hi) + '</bdi>') + gcur + '</th></tr></table>' : '<p class="muted2" style="margin:0">' + L('أدخل كمية مادة واحدة على الأقل.', 'Enter a quantity for at least one material.') + '</p>') + scope;
     };
     gc.addEventListener('input', runGc); gc.addEventListener('submit', function (e) { e.preventDefault(); runGc(); }); runGc();
   }
@@ -566,8 +584,19 @@
         [L('مصنعية الهيكل والمباني', 'Structure & masonry labour'), m2 * B.labour[hf.lvl.value], fmt(m2) + M2 + ' × ' + fmt(B.labour[hf.lvl.value])]
       ];
       var total = rows.reduce(function (s, r) { return s + r[1]; }, 0);
-      out.innerHTML = '<h3 style="margin:0 0 10px;font-size:18px">' + L('تكلفة بيت ' + f + ' أدوار × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
-        breakdown(rows, total, a * f, L('الهيكل والطوب بس، من غير تشطيب أو ترخيص أو أرض. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والرمل والزلط والمصنعية تقديرية. المهندس الإنشائي هو المرجع للكميات.', "Structure and brickwork only — no finishing, permits or land. Steel, cement and bricks use today's factory prices; sand, gravel and labour are estimates. Your structural engineer has the final say on quantities."));
+      var on = hf.found.checked, base = a * B.foundationPct / 100, fnd = total * base / m2, fl = window.BINA_FLOORS(f, EN);
+      var scope = window.BINA_SCOPE({
+        lead: f === 1 ? L('دور واحد بس، مساحته ' + fmt(a) + ' م².', 'One floor only, ' + fmt(a) + ' m².') : L(fl + '، كل دور ' + fmt(a) + ' م²، يعني ' + fmt(a * f) + ' م² مباني. الأرضي محسوب منهم.', fl + ' of ' + fmt(a) + ' m² each, so ' + fmt(a * f) + ' m² in total. The ground floor is one of them.'),
+        yes: [
+          f === 1 ? L('الأعمدة والكمرات وسقف خرسانة واحد', 'Columns, beams and one concrete roof slab') : L('الأعمدة والكمرات وسقف خرسانة لكل دور (' + (f === 2 ? 'سقفين' : f + (f <= 10 ? ' أسقف' : ' سقف')) + ')', 'Columns, beams and a concrete slab over each floor (' + f + ' slabs)'),
+          L('حيطان الطوب الأحمر', 'Red-brick walls'), L('الخامات والمصنعية للبنود دي', 'Materials and labour for these items')
+        ].concat(on ? [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + fmt(fnd) + '</b> جنيه من الإجمالي، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + fmt(fnd) + '</b> of the total, for ordinary soil')] : []),
+        no: (on ? [] : [L('<b>الأساسات (القواعد والسملات)</b>: هتزوّد حوالي <b class="num">' + fmt(fnd) + '</b> جنيه في التربة العادية. علّم على «ضيف الأساسات» عشان تدخل في الرقم.', '<b>Foundations (footings and tie beams)</b>: they add about EGP <b class="num">' + fmt(fnd) + '</b> on ordinary soil. Tick “Add the foundations” to count them.')]).concat([
+          L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('التشطيب: محارة وكهربا وسباكة وأرضيات ودهان وواجهات', 'Finishing: plaster, electrical, plumbing, floors, paint and facades'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees')])
+      });
+      out.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">' + L('تكلفة بيت ' + fl + ' × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
+        '<p class="scope-line">' + L('على الطوب الأحمر، ', 'Bare brick, ') + (on ? L('<b>بالأساسات</b>', '<b>with foundations</b>') : L('<b>من غير الأساسات</b>', '<b>without foundations</b>')) + '</p>' +
+        breakdown(rows, total, a * f, L('الحديد والأسمنت والطوب بأسعار المصانع النهارده، والرمل والزلط والمصنعية تقديرية. المهندس الإنشائي هو المرجع للكميات.', "Steel, cement and bricks use today's factory prices; sand, gravel and labour are estimates. Your structural engineer has the final say on quantities.")) + scope;
     };
     hf.addEventListener('input', runHouse); hf.addEventListener('change', runHouse); hf.addEventListener('submit', function (e) { e.preventDefault(); });
     runHouse();
