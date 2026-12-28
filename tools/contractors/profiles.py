@@ -213,3 +213,15 @@ for _k, _s in {
     'Urbacon Trading & Contracting': ('Construction Digital', 'https://constructiondigital.com/company-reports/ucc-urbacon-construction-and-trading'),
 }.items():
     PROFILES[_k]['src'] = list(PROFILES[_k]['src']) + [_s]
+
+# addresses found on 28 Dec 2026 for companies whose own site shows none
+for _k, _a in {
+    'Orascom Construction': (('أبراج نايل سيتي، 2005 أ كورنيش النيل، القاهرة', 'Nile City Towers, 2005A Corniche El Nil, Cairo'), ('Gludo', 'https://gludo.org/en/business-directory/3950-orascom-construction-plc')),
+    'Hassan Allam Holding': (('5 شارع يحيى زكريا، مساكن شيراتون، مصر الجديدة، القاهرة', '5 Yehia Zakaria St., Sheraton Housing, Heliopolis, Cairo'), ('ProTenders', 'https://www.protenders.com/companies/hassan-allam-holding')),
+    'The Arab Contractors': (('34 شارع عدلي، وسط البلد، القاهرة', '34 Adly St., Downtown, Cairo'), ('Zawya', 'https://www.zawya.com/company/4296731067/ac')),
+    'Innovo': (('دبي هيلز، بيزنس بارك 1، الطابق 2، دبي', 'Dubai Hills Estate Business Park 1, Level 2, Dubai'), None),
+    'Dutco': (('جبل علي 1، دبي', 'Jebel Ali 1, Dubai'), None),
+    'Combined Group Contracting (CGC)': (('العارضية الصناعية، قطعة 2، مبنى 284، الكويت', 'Al-Ardiya Industrial, Block 2, Building 284, Kuwait'), ('Zawya', 'https://www.zawya.com/company/4295882864/cgcc')),
+}.items():
+    PROFILES[_k]['addr'] = _a[0]
+    if _a[1]: PROFILES[_k]['src'] = list(PROFILES[_k]['src']) + [_a[1]]
