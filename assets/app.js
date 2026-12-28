@@ -222,6 +222,34 @@
     mainEl.parentNode.insertBefore(nav, mainEl);
   })();
 
+  /* a picture beside every material: assets/mats/<key>.webp (3D pictures made by tools/mats/mats.py). The key comes from the English name;
+     g = group id (steel, cement, ac…). A new kind of item: add its picture and one line here. No match: the group's general picture (MATG), or none. */
+  var MATS = [
+    [/upvc.*hinged/, 'upvc_hinge'], [/upvc/, 'upvc_slide'],
+    [/gypsum board.*fire|fire.*gypsum board/, 'gyp_fire'], [/moisture.*gypsum board/, 'gyp_moist'], [/gypsum board/, 'gyp_std'],
+    [/polystyrene/, 'foam'], [/bitumen|membrane/, 'membrane'], [/insulating paint/, 'paint_thermal'], [/rubber paint/, 'paint_rubber'],
+    [/toughened|tempered/, 'glass_tough'], [/glass \d/, 'glass_clear'],
+    [/push plate.*chrome/, 'plate_chrome'], [/^(?!.*cistern).*push plate/, 'plate_white'], [/concealed/, 'cistern'], [/mixer/, 'mixer'],
+    [/(toilet|wc).*basin/, 'bath_set'], [/basin/, 'basin_ped'], [/wall-hung/, 'toilet_wall'], [/toilet|\bwc\b|p-trap bowl/, 'toilet'],
+    [/flexible.*wire/, 'wire_flex'], [/aluminium wire/, 'alu_wire'], [/\bwire/, 'wire_stranded'], [/cable/, 'cable'], [/socket/, 'socket'], [/switch/, 'switch'], [/curve|breaker/, 'breaker'],
+    [/billet/, 'billets'], [/aluminium strips/, 'alu_strip'], [/aluminium coils \d/, 'alu_coil6'], [/aluminium coils/, 'alu_coil'], [/section.*coloured/, 'alu_section_color'], [/aluminium.*section/, 'alu_section'],
+    [/white cement/, 'cement_white'], [/gypsum/, 'gypsum'], [/reinforced concrete/, 'conc_rc'], [/concrete grade/, 'truck'], [/plain concrete/, 'conc_cube'], [/cement/, 'cement'],
+    [/thermal.*block/, 'block_thermal'], [/solid block/, 'block_solid'], [/black block/, 'block_black'], [/block/, 'block_hollow'],
+    [/brick.*×6$/, 'brick6'], [/brick 25/, 'brick25'], [/brick/, 'brick12'],
+    [/marble tile/, 'tile_marble'], [/porcelain/, 'porcelain'], [/floor tile/, 'tile_floor'], [/tile/, 'tile_wall'],
+    [/gabbro 0/, 'gabbro_fine'], [/gabbro.*coarse/, 'gabbro_coarse'], [/gabbro/, 'gabbro_mix'], [/sand and gravel/, 'sand_gravel'], [/red sand/, 'sand_red'], [/white.*sand/, 'sand_white'], [/sand/, 'sand_conc'],
+    [/texture/, 'paint_tex'], [/jotashield|exterior|protective/, 'paint_ext']
+  ];
+  var MATG = { steel: 'rebar', cement: 'cement', brick: 'brick12', ceramic: 'tile_wall', aluminium: 'alu_section', concrete: 'truck', cables: 'cable', blocks: 'block_hollow', tiles: 'tile_floor', sand: 'sand_conc', aggregates: 'gabbro_mix', ac: 'ac_white', paints: 'paint_int' };
+  function matKey(r, g) {
+    var n = String(r.name_en || '').toLowerCase();
+    if (g === 'steel') return /\bcoils?\b/.test(n) ? 'coils' : 'rebar'; /* brand names only, so the words below don't apply */
+    if (g === 'ac') return /\bblack\b/.test(n) ? 'ac_black' : 'ac_white';
+    for (var i = 0; i < MATS.length; i++) if (MATS[i][0].test(n)) return MATS[i][1];
+    return own(MATG, g) ? MATG[g] : '';
+  }
+  function matPic(r, g) { var k = matKey(r, g); return k ? '<img class="mat-pic" src="' + PRE + 'assets/mats/' + k + '.webp" alt="" width="56" height="56" loading="lazy" decoding="async">' : ''; }
+
   /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
   var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var pv = function (r) { return r.price_max != null ? '<bdi dir="ltr">' + fmt2(r.price) + '–' + fmt2(r.price_max) + '</bdi>' : fmt2(r.price); };
@@ -233,11 +261,11 @@
       return '<li>' + (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener nofollow">' + esc(nm) + '</a>' : esc(nm)) + ': <bdi dir="ltr">' + fmt2(x.p) + '</bdi></li>';
     }).join('') + '</ol>';
   }
-  function groupsHtml(c) {
+  function groupsHtml(c, kind) {
     return (c.groups || []).map(function (g) {
       return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
         '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
-        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + srcList(r) + '</td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
+        g.rows.map(function (r) { return '<tr><td><div class="mat">' + matPic(r, g.id || kind) + '<div>' + esc(T(r, 'name')) + srcList(r) + '</div></div></td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
         '</tbody></table></div>';
     }).join('');
   }
@@ -247,7 +275,7 @@
     var only = box.getAttribute('data-g'), c = G[id];
     box.innerHTML = groupsHtml(only ? { groups: (c.groups || []).filter(function (g) { return g.id === only; }) } : c);
   });
-  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary' || k === 'electrical') && S[k]) box.innerHTML = groupsHtml(S[k]); });
+  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary' || k === 'electrical') && S[k]) box.innerHTML = groupsHtml(S[k], k); });
   $$('[data-gulf-list]').forEach(function (el) {
     var G = S.gulf || {};
     el.innerHTML = Object.keys(G).map(function (k) {
@@ -264,10 +292,10 @@
     var GCc = (S.gulf || {})[gc.getAttribute('data-gulf-cost')] || {}, gcur = ' ' + L(GCc.cur, GCc.cur_en), rowsBox = $('[data-cost-rows]', gc), items = [];
     (GCc.groups || []).forEach(function (g) {
       if (g.retail) return;
-      g.rows.forEach(function (r) { items.push({ r: r, unit: T(g, 'unit') }); });
+      g.rows.forEach(function (r) { items.push({ r: r, g: g.id, unit: T(g, 'unit') }); });
     });
     rowsBox.innerHTML = items.map(function (it, i) {
-      return '<label class="field">' + esc(T(it.r, 'name')) + ' <small class="muted2">(' + pv(it.r) + ' ' + esc(it.unit) + ')</small><input name="q' + i + '" inputmode="decimal" placeholder="0"></label>';
+      return '<label class="field"><span class="mat">' + matPic(it.r, it.g) + '<span>' + esc(T(it.r, 'name')) + ' <small class="muted2">(' + pv(it.r) + ' ' + esc(it.unit) + ')</small></span></span><input name="q' + i + '" inputmode="decimal" placeholder="0"></label>';
     }).join('');
     var runGc = function () {
       var lo = 0, hi = 0, lines = [];
@@ -438,7 +466,7 @@
       if (fixed) tabs.innerHTML = KEYS.map(function (k) { return '<a class="chip' + (k === cur ? ' active' : '') + '" href="prices-' + safe(k) + '"' + (k === cur ? ' aria-current="page"' : '') + ' style="display:inline-flex;align-items:center;text-decoration:none">' + esc(T(S.prices[k], 'label')) + '</a>'; }).join('');
       else tabs.innerHTML = KEYS.map(function (k) { return '<button type="button" class="chip' + (k === cur ? ' active' : '') + '" data-k="' + safe(k) + '" aria-pressed="' + (k === cur) + '">' + esc(full ? T(S.prices[k], 'label') : T(S.prices[k], 'short')) + '</button>'; }).join('');
       body.innerHTML = c.rows.map(function (r) {
-        var name = '<span class="co-name">' + logo(r.co || r.lg, 30) + (r.co ? '<a href="companies#' + safe(r.co) + '" style="color:inherit">' + esc(T(r, 'name')) + '</a>' : esc(T(r, 'name'))) + '</span>';
+        var name = '<span class="co-name">' + matPic(r, cur) + (r.lg === 'brick' || r.lg === 'grey' ? '' : logo(r.co || r.lg, 30)) + (r.co ? '<a href="companies#' + safe(r.co) + '" style="color:inherit">' + esc(T(r, 'name')) + '</a>' : esc(T(r, 'name'))) + '</span>';
         return full
           ? '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'
           : '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td></tr>';

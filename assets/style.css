@@ -189,6 +189,11 @@ html[lang=en] body{font-family:'Montserrat','Cairo',system-ui,sans-serif}
 /* company logos */
 .co-logo{display:inline-block;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;vertical-align:middle}
 .co-name{display:inline-flex;align-items:center;gap:10px}
+/* picture of the material beside its name in the price tables */
+.mat{display:flex;align-items:center;gap:12px}
+.mat-pic{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+@media (max-width:760px){.mat,table.prices .co-name{gap:8px}.mat-pic{width:48px;height:48px}[data-gulf] table.prices :is(th,td),[data-groups] table.prices :is(th,td),[data-prices] table.prices :is(th,td){padding-inline:8px}.mat>div{min-width:0;overflow-wrap:anywhere}.srcs{padding-inline-start:14px!important}}
+[data-cost-rows] .mat{margin-top:12px}
 [data-ticker] .co-logo{border-radius:4px;border:0;margin-inline-end:6px}
 article.card .co-logo[width="64"]{border-radius:12px;padding:2px}
 /* stock-exchange ticker */
