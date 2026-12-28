@@ -73,6 +73,22 @@
     'سفرة': 'غرفة طعام', 'معيشة': 'صالة', 'ريسبشن': 'صالة', 'سلم': 'درج', 'طرقة': 'ممر', 'شقة في كل دور': 'شقة في كل دور'
   };
 
+  /* what the published price per m² covers, as the source pages themselves say (read 28 Dec 2026): bone = structure only, fin = finished house.
+     ask = the source leaves it to the contract or does not mention it. Update together with levels/src above. */
+  var P = {
+    base: ['الأساسات (القواعد)', 'Foundations (footings)'], frame: ['الأعمدة والجسور والأسقف', 'Columns, beams and slabs'], block: ['جدران البلوك', 'Block walls'], dig: ['الحفر والردم', 'Excavation and backfill'], iso: ['العزل المائي والحراري', 'Waterproofing and thermal insulation'],
+    all: ['الهيكل كاملًا، ومنه <b>الأساسات</b> والأعمدة والأسقف', 'The whole structure, <b>foundations</b>, columns and slabs included'], fin: ['التشطيب بالمستوى الذي اخترته', 'Finishing at the level you chose'], nofin: ['التشطيب والكهرباء والسباكة والتكييف', 'Finishing, electrical, plumbing and AC'],
+    rest: ['الأرض والتراخيص والتصميم', 'Land, permits and design'], ext: ['المصعد والسور والحديقة والأثاث', 'Lift, boundary wall, garden and furniture'], silent: ['<b>الأساسات والحفر</b>: المصدر لا يذكرهما صراحة', '<b>Foundations and excavation</b>: the source does not mention them by name']
+  }, no = [P.rest, P.ext];
+  var COVER = {
+    sa: { bone: { yes: [P.base, P.frame, ['المواد الأساسية: الحديد والخرسانة', 'Main materials: steel and concrete']], ask: [['جدران البلوك: تختلف حسب تعريف العظم في العقد', 'Block walls: it depends on how the contract defines “structure”'], P.dig, P.iso], no: [P.nofin].concat(no) }, fin: { yes: [P.all, P.fin], ask: [P.dig, P.iso], no: no } },
+    ae: { fin: { yes: [['بناء الفيلا وتشطيبها بالمستوى الذي اخترته', 'Building the villa and finishing it at the level you chose']], ask: [P.silent, P.iso], no: no } },
+    kw: { bone: { yes: [P.base, P.frame, ['الطابوق الداخلي والخارجي', 'Inner and outer block walls'], ['الحفر', 'Excavation']], ask: [['الدرج الخرساني', 'Concrete stairs'], ['هل السعر بالمواد أم مصنعية فقط', 'Whether the price includes materials or is labour only']], no: [P.iso, P.nofin].concat(no) }, fin: { yes: [P.all, P.fin], ask: [P.dig, P.iso], no: no } },
+    qa: { bone: { yes: [P.base, ['الأعمدة والجسور', 'Columns and beams'], ['الحفر', 'Excavation'], ['المواد الأساسية والعمالة والشدات الخشبية', 'Main materials, labour and formwork']], ask: [['الأسقف وجدران البلوك: المصدر لا يذكرها صراحة', 'Slabs and block walls: the source does not mention them by name']], no: [P.iso, P.nofin].concat(no) }, fin: { yes: [['الهيكل، ومنه <b>الأساسات</b> والأعمدة', 'The structure, <b>foundations</b> and columns included'], P.fin], ask: [P.iso], no: no }, lux: { yes: [['بناء البيت وتشطيبه تشطيبًا فاخرًا', 'Building the house with a luxury finish']], ask: [P.silent, P.iso], no: no } },
+    bh: { bone: { yes: [P.base, ['الأعمدة والأسقف', 'Columns and slabs'], P.block, ['الحفر', 'Excavation'], ['اللياسة والتمديدات الأولية للكهرباء والميكانيكا', 'Plaster and first-fix electrical and mechanical work']], ask: [P.iso], no: [['التشطيب النهائي', 'Final finishing']].concat(no) }, fin: { yes: [P.all, ['التشطيب الكامل', 'Full finishing']], ask: [P.iso], no: no } }
+  };
+  Object.keys(COVER).forEach(function (k) { window.LAND_GULF[k].cover = COVER[k]; });
+
   /* the Gulf cost, used by calculator-land and calculator-plan: built area × the range that local sources publish for the chosen level */
   window.LAND_GULF_COST = function (GU, EN) { /* EN: a function, because a PDF can be made in the other language */
     var T2 = function (p) { return p[EN() ? 1 : 0]; }, CUR = function () { return T2(GU.cur); }, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); }, m1 = function (n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); };
@@ -84,12 +100,15 @@
     }
     var span = function (a, b) { return '\u2066' + fmt(a) + ' – ' + fmt(b) + '\u2069'; }; /* always low – high, also inside Arabic */
     var SRC = function (l) { return l.src.map(function (i) { return T2(GU.src[i].n) + ' (' + T2(GU.src[i].d) + ')'; }).join(EN() ? ', ' : '، '); };
+    var cover = function (c) { return GU.cover[c.on.id] || GU.cover.fin; };
+    var scope = function (c) { var v = cover(c), t = function (a) { return a.map(T2); }; return window.BINA_SCOPE({ msa: 1, lead: EN() ? 'The area of all floors together (' + fmt(c.built) + ' m²) × the price per m². This is what the sources say that price covers:' : 'مساحة كل الأدوار معًا (' + fmt(c.built) + ' م²) مضروبة في سعر المتر. وهذا ما يشمله سعر المتر بحسب المصادر:', yes: t(v.yes), ask: t(v.ask), no: t(v.no) }); };
+    var FND = function (c) { return cover(c).ask.indexOf(P.silent) > -1 ? (EN() ? 'The source does not say whether the price covers foundations and excavation; check with the contractor. ' : 'لا يوضّح المصدر هل يشمل السعر الأساسات والحفر، فتأكد من المقاول. ') : (EN() ? 'According to the sources, the price per m² covers the foundations. ' : 'سعر المتر يشمل الأساسات بحسب المصادر. '); };
     var NOTE = function () { return (EN() ? 'An estimate: built area × the price per m² published by the sources shown. It leaves out the land, permits, design, lift, boundary wall, garden and furniture. The sources do not all say whether VAT is included, and the facade finish does not change the figure. ' : 'تقدير فقط: مساحة البناء × سعر المتر الذي نشرته المصادر المذكورة. لا يشمل الأرض والتراخيص والتصميم والمصعد والسور وتنسيق الحديقة والأثاث. ولا توضّح كل المصادر هل السعر شامل الضريبة، ونوع تشطيب الواجهة لا يغيّر الرقم. ') + T2(GU.note); };
     function html(c, facts) {
       return '<h3>' + (EN() ? 'Estimated cost of the house' : 'تكلفة البيت التقديرية') + '</h3><p class="lh-total lh-span"><b class="num" dir="ltr">' + span(c.lo, c.hi) + '</b> ' + CUR() + '</p>' +
         '<p class="muted2 lh-sm">' + esc(T2(c.on.n)) + ' · <b class="num" dir="ltr">' + span(c.on.lo, c.on.hi) + '</b> ' + CUR() + (EN() ? ' per m²' : ' للمتر المربع') + '</p>' + (facts || '') +
         '<table class="lh-lv">' + c.rows.map(function (r) { return '<tr' + (r.on ? ' class="on"' : '') + '><td>' + esc(T2(r.l.n)) + '<small><bdi dir="ltr">' + span(r.l.lo, r.l.hi) + '</bdi> ' + CUR() + (EN() ? '/m²' : ' للمتر') + ' · ' + r.l.src.map(function (i) { var s = GU.src[i]; return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener nofollow">' + esc(T2(s.n)) + '</a> (' + T2(s.d) + ')'; }).join(EN() ? ', ' : '، ') + '</small></td><td class="num" dir="ltr">' + span(r.lo, r.hi) + '</td></tr>'; }).join('') + '</table>' +
-        (GU.weak ? '<p class="lh-weak">' + (EN() ? 'Published prices for this country are few, so treat this as a rough figure.' : 'الأسعار المنشورة لهذه الدولة قليلة، فاعتبر الرقم تقريبيًا.') + '</p>' : '') + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
+        (GU.weak ? '<p class="lh-weak">' + (EN() ? 'Published prices for this country are few, so treat this as a rough figure.' : 'الأسعار المنشورة لهذه الدولة قليلة، فاعتبر الرقم تقريبيًا.') + '</p>' : '') + scope(c) + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
     }
     function page(p, c, area, floors, y, o0) { /* the cost page of the PDF */
       var PW = o0.W, M = o0.M, text = o0.text;
@@ -101,7 +120,7 @@
         text(x, (EN() ? 'Source: ' : 'المصدر: ') + SRC(r.l), p.s + p.d * 16, y + 78, 20, { a: p.A, c: '#5B6068' }); y += 104; x.fillStyle = '#E2DED6'; x.fillRect(M, y - 1, w, 1);
       }); y += 26;
       x.fillStyle = '#C2410C'; x.fillRect(M, y, w, 72); text(x, (EN() ? 'Estimated total' : 'الإجمالي التقديري') + ' · ' + T2(c.on.n), p.s + p.d * 16, y + 37, 27, { w: 700, c: '#fff', a: p.A }); text(x, span(c.lo, c.hi) + ' ' + CUR(), p.e - p.d * 16, y + 37, 30, { w: 700, c: '#fff', a: p.Z }); y += 118;
-      y = o0.wrap(NOTE(), y); y = o0.wrap(o0.law, y + 10);
+      y = o0.wrap(FND(c) + NOTE(), y); y = o0.wrap(o0.law, y + 10);
       text(x, EN() ? 'Sources' : 'المصادر', p.s, y + 22, 23, { w: 700, a: p.A }); y += 62; GU.src.forEach(function (s) { text(x, T2(s.n) + ' · ' + s.u.split('/')[2].replace('www.', ''), p.s, y, 21, { a: p.A, c: '#4B5058' }); y += 36; });
     }
     return { cost: cost, html: html, page: page, note: NOTE, span: span, cur: CUR };
