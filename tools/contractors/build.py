@@ -5,8 +5,9 @@ import html, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import CATS, DATA, DME, FIT, MORE
 from profiles import PROFILES
+from areas import AREA, LOC, EVERYWHERE
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-B, SLUG, CHECKED = 'https://binaindex.com/', 'top-contractors', ('23 ديسمبر 2026', '23 December 2026')
+B, SLUG, CHECKED = 'https://binaindex.com/', 'top-contractors', ('28 ديسمبر 2026', '28 December 2026')
 NAME = {'eg': ('مصر', 'Egypt'), 'sa': ('السعودية', 'Saudi Arabia'), 'ae': ('الإمارات', 'the UAE'), 'kw': ('الكويت', 'Kuwait'), 'qa': ('قطر', 'Qatar'), 'bh': ('البحرين', 'Bahrain')}
 esc = lambda s: html.escape(s, quote=True)
 AD = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -74,7 +75,53 @@ def plate(m, up, name, cls='', alt=''):
            if m['logo'] else '<b%s>%s</b>' % ('' if cls else ' aria-hidden="true"', esc(name)))
     return '<div class="tc-l%s%s">%s</div>' % (' tc-d' if dark else '', cls, img)
 
-def cards(rows, en, t, up=''):
+for _cc in DATA:  # a new company needs its place in areas.py, or visitors would never find it with the filter
+    for _c in added(_cc) + DATA[_cc]['build']:
+        assert _c[1] in LOC and all(a in AREA[_cc][1] for a, *_ in LOC[_c[1]]), 'Add "%s" to LOC in areas.py' % _c[1]
+key = lambda a, city_en: a + ('/' + re.sub(r'[^a-z]+', '-', city_en.lower()).strip('-') if city_en else '')
+
+def finder(cc, en):
+    """The governorate/city form. Hidden until contractors-filter.js runs; every area is listed, also the ones without companies."""
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+    (la, le), areas = AREA[cc]
+    label = le if en else la
+    names = [c[1] for c in added(cc) + DATA[cc]['build']]
+    n, cities = dict.fromkeys(areas, 0), {}
+    for x in names:
+        for a in areas if x in EVERYWHERE else {l[0] for l in LOC[x]}: n[a] += 1
+        for a, ca, ce in LOC[x]:
+            if ce and [key(a, ce).split('/')[1], ce if en else ca] not in cities.setdefault(a, []): cities[a].append([key(a, ce).split('/')[1], ce if en else ca])
+    A = (lambda x: x) if en else ar
+    allg = w('كل مصر', 'كل ' + {'المنطقة': 'المناطق', 'الإمارة': 'الإمارات', 'المحافظة': 'المحافظات', 'البلدية': 'البلديات'}[la], 'All of ' + NAME[cc][1])
+    d = dict(areas={k: v[en] for k, v in areas.items()}, cities={k: sorted(v, key=lambda x: x[1]) for k, v in cities.items()}, t=dict(
+        all=allg, allc=w('كل المدن والأحياء', 'كل المدن والأحياء', 'All cities and districts'), noc=w('مفيش مكاتب شركات هنا لسه', 'لا توجد مكاتب شركات هنا بعد', 'No offices listed here yet'),
+        pick=w('اختار المحافظة الأول', 'اختر %s أولًا' % la, 'Choose the %s first' % le.lower()), zero=w('لسه مفيش شركات', 'لا توجد شركات بعد', 'no companies yet'), one=w('شركة واحدة', 'شركة واحدة', '1 company'),
+        two=w('شركتين', 'شركتان', '2 companies'), few=w('# شركات', '# شركات', '# companies'), many=w('# شركة', '# شركة', '# companies')))
+    opts = '<option value="">%s</option>' % esc(allg) + ''.join('<option value="%s">%s%s</option>' % (k, esc(v[en]), A(' (%d)' % n[k]) if n[k] else '') for k, v in areas.items())
+    return """<section class="wrap sec tc-fs"><form class="card pad tc-f" id="tc-f" hidden data-f="%s"><h2>%s</h2>
+<div class="field"><label for="tc-area">%s</label><select id="tc-area" name="area">%s</select></div>
+<div class="field"><label for="tc-city">%s</label><select id="tc-city" name="city" disabled><option value=""></option></select></div>
+<button type="button" class="btn btn-dark" hidden>%s</button><p id="tc-n" role="status"></p></form></section>""" % (
+        esc(json.dumps(d, ensure_ascii=False)), w('دوّر على شركة قريبة منك', 'ابحث عن شركة قريبة منك', 'Find a company near you'), label, opts,
+        w('المدينة أو الحي', 'المدينة أو الحي', 'City or district'), w('اعرض كل الشركات', 'عرض كل الشركات', 'Show all companies'))
+
+def none(cc, en, kind):
+    return '<p class="card pad tc-none" hidden>%s</p>' % (
+        ('No %s in this list has an office here yet.' % ('finishing company' if kind == 'fit' else 'construction company')) if en else
+        ('مفيش %s مكتبها هنا في القايمة لسه.' if cc == 'eg' else 'لا توجد %s لها مكتب هنا في القائمة بعد.') % ('شركة تشطيب' if kind == 'fit' else 'شركة بناء'))
+
+OWN = {c[1] for cc in DATA for c in added(cc)}
+def place(cc, en, ne):
+    """Office line on the card."""
+    ar_ = AREA[cc][1]
+    # a city with the same name as its area is written once
+    out = [', '.join(dict.fromkeys([ce, ar_[a][1]] if ce else [ar_[a][1]])) if en else '، '.join(dict.fromkeys([ca, ar_[a][0]] if ca else [ar_[a][0]])) for a, ca, ce in LOC[ne]]
+    lab = ('Offices' if len(out) > 1 else 'Office') if en else ('المكاتب' if len(out) > 1 else 'المكتب')
+    s = '' if ne in OWN else '<p class="tc-i"><b>%s:</b> %s</p>' % (lab, esc((' · ').join(out)))  # added companies show the full address
+    if ne in EVERYWHERE: s += '<p class="tc-i"><b>%s:</b> %s</p>' % (('Works in', 'the whole country') if en else ('بتشتغل في', 'كل المحافظات') if cc == 'eg' else ('تعمل في', 'كل البلاد'))
+    return s
+
+def cards(rows, en, t, up='', cc=''):
     out = []
     for na, ne, ba, be, ta, te, src, *more in first(rows):
         ad = bool(more) and more[0].get('tier') == 'featured'
@@ -91,7 +138,9 @@ def cards(rows, en, t, up=''):
         if m:
             logo = plate(m, up, name)
             title = '<a class="tc-a" href="%s">%s</a>' % (m['slug'], title)
-        out.append('<article class="card pad tc">%s%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
+        loc = ' '.join(key(a, ce) for a, _, ce in LOC[ne])
+        info = place(cc, en, ne) + info
+        out.append('<article class="card pad tc" data-loc="' + loc + ('" data-all' if ne in EVERYWHERE else '"') + '>%s%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
                    % (logo, '<span class="tc-b">%s</span>' % ('Ad' if en else 'إعلان مدفوع') if ad else '', esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
                       '<p class="tc-en" lang="en" dir="ltr">%s</p>' % esc(sub) if sub else '', esc(te if en else ar(ta)), info, t['links'] if more else t['src'], links))
     return '<div class="grid g-3 tc-g">' + ''.join(out) + '</div>'
@@ -115,8 +164,14 @@ STYLE = '''<style>
 .tc-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px}.tc-hero img{width:100%;height:240px;object-fit:cover;border-radius:14px;display:block}
 .tc-0{border-style:dashed;text-align:center;color:var(--muted2)}.tc-0 p{margin:0}
 .tc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tc-two li{margin-bottom:8px}.tc-two ul{margin:0;padding-inline-start:20px}
-@media(max-width:760px){.tc-hero img{height:130px}.tc-two{grid-template-columns:1fr}}
+/*F*/@media(max-width:760px){.tc-hero img{height:130px}.tc-two{grid-template-columns:1fr}}
 </style>'''
+
+FCSS = '''.tc[hidden],.tc-none[hidden],.tc-f[hidden]{display:none}.tc-none{margin:0;text-align:center;color:var(--muted2);border-style:dashed}
+.tc-fs{padding-top:20px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:1fr 1fr auto;gap:12px 16px;align-items:end}.tc-f h2,.tc-f p{grid-column:1/-1;margin:0}.tc-f h2{font-size:20px}.tc-f p{font-weight:600}.tc-f .btn{height:48px}
+@media(max-width:760px){.tc-f{grid-template-columns:1fr}main>.sec{margin-top:18px}}
+'''  # the filter's part, left out of the company pages
+STYLE = STYLE.replace('/*F*/', FCSS)
 
 def page(cc, en):
     d = ('en/' if en else '') + ('' if cc == 'eg' else cc + '/')
@@ -161,11 +216,11 @@ def page(cc, en):
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     lis = lambda x: '<ul>' + ''.join('<li>%s</li>' % esc(i) for i in x) + '</ul>'
     sec = '<section class="wrap sec"><h2 style="margin:0 0 4px">%s</h2><p class="muted" style="margin:0 0 16px">%s</p>%s</section>'
-    fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up)) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
+    fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up, cc) + none(cc, en, 'fit')) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
            '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
     for k, name, line in CATS:
         rows = MORE.get(cc, {}).get(k)
-        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up))
+        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'fit'))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
@@ -174,14 +229,17 @@ def page(cc, en):
 <p style="margin:6px 0 0;font-size:14px" class="muted2">{esc(L['upd'])}</p>
 </div>
 {chips}
+{finder(cc, en)}
 <div class="wrap tc-hero"><img src="{up}assets/contractors/finishing.jpg" alt="" width="1200" height="630"><img src="{up}assets/contractors/building.jpg" alt="" width="1200" height="630"></div>
 {fit}
-<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t, up)}</section>
+<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t, up, cc)}{none(cc, en, 'build')}</section>
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
 {ad[0] if ad else ''}
 
 '''
+    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=1"></script>' % up, post, count=1)
+    assert 'contractors-filter.js' in post
     wr(d + SLUG + '.html', head + '</head>' + pre + body + post)
 
     # card on the calculators page
@@ -256,6 +314,8 @@ def company(cc, en, c):
     head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "ItemList".*?</script>',
                   lambda _: '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, flags=re.S)
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
+    post = re.sub(r'\n<script src="[^"]*contractors-filter\.js[^"]*"></script>', '', post)  # list page only
+    head = head.replace(FCSS, '')
     pre = re.sub(r'(<a class="lang-switch" href="[^"]*)' + SLUG, r'\1' + m['slug'], pre)
     crumb = re.search(r'<p class="crumb">.*?</p>', main, re.S)[0]
     crumb = re.sub(r' / ([^/<]*)</p>$', lambda x: ' / <a href="%s">%s</a> / %s</p>' % (SLUG, x[1], esc(ne if en else na)), crumb)

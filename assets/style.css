@@ -189,6 +189,11 @@ html[lang=en] body{font-family:'Montserrat','Cairo',system-ui,sans-serif}
 /* company logos */
 .co-logo{display:inline-block;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;vertical-align:middle}
 .co-name{display:inline-flex;align-items:center;gap:10px}
+/* picture of the material beside its name in the price tables */
+.mat{display:flex;align-items:center;gap:12px}
+.mat-pic{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+@media (max-width:760px){.mat,table.prices .co-name{gap:8px}.mat-pic{width:48px;height:48px}[data-gulf] table.prices :is(th,td),[data-groups] table.prices :is(th,td),[data-prices] table.prices :is(th,td){padding-inline:8px}.mat>div{min-width:0;overflow-wrap:anywhere}.srcs{padding-inline-start:14px!important}}
+[data-cost-rows] .mat{margin-top:12px}
 [data-ticker] .co-logo{border-radius:4px;border:0;margin-inline-end:6px}
 article.card .co-logo[width="64"]{border-radius:12px;padding:2px}
 /* stock-exchange ticker */
@@ -363,3 +368,11 @@ html[data-home] .site-footer{margin-top:64px}
 @container (max-width:420px){.ad-logo .ad-tag{font-size:14px}}
 /* header with the extra "contractors" link: tighter gaps so it stays on one row on laptops */
 @media (min-width:1000px) and (max-width:1420px){.main-nav{gap:14px;font-size:14px}html[lang=en] .main-nav{gap:12px;font-size:13px}html[lang=en] .nav-cty-btn{font-size:13px}.site-header .wrap{column-gap:12px}}
+
+.scope{margin:16px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:14px;line-height:1.7;text-align:start}
+.scope h4{margin:0 0 4px;font-size:16px}.scope p{margin:0 0 6px}.scope>div{margin-top:8px}
+.scope ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.scope li{display:flex;gap:8px;align-items:flex-start}.scope li>span{flex:none;width:16px;font-weight:700;text-align:center}
+.scope-in>b,.scope-in li>span{color:var(--green)}.scope-out>b,.scope-out li>span{color:var(--red)}.scope-ask>b,.scope-ask li>span{color:var(--accent-d)}
+.scope-line{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.scope .scope-slab{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.scope .scope-slab p{margin:4px 0 0}

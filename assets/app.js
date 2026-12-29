@@ -29,6 +29,26 @@
   if (copy) copy.parentNode.insertBefore(fb, copy);
 })();
 
+/* "what this number covers": the same box under the result of every calculator that prices a house or its materials (also used by landhouse*.js and houseplan.js).
+   Rows are HTML; ask = things the published source does not settle. */
+window.BINA_SCOPE = function (o) {
+  var EN = document.documentElement.lang === 'en', MSA = document.documentElement.getAttribute('data-up') === '../' || !!o.msa;
+  var part = function (cls, mark, t, rows) {
+    return rows && rows.length ? '<div class="scope-' + cls + '"><b>' + t + '</b><ul>' + rows.map(function (r) { return '<li><span aria-hidden="true">' + mark + '</span><div>' + r + '</div></li>'; }).join('') + '</ul></div>' : '';
+  };
+  return '<section class="scope"><h4>' + (EN ? 'What does this number cover?' : MSA ? 'ماذا يشمل هذا الرقم؟' : 'الرقم ده بيحسب إيه؟') + '</h4>' + (o.lead ? '<p>' + o.lead + '</p>' : '') +
+    part('in', '✓', EN ? 'Included' : 'محسوب', o.yes) + part('out', '✕', EN ? 'Not included' : MSA ? 'غير محسوب' : 'مش محسوب', o.no) +
+    part('ask', EN ? '?' : '؟', EN ? 'Check with the contractor' : 'تأكد منه مع المقاول', o.ask) +
+    (o.slab ? '<div class="scope-slab"><b>' + (EN ? 'Flat slab or slab with beams?' : MSA ? 'سقف فلات أم بكمرات؟' : 'سقف فلات ولا بكمرات؟') + '</b><p>' + o.slab + '</p></div>' : '') + '</section>';
+};
+/* Egypt: one average rate for every slab type (data.js calc.build); no sourced rate per type yet, so the box says so */
+window.BINA_SLAB_EG = function (en) {
+  return en ? 'The calculator uses one average rate for steel and concrete and <b>does not tell the two apart</b>. A flat slab (no beams) usually needs more steel and concrete, so it may cost more than this number. Your structural engineer decides the type.'
+    : 'الحاسبة بتستخدم متوسط واحد للحديد والخرسانة، و<b>مش بتفرّق بين النوعين</b>. السقف الفلات (من غير كمرات) في العادة بيحتاج حديد وخرسانة أكتر، فممكن يتكلف أكتر من الرقم ده. والنوع بيحدده المهندس الإنشائي.';
+};
+/* Arabic count of floors: دور واحد، دورين (MSA: دوران)، 3 أدوار، 11 دور */
+window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor' : ' floors') : n === 1 ? 'دور واحد' : n === 2 ? (msa ? 'دوران' : 'دورين') : n + (n <= 10 ? ' أدوار' : msa ? ' دورًا' : ' دور'); };
+
 (function () {
   var S = window.SITE;
   var EN = document.documentElement.lang === 'en';
@@ -222,6 +242,34 @@
     mainEl.parentNode.insertBefore(nav, mainEl);
   })();
 
+  /* a picture beside every material: assets/mats/<key>.webp (3D pictures made by tools/mats/mats.py). The key comes from the English name;
+     g = group id (steel, cement, ac…). A new kind of item: add its picture and one line here. No match: the group's general picture (MATG), or none. */
+  var MATS = [
+    [/upvc.*hinged/, 'upvc_hinge'], [/upvc/, 'upvc_slide'],
+    [/gypsum board.*fire|fire.*gypsum board/, 'gyp_fire'], [/moisture.*gypsum board/, 'gyp_moist'], [/gypsum board/, 'gyp_std'],
+    [/polystyrene/, 'foam'], [/bitumen|membrane/, 'membrane'], [/insulating paint/, 'paint_thermal'], [/rubber paint/, 'paint_rubber'],
+    [/toughened|tempered/, 'glass_tough'], [/glass \d/, 'glass_clear'],
+    [/push plate.*chrome/, 'plate_chrome'], [/^(?!.*cistern).*push plate/, 'plate_white'], [/concealed/, 'cistern'], [/mixer/, 'mixer'],
+    [/(toilet|wc).*basin/, 'bath_set'], [/basin/, 'basin_ped'], [/wall-hung/, 'toilet_wall'], [/toilet|\bwc\b|p-trap bowl/, 'toilet'],
+    [/flexible.*wire/, 'wire_flex'], [/aluminium wire/, 'alu_wire'], [/\bwire/, 'wire_stranded'], [/cable/, 'cable'], [/socket/, 'socket'], [/switch/, 'switch'], [/curve|breaker/, 'breaker'],
+    [/billet/, 'billets'], [/aluminium strips/, 'alu_strip'], [/aluminium coils \d/, 'alu_coil6'], [/aluminium coils/, 'alu_coil'], [/section.*coloured/, 'alu_section_color'], [/aluminium.*section/, 'alu_section'],
+    [/white cement/, 'cement_white'], [/gypsum/, 'gypsum'], [/reinforced concrete/, 'conc_rc'], [/concrete grade/, 'truck'], [/plain concrete/, 'conc_cube'], [/cement/, 'cement'],
+    [/thermal.*block/, 'block_thermal'], [/solid block/, 'block_solid'], [/black block/, 'block_black'], [/block/, 'block_hollow'],
+    [/brick.*×6$/, 'brick6'], [/brick 25/, 'brick25'], [/brick/, 'brick12'],
+    [/marble tile/, 'tile_marble'], [/porcelain/, 'porcelain'], [/floor tile/, 'tile_floor'], [/tile/, 'tile_wall'],
+    [/gabbro 0/, 'gabbro_fine'], [/gabbro.*coarse/, 'gabbro_coarse'], [/gabbro/, 'gabbro_mix'], [/sand and gravel/, 'sand_gravel'], [/red sand/, 'sand_red'], [/white.*sand/, 'sand_white'], [/sand/, 'sand_conc'],
+    [/texture/, 'paint_tex'], [/jotashield|exterior|protective/, 'paint_ext']
+  ];
+  var MATG = { steel: 'rebar', cement: 'cement', brick: 'brick12', ceramic: 'tile_wall', aluminium: 'alu_section', concrete: 'truck', cables: 'cable', blocks: 'block_hollow', tiles: 'tile_floor', sand: 'sand_conc', aggregates: 'gabbro_mix', ac: 'ac_white', paints: 'paint_int' };
+  function matKey(r, g) {
+    var n = String(r.name_en || '').toLowerCase();
+    if (g === 'steel') return /\bcoils?\b/.test(n) ? 'coils' : 'rebar'; /* brand names only, so the words below don't apply */
+    if (g === 'ac') return /\bblack\b/.test(n) ? 'ac_black' : 'ac_white';
+    for (var i = 0; i < MATS.length; i++) if (MATS[i][0].test(n)) return MATS[i][1];
+    return own(MATG, g) ? MATG[g] : '';
+  }
+  function matPic(r, g) { var k = matKey(r, g); return k ? '<img class="mat-pic" src="' + PRE + 'assets/mats/' + k + '.webp" alt="" width="56" height="56" loading="lazy" decoding="async">' : ''; }
+
   /* Gulf country prices: [data-gulf="sa"] renders every group of S.gulf.sa; [data-gulf-list] lists the countries */
   var fmt2 = function (n) { return n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var pv = function (r) { return r.price_max != null ? '<bdi dir="ltr">' + fmt2(r.price) + '–' + fmt2(r.price_max) + '</bdi>' : fmt2(r.price); };
@@ -233,11 +281,11 @@
       return '<li>' + (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener nofollow">' + esc(nm) + '</a>' : esc(nm)) + ': <bdi dir="ltr">' + fmt2(x.p) + '</bdi></li>';
     }).join('') + '</ol>';
   }
-  function groupsHtml(c) {
+  function groupsHtml(c, kind) {
     return (c.groups || []).map(function (g) {
       return '<div class="card tbl-box" style="margin-bottom:20px"><h2 style="margin:0;padding:16px 18px 6px;font-size:21px">' + esc(T(g, 'label')) + ' <small class="muted2" style="font-size:14px">(' + esc(T(g, 'unit')) + ')</small></h2>' +
         '<table class="prices" style="min-width:560px"><thead><tr><th>' + L('الصنف', 'Item') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('التغير الشهري', 'Monthly change') + '</th><th>' + L('الفترة', 'Period') + '</th><th>' + L('المصدر', 'Source') + '</th></tr></thead><tbody>' +
-        g.rows.map(function (r) { return '<tr><td>' + esc(T(r, 'name')) + srcList(r) + '</td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
+        g.rows.map(function (r) { return '<tr><td><div class="mat">' + matPic(r, g.id || kind) + '<div>' + esc(T(r, 'name')) + srcList(r) + '</div></div></td><td class="num">' + pv(r) + '</td><td>' + (r.chg == null ? '—' : chg(r)) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'; }).join('') +
         '</tbody></table></div>';
     }).join('');
   }
@@ -247,7 +295,7 @@
     var only = box.getAttribute('data-g'), c = G[id];
     box.innerHTML = groupsHtml(only ? { groups: (c.groups || []).filter(function (g) { return g.id === only; }) } : c);
   });
-  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary' || k === 'electrical') && S[k]) box.innerHTML = groupsHtml(S[k]); });
+  $$('[data-groups]').forEach(function (box) { var k = box.getAttribute('data-groups'); if ((k === 'modern' || k === 'ac' || k === 'sanitary' || k === 'electrical') && S[k]) box.innerHTML = groupsHtml(S[k], k); });
   $$('[data-gulf-list]').forEach(function (el) {
     var G = S.gulf || {};
     el.innerHTML = Object.keys(G).map(function (k) {
@@ -264,10 +312,10 @@
     var GCc = (S.gulf || {})[gc.getAttribute('data-gulf-cost')] || {}, gcur = ' ' + L(GCc.cur, GCc.cur_en), rowsBox = $('[data-cost-rows]', gc), items = [];
     (GCc.groups || []).forEach(function (g) {
       if (g.retail) return;
-      g.rows.forEach(function (r) { items.push({ r: r, unit: T(g, 'unit') }); });
+      g.rows.forEach(function (r) { items.push({ r: r, g: g.id, unit: T(g, 'unit') }); });
     });
     rowsBox.innerHTML = items.map(function (it, i) {
-      return '<label class="field">' + esc(T(it.r, 'name')) + ' <small class="muted2">(' + pv(it.r) + ' ' + esc(it.unit) + ')</small><input name="q' + i + '" inputmode="decimal" placeholder="0"></label>';
+      return '<label class="field"><span class="mat">' + matPic(it.r, it.g) + '<span>' + esc(T(it.r, 'name')) + ' <small class="muted2">(' + pv(it.r) + ' ' + esc(it.unit) + ')</small></span></span><input name="q' + i + '" inputmode="decimal" placeholder="0"></label>';
     }).join('');
     var runGc = function () {
       var lo = 0, hi = 0, lines = [];
@@ -278,7 +326,11 @@
         lo += a1; hi += a2;
         lines.push('<tr><td>' + esc(T(it.r, 'name')) + ' × ' + fmt2(q) + '</td><td class="num">' + (a1 === a2 ? fmt(a1) : '<bdi dir="ltr">' + fmt(a1) + '–' + fmt(a2) + '</bdi>') + gcur + '</td></tr>');
       });
-      $('[data-cost-out]', gc).innerHTML = lines.length ? '<table class="bd">' + lines.join('') + '<tr><th>' + L('الإجمالي', 'Total') + '</th><th class="num">' + (lo === hi ? fmt(lo) : '<bdi dir="ltr">' + fmt(lo) + '–' + fmt(hi) + '</bdi>') + gcur + '</th></tr></table>' : '<p class="muted2" style="margin:0">' + L('أدخل كمية مادة واحدة على الأقل.', 'Enter a quantity for at least one material.') + '</p>';
+      var scope = window.BINA_SCOPE({
+        msa: 1, yes: [L('ثمن المواد التي أدخلت كمياتها فقط، بالسعر المنشور لكل مادة', 'Only the materials you entered a quantity for, at the published price of each')],
+        no: [L('<b>الأساسات والأعمدة والأسقف لا تُضاف تلقائيًا</b>: أدخل حديدها وخرسانتها ضمن الكميات، وهي تختلف بين السقف الفلات والسقف بكمرات والهوردي', '<b>Foundations, columns and slabs are not added for you</b>: put their steel and concrete in the quantities. They differ between flat, beamed and hollow-block (hordi) slabs'), L('المصنعية، والنقل، والتشطيب، والتراخيص', 'Labour, transport, finishing and permits')]
+      }) + '<p class="muted2" style="margin:10px 0 0;font-size:14px">' + L('تريد تكلفة بيت كامل بالمساحة وعدد الأدوار؟ جرّب <a href="calculator-plan">مخطط البيت</a>.', 'Want the cost of a whole house from its area and floors? Try the <a href="calculator-plan">house plan tool</a>.') + '</p>';
+      $('[data-cost-out]', gc).innerHTML = (lines.length ? '<table class="bd">' + lines.join('') + '<tr><th>' + L('الإجمالي', 'Total') + '</th><th class="num">' + (lo === hi ? fmt(lo) : '<bdi dir="ltr">' + fmt(lo) + '–' + fmt(hi) + '</bdi>') + gcur + '</th></tr></table>' : '<p class="muted2" style="margin:0">' + L('أدخل كمية مادة واحدة على الأقل.', 'Enter a quantity for at least one material.') + '</p>') + scope;
     };
     gc.addEventListener('input', runGc); gc.addEventListener('submit', function (e) { e.preventDefault(); runGc(); }); runGc();
   }
@@ -438,7 +490,7 @@
       if (fixed) tabs.innerHTML = KEYS.map(function (k) { return '<a class="chip' + (k === cur ? ' active' : '') + '" href="prices-' + safe(k) + '"' + (k === cur ? ' aria-current="page"' : '') + ' style="display:inline-flex;align-items:center;text-decoration:none">' + esc(T(S.prices[k], 'label')) + '</a>'; }).join('');
       else tabs.innerHTML = KEYS.map(function (k) { return '<button type="button" class="chip' + (k === cur ? ' active' : '') + '" data-k="' + safe(k) + '" aria-pressed="' + (k === cur) + '">' + esc(full ? T(S.prices[k], 'label') : T(S.prices[k], 'short')) + '</button>'; }).join('');
       body.innerHTML = c.rows.map(function (r) {
-        var name = '<span class="co-name">' + logo(r.co || r.lg, 30) + (r.co ? '<a href="companies#' + safe(r.co) + '" style="color:inherit">' + esc(T(r, 'name')) + '</a>' : esc(T(r, 'name'))) + '</span>';
+        var name = '<span class="co-name">' + matPic(r, cur) + (r.lg === 'brick' || r.lg === 'grey' ? '' : logo(r.co || r.lg, 30)) + (r.co ? '<a href="companies#' + safe(r.co) + '" style="color:inherit">' + esc(T(r, 'name')) + '</a>' : esc(T(r, 'name'))) + '</span>';
         return full
           ? '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td><td class="muted">' + esc(upd(r)) + '</td><td class="muted2">' + esc(src(r)) + '</td></tr>'
           : '<tr><td>' + name + '</td><td class="num">' + fmt(r.price) + '</td><td>' + chg(r) + '</td></tr>';
@@ -538,8 +590,20 @@
         [L('مصنعية الهيكل والمباني', 'Structure & masonry labour'), m2 * B.labour[hf.lvl.value], fmt(m2) + M2 + ' × ' + fmt(B.labour[hf.lvl.value])]
       ];
       var total = rows.reduce(function (s, r) { return s + r[1]; }, 0);
-      out.innerHTML = '<h3 style="margin:0 0 10px;font-size:18px">' + L('تكلفة بيت ' + f + ' أدوار × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
-        breakdown(rows, total, a * f, L('الهيكل والطوب بس، من غير تشطيب أو ترخيص أو أرض. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والرمل والزلط والمصنعية تقديرية. المهندس الإنشائي هو المرجع للكميات.', "Structure and brickwork only — no finishing, permits or land. Steel, cement and bricks use today's factory prices; sand, gravel and labour are estimates. Your structural engineer has the final say on quantities."));
+      var on = hf.found.checked, base = a * B.foundationPct / 100, fnd = total * base / m2, fl = window.BINA_FLOORS(f, EN);
+      var scope = window.BINA_SCOPE({
+        lead: f === 1 ? L('دور واحد بس، مساحته ' + fmt(a) + ' م².', 'One floor only, ' + fmt(a) + ' m².') : L(fl + '، كل دور ' + fmt(a) + ' م²، يعني ' + fmt(a * f) + ' م² مباني. الأرضي محسوب منهم.', fl + ' of ' + fmt(a) + ' m² each, so ' + fmt(a * f) + ' m² in total. The ground floor is one of them.'),
+        yes: [
+          f === 1 ? L('الأعمدة وسقف خرسانة واحد', 'Columns and one concrete roof slab') : L('الأعمدة وسقف خرسانة لكل دور (' + (f === 2 ? 'سقفين' : f + (f <= 10 ? ' أسقف' : ' سقف')) + ')', 'Columns and a concrete slab over each floor (' + f + ' slabs)'),
+          L('حيطان الطوب الأحمر', 'Red-brick walls'), L('الخامات والمصنعية للبنود دي', 'Materials and labour for these items')
+        ].concat(on ? [L('الأساسات (القواعد والسملات): حوالي <b class="num">' + fmt(fnd) + '</b> جنيه من الإجمالي، لتربة عادية', 'Foundations (footings and tie beams): about EGP <b class="num">' + fmt(fnd) + '</b> of the total, for ordinary soil')] : []),
+        no: (on ? [] : [L('<b>الأساسات (القواعد والسملات)</b>: هتزوّد حوالي <b class="num">' + fmt(fnd) + '</b> جنيه في التربة العادية. علّم على «ضيف الأساسات» عشان تدخل في الرقم.', '<b>Foundations (footings and tie beams)</b>: they add about EGP <b class="num">' + fmt(fnd) + '</b> on ordinary soil. Tick “Add the foundations” to count them.')]).concat([
+          L('الحفر والردم والعزل', 'Excavation, backfill and waterproofing'), L('التشطيب: محارة وكهربا وسباكة وأرضيات ودهان وواجهات', 'Finishing: plaster, electrical, plumbing, floors, paint and facades'), L('الأرض والترخيص وأتعاب المهندس', 'Land, permits and engineer’s fees')]),
+        slab: window.BINA_SLAB_EG(EN)
+      });
+      out.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">' + L('تكلفة بيت ' + fl + ' × ' + fmt(a) + ' م²', 'A ' + f + '-floor house × ' + fmt(a) + ' m²') + '</h3>' +
+        '<p class="scope-line">' + L('على الطوب الأحمر، ', 'Bare brick, ') + (on ? L('<b>بالأساسات</b>', '<b>with foundations</b>') : L('<b>من غير الأساسات</b>', '<b>without foundations</b>')) + '</p>' +
+        breakdown(rows, total, a * f, L('الحديد والأسمنت والطوب بأسعار المصانع النهارده، والرمل والزلط والمصنعية تقديرية. المهندس الإنشائي هو المرجع للكميات.', "Steel, cement and bricks use today's factory prices; sand, gravel and labour are estimates. Your structural engineer has the final say on quantities.")) + scope;
     };
     hf.addEventListener('input', runHouse); hf.addEventListener('change', runHouse); hf.addEventListener('submit', function (e) { e.preventDefault(); });
     runHouse();

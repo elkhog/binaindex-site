@@ -72,7 +72,7 @@
   var count = G.count, cost = function (D) { return GU ? gulfCost(D) : G.cost(S, D, EN); };
   var GK = GU && window.LAND_GULF_COST(GU, function () { return EN; }), span = GK && GK.span;
   function gulfCost(D) { return Object.assign(GK.cost(D.area * D.o.floors, D.o.fin), { beds: count(D, ['bed', 'master', 'guest']), baths: count(D, D.plan ? ['bath', 'ens', 'wc'] : ['bath']) }); }
-  var NOTE = function () { if (GU) return GK.note(); return L('الرقم تقديري ومن غير تمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that leaves out the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
+  var NOTE = function () { if (GU) return GK.note(); return L('الرقم تقديري، وشامل الأساسات لتربة عادية، ومن غير الحفر والردم والعزل وتمن الأرض والتراخيص والأسانسير والسور وتنسيق الحديقة والمطبخ. الحديد والأسمنت والطوب بأسعار المصانع النهارده، والباقي متوسطات تقديرية.', 'An estimate that includes foundations for ordinary soil and leaves out excavation, backfill, waterproofing, the land, permits, lift, fence, garden and kitchen units. Steel, cement and bricks use today\'s factory prices; the rest are average rates.'); };
   var LAW = function () { return L('ده تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ. الارتدادات ونسبة البناء والارتفاع بيحددها الحي أو جهاز المدينة، والتصميم النهائي لازم يعمله مهندس.', 'This is a concept, not an engineering drawing, and cannot be used for permits or construction. The local authority sets setbacks, coverage and height, and a licensed engineer must prepare the final design.'); };
 
   function showCost(c) {
@@ -82,7 +82,7 @@
       '<p class="muted2 lh-sm">' + L('المدى المتوقع ', 'Likely range ') + '<b class="num">' + fmt(c.lo) + ' – ' + fmt(c.hi) + '</b> · ' + L('المتر حوالي ', 'about ') + '<b class="num">' + fmt(c.per) + '</b>' + L(' جنيه', ' EGP per m²') + '</p>' +
       facts +
       c.groups.map(function (g, i) { return '<details' + (i ? '' : ' open') + '><summary><span>' + esc(g.t) + '</span><b class="num">' + fmt(g.sum) + '</b></summary><table>' + g.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[2]) + '</small></td><td class="num">' + fmt(r[1]) + '</td></tr>'; }).join('') + '</table></details>'; }).join('') +
-      '<p class="muted2 lh-sm">' + NOTE() + '</p>';
+      G.scope(S, D, c, EN) + '<p class="muted2 lh-sm">' + NOTE() + '</p>';
     var nt = [];
     if (o.type === 'two' && !D.f.two) nt.push(L('عرض المبنى أقل من ١٤ متر، فحسبناه شقة واحدة في الدور.', 'The building is under 14 m wide, so it is planned as one flat per floor.'));
     form.querySelector('[data-note]').textContent = nt.join(' ');
