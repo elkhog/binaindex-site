@@ -1,0 +1,54 @@
+# binaindex.com on Hostinger (Apache/LiteSpeed). Mirrors how GitHub Pages served the site:
+# clean URLs (/about -> about.html, /sa/ -> sa/index.html), 404.html, HTTPS, www -> apex.
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# Never serve the git checkout or repo-only files.
+RewriteRule (^|/)\.(git|github)(/|$) - [R=404,L]
+RewriteRule ^(CNAME|\.nojekyll)$ - [R=404,L]
+
+# HTTPS and the bare domain, like GitHub Pages (only for binaindex.com, so a preview domain still works).
+RewriteCond %{HTTP_HOST} ^www\.binaindex\.com$ [NC]
+RewriteRule ^ https://binaindex.com%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^binaindex\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://binaindex.com%{REQUEST_URI} [R=301,L,NE]
+
+# Folder without its slash: /sa -> /sa/
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+
+# Clean URL -> .html file: /about -> about.html, /sa/prices -> sa/prices.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # The mobile app and other sites read the prices feed, as they did from GitHub Pages.
+  <FilesMatch "^(prices|inputs)\.json$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+  # Short cache like GitHub Pages (10 minutes); the service worker must always be fresh.
+  <FilesMatch "\.(html|json|xml|txt)$">
+    Header set Cache-Control "max-age=600"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
