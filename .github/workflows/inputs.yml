@@ -1,4 +1,5 @@
 # Daily refresh of assets/inputs.json (input cost index: currencies, scrap, metals, Brent, gas, wood).
+# Also runs tools/seo/schema.py, so pages added since yesterday get their own breadcrumb data.
 # Fetches published data only (see tools/inputs_fetch.py) and commits the file if it changed.
 name: input-cost-index
 on:
@@ -21,11 +22,13 @@ jobs:
           python-version: '3.12'
       - name: Fetch published data
         run: python3 tools/inputs_fetch.py
+      - name: Breadcrumb data on new or copied pages
+        run: python3 tools/seo/schema.py
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/inputs.json
+          git add assets/inputs.json ':(glob)**/*.html'
           git diff --cached --quiet && exit 0
           git commit -m "Input cost index $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
