@@ -323,12 +323,12 @@ a.pick:hover{color:var(--ink);border-color:var(--accent)}
 a.pick:focus-visible,.pick-more a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pick b{font-size:20px;line-height:1.4}
 .pick small{font-size:14px;color:var(--muted2);line-height:1.5}
-.pick img{width:72px;height:54px;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.12);margin-bottom:10px}
+.pick img{width:120px;height:80px;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.12);margin-bottom:10px}
 .picks-mat .pick{padding:0 0 14px;overflow:hidden;justify-content:flex-start}
 .picks-mat .pick img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:0;box-shadow:none;margin-bottom:8px}
 .picks-mat .pick b,.picks-mat .pick small{padding:0 10px}
 .pick-ico{flex:none}
-.pick-soon{background:transparent;border-style:dashed}.pick-soon img{opacity:.45}.pick-soon b{color:var(--muted2)}
+.pick-soon{background:transparent;border-style:dashed}.pick-soon img{opacity:.85}.pick-soon b{color:var(--muted2)}
 .pick-last{border:2px solid var(--accent)}.pick-last small{color:var(--accent-d);font-weight:600}
 .pick-foot{text-align:center;margin:28px 0 0;font-size:14px}
 .pick-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:16px;padding-bottom:20px}
@@ -343,7 +343,7 @@ html[data-home] .site-footer{margin-top:64px}
   .picks{gap:10px}.picks-mat{grid-template-columns:repeat(2,minmax(0,1fr))}
   .picks-cty{grid-template-columns:repeat(2,minmax(0,1fr))}
   .picks-cty .pick,.picks-cty .pick:nth-child(n+5){grid-column:auto}.picks-cty .pick:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:12px;padding:12px}
-  .picks-cty .pick:last-child img{width:40px;height:30px;margin:0}
+  .picks-cty .pick:last-child img{width:72px;height:48px;margin:0}
   .picks-mat .pick:only-child{grid-column:1/-1}.picks-mat .pick:only-child img{aspect-ratio:2/1}
   .pick{padding:16px 8px}.pick b{font-size:17px}.pick small{font-size:13px}.picks-mat .pick{padding:0 0 10px}.picks-mat .pick b,.picks-mat .pick small{padding:0 6px}
   .pick-more{gap:10px;padding-top:10px}.pick-more a{flex-direction:column;gap:4px;font-size:13px;padding:10px 6px}

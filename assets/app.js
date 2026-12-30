@@ -67,7 +67,7 @@ window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor'
   var KEYS = Object.keys(S.prices);
   var UP = (document.documentElement.getAttribute('data-up') === '../') ? '../' : '';
   var FLAGS = (function () { var sc = document.querySelector('script[src*="app.js"]'); return sc ? sc.src.replace(/app\.js(\?.*)?$/, 'flags/') : 'assets/flags/'; })(); /* pages in a country folder (sa/, en/sa/) link up one level */
-  var flag = function (k) { return '<img src="' + FLAGS + safe(k) + '.svg" alt="" width="24" height="18" decoding="async" style="width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none;display:block">'; };
+  var flag = function (k) { return '<img src="' + FLAGS + safe(k) + '-s.jpg" alt="" width="28" height="21" decoding="async" style="width:28px;height:21px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none;display:block">'; };
   var PRE = (EN ? '../' : '') + UP;
   var MSA = !!UP || /\/gulf(\.html)?$/.test(location.pathname); /* Gulf pages are in Modern Standard Arabic */
   var LA = function (eg, msa, en) { return EN ? en : (MSA ? msa : eg); };
