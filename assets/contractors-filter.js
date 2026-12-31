@@ -35,8 +35,11 @@
       p.classList.toggle('tc-h', !!half[i]);
       p.classList.toggle('tc-1', n === 1 && !half[i]);
       p.classList.toggle('tc-z', gone[i]);
+      var q = p.querySelector('.tc-q:not(.tc-q0)');
+      if (q) q.textContent = say(n);
     });
   }
+  function say(n) { return D.t[n === 0 ? 'zero' : n === 1 ? 'one' : n === 2 ? 'two' : n <= 10 ? 'few' : 'many'].replace('#', num(n)); }
   function show() {
     var n = 0, key = g.value + (c.value ? '/' + c.value : '');
     cards.forEach(function (x) {
@@ -47,7 +50,7 @@
     layout(n);
     reset.hidden = !g.value;
     var where = !g.value ? D.t.all : (c.value ? c.options[c.selectedIndex].text : D.areas[g.value]);
-    out.textContent = where + ': ' + D.t[n === 0 ? 'zero' : n === 1 ? 'one' : n === 2 ? 'two' : n <= 10 ? 'few' : 'many'].replace('#', num(n));
+    out.textContent = where + ': ' + say(n);
     try {
       var u = new URL(location.href);
       ['area', 'city'].forEach(function (k) { var v = f.elements[k].value; if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); });

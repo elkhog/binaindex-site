@@ -29,7 +29,7 @@ def T(cc, en):
         fit = 'Companies on the Design Middle East fit-out list come first, by rank; the rest follow by founding year.' if has_dme else 'We found no independent ranking of finishing companies here, so these are listed by founding year, not by quality.'
         return dict(title='Best finishing and construction companies in ' + n, desc='The best-known construction companies and contractors in %s, with what each one does, its place in published rankings, and what to check before you sign.' % n,
           lead='Names taken from published rankings and the companies’ own websites, with the source on each company’s page.', crumb='Finishing and construction companies',
-          h_fit='Finishing and fit-out companies', p_fit0='For flats, villas, offices and shops.', empty='No companies listed here yet.', p_fit='For flats, villas, offices and shops. ' + fit,
+          h_fit='Finishing and fit-out companies', p_fit0='They design and finish flats, villas, offices and shops.', empty='No companies listed here yet.', p_fit='For flats, villas, offices and shops. ' + fit,
           h_build='Construction companies', p_build='Mostly large contractors for towers, compounds and public projects. Ordered by their place in published rankings.',
           h_how='How this list was made', how=[('' if eg else 'MEED ranks contractors by the value of work they have under execution. ') + 'Forbes Middle East looks at projects, backlog, revenue and assets, reach and disclosure. ENR ranks the world’s top international contractors.',
             'International contractors from outside the region, such as Chinese and Turkish firms, are left out even where they rank higher.' if not eg else 'Companies that are not on a published ranking come last, described from their own websites.',
@@ -42,7 +42,7 @@ def T(cc, en):
            e('مالقيناش ترتيب مستقل لشركات التشطيب، فالأسماء مرتبة حسب سنة التأسيس، مش حسب الجودة.', 'لم نجد ترتيبًا مستقلًا لشركات التشطيب هنا، فالأسماء مرتبة حسب سنة التأسيس لا حسب الجودة.'))
     return dict(title='أفضل شركات التشطيب والبناء في ' + n, desc=e('أشهر شركات البناء والمقاولات في مصر: كل شركة بتعمل إيه، وترتيبها في القوائم المنشورة، وتسأل عن إيه قبل ما تمضي.', 'أشهر شركات البناء والمقاولات في %s: ماذا تقدم كل شركة، وترتيبها في القوائم المنشورة، وما الذي تسأل عنه قبل التوقيع.' % n),
       lead=e('أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مكتوب في صفحة كل شركة.', 'أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مذكور في صفحة كل شركة.'), crumb='شركات التشطيب والبناء',
-      h_fit='شركات التشطيب والتجهيز الداخلي', p_fit0=e('للشقق والفيلات والمكاتب والمحلات.', 'للشقق والفلل والمكاتب والمحال.'), empty=e('لسه ماضفناش شركات هنا.', 'لم نُضف شركات هنا بعد.'), p_fit=e('للشقق والفيلات والمكاتب والمحلات. ', 'للشقق والفلل والمكاتب والمحال. ') + fit,
+      h_fit='شركات التشطيب والتجهيز الداخلي', p_fit0=e('بتصمم وتشطّب الشقق والفيلات والمكاتب والمحلات.', 'تصمم الشقق والفلل والمكاتب والمحال وتنفذ تشطيبها.'), empty=e('لسه ماضفناش شركات هنا.', 'لم نُضف شركات هنا بعد.'), p_fit=e('للشقق والفيلات والمكاتب والمحلات. ', 'للشقق والفلل والمكاتب والمحال. ') + fit,
       h_build='شركات البناء والمقاولات', p_build=e('أغلبها شركات كبيرة للأبراج والكمبوندات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة، وبعدها الباقي.', 'أغلبها شركات كبيرة للأبراج والمجمعات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة.'),
       h_how=e('اخترنا الأسماء دي إزاي؟', 'كيف اخترنا هذه الأسماء؟'), how=[
         e('فوربس الشرق الأوسط بتبص على المشروعات والإيرادات والأصول والانتشار والإفصاح. وENR بترتب أكبر المقاولين الدوليين في العالم.', 'ميد ترتب المقاولين حسب قيمة الأعمال قيد التنفيذ. وفوربس الشرق الأوسط تنظر إلى المشروعات والإيرادات والأصول والانتشار والإفصاح. وENR ترتب أكبر المقاولين الدوليين في العالم.'),
@@ -59,7 +59,7 @@ def held(cc, en, t):
     n, eg, any_ = NAME[cc][en], cc == 'eg', bool(added(cc))
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if eg else g)
     t = dict(t, upd='', h_how=w('الشركات بتتضاف إزاي؟', 'كيف تُضاف الشركات؟', 'How companies are added'),
-        p_build=w('للفيلات والعمارات والأبراج والمشروعات.', 'للفلل والعمارات والأبراج والمشروعات.', 'For villas, buildings, towers and projects.'),
+        p_build=w('مقاولين بينفذوا الفيلات والعمارات والأبراج والمشروعات الكبيرة.', 'مقاولون ينفذون الفلل والعمارات والأبراج والمشروعات الكبيرة.', 'Contractors that build villas, apartment blocks, towers and large projects.'),
         how=[w('الشركة بتبعت على %s: الاسم، واللوجو، والتليفون، والعنوان، وصور من شغلها.', 'ترسل الشركة إلى %s: الاسم والشعار والهاتف والعنوان وصورًا من أعمالها.', 'The company emails %s with its name, logo, phone number, address and photos of its work.') % MAIL,
              w('فريق الموقع بيعمل للشركة صفحة بالعربي والإنجليزي، ووصفها بيبقى من كلام الشركة نفسها.', 'يُعد فريق الموقع صفحة للشركة بالعربية والإنجليزية، ويكون وصفها بكلام الشركة نفسها.', 'Our team makes the company a page in Arabic and English, described in its own words.'),
              w('الشركات هنا من غير ترتيب، وإحنا ماعايناش شغلها. راجع بنفسك قبل ما تتعاقد.', 'لا ترتيب للشركات هنا، ولم نعاين أعمالها. راجع بنفسك قبل التعاقد.', 'Companies here are not ranked and we have not inspected their work. Do your own checks before you sign.')])
@@ -153,7 +153,13 @@ def split(n, most):
     return [n // r + (i < n % r) for i in range(r)] if n else []
 spans = lambda n, most: [12 // k for k in split(n, most) for _ in range(k)]  # columns out of 12 for each card
 
-def panels(ps):
+def count(n, cc, en):
+    """'3 companies' beside a category name; an empty one says it is open. The filter keeps it right (contractors-filter.js, same words)."""
+    eg = cc == 'eg'
+    if en: return 'Open for companies' if not n else '1 company' if n == 1 else '%d companies' % n
+    return ('متاح لشركتك' if not n else 'شركة واحدة' if n == 1 else ('شركتين' if eg else 'شركتان') if n == 2 else ar('%d %s' % (n, 'شركات' if n <= 10 else 'شركة')))
+
+def panels(ps, cc, en):
     """The categories side by side. ps = [(kind, html, number of cards)]. Computer: up to 4 in a row, the ranked list takes the room that is left.
     Phone: two short categories share a row. The filter runs the same layout again on what is still visible (contractors-filter.js)."""
     ds, i = [], 0
@@ -168,6 +174,7 @@ def panels(ps):
     out = ''
     for (kind, html, n), d, h in zip(ps, ds, half):
         for a, b in zip(spans(n, -(-d // 6)), [12] * n if h else spans(n, 3)): html = html.replace('style="--c"', 'style="--d:%d;--m:%d"' % (a, b), 1)
+        html = html.replace('</h2>', ' <span class="tc-q%s">%s</span></h2>' % ('' if n else ' tc-q0', count(n, cc, en)), 1)
         cls = 'tc-p' + (' tc-k' if n > 2 and d < 7 or d > 9 else ' tc-c' if n > 2 else '') + (' tc-h' if h else '') + (' tc-1' if n == 1 and not h else '')
         out += '<section class="%s" data-k="%s" style="--d:%d">%s</section>\n' % (cls, kind, d, html)
     return '<div class="wrap tc-ps">\n' + out + '</div>'
@@ -220,6 +227,7 @@ FCSS = '''.tc[hidden],.tc-none[hidden],.tc-f[hidden]{display:none}.tc-none{margi
 .tc-fs{padding-top:16px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px 16px;align-items:end;padding:14px 18px}.tc-f [hidden]{display:none}.tc-f h2,.tc-f p{margin:0}.tc-f h2{font-size:18px;grid-row:1;align-self:center}.tc-f p{font-weight:600;font-size:15px;grid-column:1/-1}.tc-f .field select{height:44px}.tc-f .btn{min-height:44px;font-size:15px}
 .tc-ps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px;margin-top:22px}
 .tc-p{display:flex;flex-direction:column;min-width:0}.tc-p>h2{margin:0;font-size:19px;line-height:1.4}.tc-p>p.muted{margin:0;font-size:13px;line-height:1.6}
+.tc-q{display:inline-block;vertical-align:middle;background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;line-height:1.7;white-space:nowrap}.tc-q0{background:var(--accent-soft);color:var(--accent-d)}
 .tc-g{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}.tc-g:not(:has(.tc:not([hidden]))){display:none}
 .tc{display:flex;flex-direction:column;min-width:0;padding:14px;gap:8px}.tc-x{display:flex;flex-direction:column;gap:4px;min-width:0}.tc .tc-l{margin:0;flex:1 0 auto;padding:12px;min-height:90px}.tc h3{overflow-wrap:anywhere}
 .tc-none{flex:1;margin-top:10px;display:grid;place-content:center}
@@ -235,7 +243,7 @@ FCSS = '''.tc[hidden],.tc-none[hidden],.tc-f[hidden]{display:none}.tc-none{margi
 .tc-k .tc p,.tc-k .tc .tc-i{font-size:13px;line-height:1.55}}
 @media(max-width:1000px){
 .tc-ps{gap:16px 10px;margin-top:16px}.tc-p,.tc-0,.tc-1 .tc{grid-column:1/-1}.tc-p.tc-h{grid-column:span 6}.tc-p.tc-z{display:none}.tc{grid-column:span var(--m)}
-.tc-p>h2{font-size:16px}.tc-p>p.muted{font-size:12px}.tc-h>p.muted{display:none}.tc-h>h2{min-height:2.8em;display:flex;align-items:end}.tc-g{gap:8px;margin-top:8px}
+.tc-p>h2{font-size:16px}.tc-p>p.muted{font-size:12px;line-height:1.5}.tc-q{font-size:11px;padding:0 8px}@supports(grid-template-rows:subgrid){.tc-p.tc-h{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:0}.tc-h>h2{align-self:end}}.tc-g{gap:8px;margin-top:8px}
 .tc{padding:8px;gap:6px}.tc-x{align-items:center;text-align:center;gap:3px}.tc .tc-l{padding:6px;min-height:52px;border-radius:9px}.tc .tc-l img{max-height:40px!important}.tc-h .tc .tc-l img{max-height:62px!important}.tc-l b{font-size:12px}
 .tc h3{font-size:13px;line-height:1.4}.tc-b{align-self:center;font-size:10.5px;padding:1px 6px;white-space:nowrap}.tc .tc-en,.tc .tc-t,.tc .tc-i,.tc .tc-s{display:none}
 .tc-1 .tc{flex-direction:row;align-items:center;gap:12px}.tc-1 .tc .tc-l{flex:0 0 32%;min-height:74px}.tc-1 .tc .tc-l img{max-height:78px!important}.tc-1 .tc-x{flex:1;align-items:flex-start;text-align:start}.tc-1 .tc-b{align-self:flex-start}.tc-1 h3{font-size:15px}.tc-1 .tc .tc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.55}
@@ -314,13 +322,13 @@ def page(cc, en):
 </div>
 {chips}
 {finder(cc, en) if added(cc) or DATA[cc]['build'] else ''}
-{panels(ps)}
+{panels(ps, cc, en)}
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
 {ad[0] if ad else ''}
 
 '''
-    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=2"></script>' % up, post, count=1)
+    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=3"></script>' % up, post, count=1)
     assert 'contractors-filter.js' in post
     wr(d + SLUG + '.html', head + '</head>' + pre + body + post)
 
