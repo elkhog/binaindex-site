@@ -342,8 +342,9 @@ def company(cc, en, c):
     if m.get('area'): con.append('<b>%s:</b> %s' % (w('نطاق الخدمة', 'نطاق الخدمة', 'Service area'), esc(m['area'][en])))
     if m.get('addr'): con.append('<b>%s:</b> %s' % (t['addr'], esc(A(m['addr'][en]))))
     if phone: con.append('<b>%s:</b> <a href="tel:%s" dir="ltr">%s</a>' % (t['tel'], phone, m['phone']))
-    ln = ([(t['site'], site)] if site else []) + (m['links'] if own else [])
-    if ln: con.append('<b>%s:</b> %s' % (t['links'] if own else w('الموقع', 'الموقع', 'Website'), ' · '.join('<a href="%s"%s>%s</a>' % (esc(u), ext, l) for l, u in ln)))
+    out = lambda ls: ' · '.join('<a href="%s"%s>%s</a>' % (esc(u), ext, l) for l, u in ls)
+    if site: con.append('<b>%s:</b> %s' % (w('الموقع', 'الموقع', 'Website'), out([(t['site'], site)])))
+    if own: con.append('<b>%s:</b> %s' % (w('السوشيال ميديا', 'حسابات التواصل', 'Social media'), out(m['links'])))
     con = ''.join('<p>%s</p>' % x for x in con)
     if m.get('wa'): con += '<p style="margin:16px 0 0"><a class="btn btn-dark" href="https://wa.me/%s"%s>%s</a></p>' % (m['wa'], ext, w('كلّم الشركة على واتساب', 'تواصل مع الشركة عبر واتساب', 'Message them on WhatsApp'))
     boxes = [card % (h2 % w('عن الشركة', 'عن الشركة', 'About the company') + ''.join('<p>%s</p>' % esc(A(x)) for x in about) + '<p style="margin:0;font-size:14px" class="muted2">%s</p>' % note)]
@@ -366,12 +367,15 @@ def company(cc, en, c):
         srcs = '<p style="margin:16px 0 0;font-size:14px" class="muted2">%s: %s</p>' % (w('المصادر', 'المصادر', 'Sources'), ' · '.join(
             '<a href="%s"%s>%s</a>' % (esc(u), ext, t['site'] if l == '@site' else esc(l)) for l, u in src + list(m['src'])))
     gal = ''
-    if m.get('photos'):
+    def gallery(photos, pre, title, line):
         it = ''.join('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" width="800" height="480" loading="lazy" decoding="async"><span>%s</span></a>' % (
-            up + 'assets/contractors/%s-%d.jpg' % (m['logo'], i), up + 'assets/contractors/%s-%d-s.jpg' % (m['logo'], i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in m['photos'])
-        gal = '<div class="co-galw">' + h2 % (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work') if m.get('real') else w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company')) + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (
-            w('الصور من صفحة الشركة على فيسبوك. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على فيسبوك. اضغط على الصورة لتكبيرها.', 'Photos from the company’s Facebook page. Tap a picture to enlarge it.') if m.get('real') else
-            w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'), it)
+            up + 'assets/contractors/%s-%s%d.jpg' % (m['logo'], pre, i), up + 'assets/contractors/%s-%s%d-s.jpg' % (m['logo'], pre, i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in photos)
+        return '<div class="co-galw">' + h2 % title + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (line, it)
+    work = (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work'), w('الصور من صفحة الشركة على فيسبوك. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على فيسبوك. اضغط على الصورة لتكبيرها.', 'Photos from the company’s Facebook page. Tap a picture to enlarge it.'))
+    if m.get('done'): gal += gallery(m['done'], 'w', *work)
+    if m.get('photos'):
+        gal += gallery(m['photos'], '', *(work if m.get('real') else (w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company'),
+            w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'))))
     badge = '' if own else '<p style="margin:0 0 8px"><span class="tc-b">%s</span></p>' % esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD)))
     call = '\n<p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px">%s</p>' % ''.join('<a class="btn btn-dark" href="tel:+2%s">%s&nbsp;<span dir="ltr">%s</span></a>' % (p, w('اتصل', 'اتصل', 'Call'), p) for p in m['phones']) if m.get('phones') else ''
     body = f'''

@@ -43,7 +43,10 @@ FIT = {
                ('Interior design and decoration', 'A 3D design to the client’s taste, reviewed and changed before work starts.'),
                ('Supervision on site', 'The office’s engineers supervise the contractors against a priced bill of quantities and specifications. The client can question or change a contractor.')]),
        addr=('57 شارع حافظ بدوي، الحي السابع، مدينة نصر، القاهرة', '57 Hafez Badawy St., 7th District, Nasr City, Cairo'), phone='01111145163', wa='201111173909',
-       links=[('Facebook', 'https://www.facebook.com/barawey'), ('Instagram', 'https://www.instagram.com/barawey_construction')])),
+       links=[('Facebook', 'https://www.facebook.com/barawey')],  # instagram.com/barawey_construction (linked on their site) no longer exists, checked 31 Dec 2026
+       # real photos of finished work and sites, from the company's Facebook page (Ahmed asked on 31 Dec 2026; the company agreed)
+       done=[(1, ('فيلا بعد التشطيب', 'A villa after finishing')), (2, ('واجهة عمارة', 'Building facade')), (3, ('مطبخ أمريكي بعد التنفيذ', 'Finished open kitchen')),
+             (4, ('ريسبشن قبل الفرش', 'Reception before furnishing')), (5, ('حمام بعد التنفيذ', 'Finished bathroom')), (6, ('واجهة أثناء التنفيذ', 'Facade work in progress'))])),
  ],
 }
 
@@ -168,5 +171,7 @@ MORE = {
        # real photos from the company's Facebook page (Ahmed asked for them on 31 Dec 2026); its adverts were left out
        real=True, photos=[(1, ('وحدة خارجية مركّبة', 'Installed outdoor unit')), (2, ('وحدة داخلية من غير توصيلات ظاهرة', 'Indoor unit with no visible connections')), (3, ('فلتر RO تحت الحوض', 'RO filter under the sink')),
                           (4, ('تغيير شمعة فلتر: القديمة والجديدة', 'Changing a filter cartridge: old and new')), (5, ('فلتر مياه RO', 'RO water filter')), (6, ('محل الشركة', 'The company’s shop'))],
-       links=[('Facebook', 'https://www.facebook.com/share/1RMWDy9JQn/')])),
+       # address, WhatsApp, Instagram and TikTok are the ones shown on its Facebook page (and TikTok profile), read 31 Dec 2026
+       addr=('بجوار كوبري الرباط، المحلة الكبرى، الغربية', 'Next to El Rebat Bridge, El Mahalla El Kubra, Gharbia'), wa='201010549466',
+       links=[('Facebook', 'https://www.facebook.com/elemadairconditioning'), ('Instagram', 'https://www.instagram.com/elemadairconditioning/'), ('TikTok', 'https://www.tiktok.com/@elemadairconditioning')])),
 ]}}
