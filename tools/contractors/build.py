@@ -167,7 +167,7 @@ def count(n, cc, en):
     return ('متاح لشركتك' if not n else 'شركة واحدة' if n == 1 else ('شركتين' if eg else 'شركتان') if n == 2 else ar('%d %s' % (n, 'شركات' if n <= 10 else 'شركة')))
 
 CSLUG = {k: SLUG + v + '/' for k, v in dict(fit='finishing', hvac='air-conditioning', elevators='elevators', build='construction', builders='local-builders',
-    steel='steel', cement='cement', bricks='bricks', sanitary='sanitary-ceramics', electricals='electrical-supplies', decor='decoration', electrical='electrical-works',
+    steel='steel', cement='cement', bricks='bricks', aluminium='aluminium', modern='modern-materials', sanitary='sanitary-ceramics', electricals='electrical-supplies', decor='decoration', electrical='electrical-works',
     plumbing='plumbing', insulation='insulation', special='specialists').items()}  # each category's folder
 def curl(cc, c):
     """A company's address: its category's folder + its name."""
@@ -175,12 +175,12 @@ def curl(cc, c):
     k = 'fit' if c in FIT.get(cc, []) else next((k for k, r in MORE.get(cc, {}).items() if c in r), 'build')
     return CSLUG[k] + m['slug'].replace('company-', '')
 CIMG = dict(fit='contractors/finishing', hvac='materials/ac', elevators='contractors/elevators', build='contractors/building', builders='materials/blocks',
-    steel='materials/steel', cement='materials/cement', bricks='materials/brick', sanitary='materials/sanitary', electricals='materials/electrical')
+    steel='materials/steel', cement='materials/cement', bricks='materials/brick', aluminium='materials/aluminium', modern='materials/modern', sanitary='materials/sanitary', electricals='materials/electrical')
 
 def cats(cc, en):
     """Every category this country shows, in page order: dict(k, slug, name, line, rows). An empty one is there when it is in SHOWN."""
     t = held(cc, en, T(cc, en)) if HELD[cc] else T(cc, en)
-    more = {k: dict(k=k, name=n[en], line=l[2] if en else l[0 if cc == 'eg' else 1], rows=first(MORE.get(cc, {}).get(k, []))) for k, n, l in CATS}
+    more = {k: dict(k=k, name=n[en] if cc == 'eg' else n[en].replace('الألومنيوم', 'الألمنيوم'), line=l[2] if en else l[0 if cc == 'eg' else 1], rows=first(MORE.get(cc, {}).get(k, []))) for k, n, l in CATS}
     build = dict(k='build', name=t['h_build'], line=t['p_build'], rows=DATA[cc]['build'])
     out = [dict(k='fit', name=t['h_fit'], line=t['p_fit0'], rows=first(FIT.get(cc, [])))] + [more[k] for k in more if k != 'builders' and k not in SUPPLIERS] + [build, more['builders']] + [more[k] for k in SUPPLIERS]
     return [dict(c, slug=CSLUG[c['k']], img=CIMG.get(c['k'], 'contractors/building')) for c in out if c['rows'] or c['k'] in SHOWN + ['fit', 'build']]
@@ -214,7 +214,8 @@ def invite(c, cc, en, up):
     ask = {'fit': w('عندك شركة تشطيب؟', 'هل لديك شركة تشطيب؟', 'Do you run a finishing company?'), 'hvac': w('عندك شركة تكييف أو فلاتر مياه؟', 'هل لديك شركة تكييف أو فلاتر مياه؟', 'Do you run an air conditioning or water filter company?'),
         'elevators': w('عندك شركة مصاعد؟', 'هل لديك شركة مصاعد؟', 'Do you run an elevator company?'), 'sanitary': w('بتبيع أدوات صحية أو سيراميك؟', 'هل تبيع أدوات صحية أو سيراميك؟', 'Do you sell sanitary ware or ceramics?'),
         'steel': w('بتبيع حديد تسليح؟', 'هل تبيع حديد التسليح؟', 'Do you sell reinforcing steel?'), 'cement': w('بتبيع أسمنت؟', 'هل تبيع الأسمنت؟', 'Do you sell cement?'),
-        'bricks': w('بتبيع طوب أو بلوك؟', 'هل تبيع الطوب أو البلوك؟', 'Do you sell bricks or blocks?'), 'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
+        'bricks': w('بتبيع طوب أو بلوك؟', 'هل تبيع الطوب أو البلوك؟', 'Do you sell bricks or blocks?'), 'aluminium': w('بتبيع قطاعات ألومنيوم؟', 'هل تبيع قطاعات الألمنيوم؟', 'Do you sell aluminium sections?'), 'modern': w('بتبيع مواد بناء حديثة؟', 'هل تبيع مواد بناء حديثة؟', 'Do you sell modern building materials?'),
+        'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
     subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + c['name'] + ' - ' + NAME[cc][en]
     return '<div class="card tc-0">%s<div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
         '' if c['rows'] else '<img src="%sassets/%s.jpg" alt="" width="600" height="400">' % (up, c['img']), ask,
