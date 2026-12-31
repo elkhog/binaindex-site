@@ -375,7 +375,7 @@ def company(cc, en, c):
     def gallery(photos, pre, title, line):
         it = ''.join('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" width="800" height="480" loading="lazy" decoding="async"><span>%s</span></a>' % (
             up + 'assets/contractors/%s-%s%d.jpg' % (m['logo'], pre, i), up + 'assets/contractors/%s-%s%d-s.jpg' % (m['logo'], pre, i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in photos)
-        return '<div class="co-galw">' + h2 % title + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (line, it)
+        return '<div class="co-galw">' + h2 % title + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal"%s>%s</div></div>' % (line, ' style="grid-template-columns:repeat(2,minmax(0,1fr))"' if len(photos) == 4 else '', it)
     work = (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work'), w('الصور من صفحة الشركة على %s. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على %s. اضغط على الصورة لتكبيرها.', 'Photos from the company’s %s page. Tap a picture to enlarge it.') % m.get('photos_from', ('فيسبوك', 'Facebook'))[en])
     if m.get('done'): gal += gallery(m['done'], 'w', *work)
     if m.get('photos'):
@@ -390,7 +390,7 @@ def company(cc, en, c):
         p = m['project']
         top = '\n<section class="wrap sec co-sec">%s<p style="margin:0 0 16px">%s</p><div class="tc-two">%s</div><p style="margin:12px 0 0;font-size:14px" class="muted2">%s</p>%s</section>' % (
             h2 % esc(p['title'][en]), esc(A(p['line'][en])), ''.join(card % ('<h3 style="margin:0 0 10px;font-size:18px">%s</h3>' % esc(a) + ul(b)) for a, b in p['boxes'][en]), esc(p['note'][en]),
-            gallery(p['photos'], 'p', esc(p['ptitle'][en]), work[1]))
+            (gallery(p['designs'], 'd', esc(p['dtitle'][en]), esc(p['dline'][en])) if p.get('designs') else '') + gallery(p['photos'], 'p', esc(p['ptitle'][en]), work[1]))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}

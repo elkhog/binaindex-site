@@ -174,6 +174,10 @@ MORE = {
                  ('Smart home', ['Lighting and air conditioning control.', 'Cameras and motion sensors that send phone alerts.', 'Voice commands.', 'One app for all the home systems.']),
                  ('Booking and instalments', ['Down payment from 25%.', 'Instalments over up to three years.', 'A discount for paying in cash.', 'These figures are from the company’s 2026 adverts. Check the current offer before booking.'])]),
          note=('تفاصيل المشروع من موقع الشركة وحساباتها، وإحنا ماعايناش الموقع.', 'Project details are from the company’s website and accounts. We have not inspected the site.'),
+         # 3D pictures from alsadatgroup2005.com/projects (el-sadat-dN.jpg), kept apart from the real site photos below
+         dtitle=('تصميمات المحلة هايتس', 'El Mahalla Heights designs'),
+         dline=('دي تصميمات 3D من موقع الشركة لشكل المشروع بعد ما يخلص، مش صور حقيقية. دوس على الصورة علشان تكبّرها.', 'These are 3D designs from the company’s website, showing how the project should look when finished. They are not real photos. Tap a picture to enlarge it.'),
+         designs=[(1, ('العمارات الـ3 من الشارع', 'The three buildings from the street')), (2, ('واجهة عمارة بمحلات تحتها', 'A building’s facade with shops below')), (3, ('واجهة عمارة بالبلكونات', 'A building’s facade with balconies')), (4, ('السور والممشى والزرع', 'The wall, walkway and planting'))],
          ptitle=('صور من موقع المحلة هايتس', 'Photos from the El Mahalla Heights site'),
          photos=[(1, ('حديد اللبشة من فوق', 'The raft steel from above')), (2, ('تجهيز صب خرسانة اللبشة', 'Getting ready to pour the raft concrete')), (3, ('أعمال الحفر في أول المشروع', 'Excavation at the start of the project'))]),
        points=(('مناطق مشروعات الشركة', ['المحلة الكبرى: الشعبية، وأبو راضي، والسبع بنات، وتقسيم الشامي.', 'الدقهلية: المنصورة.', 'القاهرة: الشروق والتجمع.']),
