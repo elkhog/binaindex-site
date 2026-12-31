@@ -132,9 +132,14 @@ DATA = {
 
 # Other directory categories, in page order: key, title (ar, en), line under the title (Egypt ar, Gulf ar, en).
 # A category shows on a country's page only once it has a company in MORE, so visitors never see empty sections.
+# Ahmed, 31 Dec 2026: the big construction companies ('build' lists) stay off the site in every country until he has spoken to each one and has its
+# permission. Their data, texts and logos are kept. True = no cards and no pages; their old addresses redirect (302) to the country's companies page.
+# To bring one back once he says so: add its English name to ALLOWED and run build.py (it also puts the page back in the sitemap).
+HOLD_BUILD = True
+ALLOWED = []
 CATS = [
- # shown right after the ranked construction list; these companies are not on any published ranking and the page says so
- ('builders', ('شركات بناء ومقاولات محلية', 'Local building and contracting companies'), ('شركات بناء من المحافظات. مش داخلة في القوائم المنشورة، ومالهاش ترتيب هنا.', 'شركات بناء من المناطق المختلفة. ليست ضمن القوائم المنشورة، ولا ترتيب لها هنا.', 'Building companies from around the country. They are not on the published rankings and are not ranked here.')),
+ # shown right after the construction list; these companies are not ranked and the page says so
+ ('builders', ('شركات بناء ومقاولات محلية', 'Local building and contracting companies'), ('شركات بناء من المحافظات، من غير ترتيب.', 'شركات بناء من المناطق المختلفة، دون ترتيب.', 'Building companies from around the country, in no ranked order.')),
  ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
  ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
  ('hvac', ('شركات التكييف وفلاتر المياه', 'Air conditioning and water filter companies'), ('توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'Supply, installation and maintenance, and pipework before finishing.')),

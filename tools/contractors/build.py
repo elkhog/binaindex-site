@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Builds /top-contractors (AR+EN, Egypt + 5 Gulf countries) from data.py and links it from the calculators
 and country pages. Safe to re-run: python3 tools/contractors/build.py   (run tools from the repo root)"""
-import html, json, os, re, subprocess, sys
+import html, json, os, re, subprocess, sys, time
+from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from data import CATS, DATA, DME, FIT, MORE
+from data import ALLOWED, CATS, DATA, DME, FIT, HOLD_BUILD, MORE
 from profiles import PROFILES
 from areas import AREA, LOC, EVERYWHERE
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -14,6 +15,9 @@ AD = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 def ar(s):
     s = re.sub(r'(\d),(\d)', r'\1٬\2', s)
     return re.sub(r'(\d)\.(\d)', r'\1٫\2', s).translate(AD)
+HELD = {cc: [c for c in DATA[cc]['build'] if HOLD_BUILD and c[1] not in ALLOWED] for cc in DATA}  # off the site until Ahmed has their permission
+for _cc in DATA: DATA[_cc]['build'] = [c for c in DATA[_cc]['build'] if c not in HELD[_cc]]
+MAIL = 'contact@binaindex.com'
 rd = lambda p: open(p, encoding='utf-8').read()
 def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
 
@@ -24,7 +28,7 @@ def T(cc, en):
     if en:
         fit = 'Companies on the Design Middle East fit-out list come first, by rank; the rest follow by founding year.' if has_dme else 'We found no independent ranking of finishing companies here, so these are listed by founding year, not by quality.'
         return dict(title='Best finishing and construction companies in ' + n, desc='The best-known construction companies and contractors in %s, with what each one does, its place in published rankings, and what to check before you sign.' % n,
-          lead='Names taken from published rankings and the companies’ own websites, with a source on every card.', crumb='Finishing and construction companies',
+          lead='Names taken from published rankings and the companies’ own websites, with the source on each company’s page.', crumb='Finishing and construction companies',
           h_fit='Finishing and fit-out companies', p_fit0='For flats, villas, offices and shops.', empty='No companies listed here yet.', p_fit='For flats, villas, offices and shops. ' + fit,
           h_build='Construction companies', p_build='Mostly large contractors for towers, compounds and public projects. Ordered by their place in published rankings.',
           h_how='How this list was made', how=[('' if eg else 'MEED ranks contractors by the value of work they have under execution. ') + 'Forbes Middle East looks at projects, backlog, revenue and assets, reach and disclosure. ENR ranks the world’s top international contractors.',
@@ -37,7 +41,7 @@ def T(cc, en):
     fit = ('شركات قائمة ديزاين ميدل إيست للتجهيز الداخلي أولًا حسب ترتيبها، ثم الباقي حسب سنة التأسيس.' if has_dme else
            e('مالقيناش ترتيب مستقل لشركات التشطيب، فالأسماء مرتبة حسب سنة التأسيس، مش حسب الجودة.', 'لم نجد ترتيبًا مستقلًا لشركات التشطيب هنا، فالأسماء مرتبة حسب سنة التأسيس لا حسب الجودة.'))
     return dict(title='أفضل شركات التشطيب والبناء في ' + n, desc=e('أشهر شركات البناء والمقاولات في مصر: كل شركة بتعمل إيه، وترتيبها في القوائم المنشورة، وتسأل عن إيه قبل ما تمضي.', 'أشهر شركات البناء والمقاولات في %s: ماذا تقدم كل شركة، وترتيبها في القوائم المنشورة، وما الذي تسأل عنه قبل التوقيع.' % n),
-      lead=e('أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مكتوب على كل كارت.', 'أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مذكور في كل بطاقة.'), crumb='شركات التشطيب والبناء',
+      lead=e('أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مكتوب في صفحة كل شركة.', 'أسماء من قوائم منشورة ومن مواقع الشركات نفسها، والمصدر مذكور في صفحة كل شركة.'), crumb='شركات التشطيب والبناء',
       h_fit='شركات التشطيب والتجهيز الداخلي', p_fit0=e('للشقق والفيلات والمكاتب والمحلات.', 'للشقق والفلل والمكاتب والمحال.'), empty=e('لسه ماضفناش شركات هنا.', 'لم نُضف شركات هنا بعد.'), p_fit=e('للشقق والفيلات والمكاتب والمحلات. ', 'للشقق والفلل والمكاتب والمحال. ') + fit,
       h_build='شركات البناء والمقاولات', p_build=e('أغلبها شركات كبيرة للأبراج والكمبوندات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة، وبعدها الباقي.', 'أغلبها شركات كبيرة للأبراج والمجمعات والمشروعات العامة. مرتبة حسب مكانها في القوائم المنشورة.'),
       h_how=e('اخترنا الأسماء دي إزاي؟', 'كيف اخترنا هذه الأسماء؟'), how=[
@@ -49,6 +53,24 @@ def T(cc, en):
         ['اطلب السجل التجاري، وللبناء اطلب تصنيف المقاول أو رخصته.', 'زر مشروعًا سُلّم حديثًا وتحدث إلى صاحبه.', 'احصل على 3 عروض على الأقل لجدول الكميات نفسه، مع ذكر الماركات والسماكات.', 'اربط الدفعات بمراحل منجزة، واحتفظ بدفعة أخيرة حتى إصلاح الملاحظات.', 'اكتب في العقد موعد التسليم وغرامة التأخير ومدة الضمان.']),
       add=e('عندك شركة، أو شايف معلومة قديمة؟', 'لديك شركة، أو لاحظت معلومة قديمة؟'), addl=e('كلّمنا', 'تواصل معنا'), src='المصدر', links='روابط', addr='العنوان', tel='التليفون' if eg else 'الهاتف', wa='واتساب', site='موقع الشركة', upd=e('آخر مراجعة: ', 'آخر مراجعة: ') + CHECKED[0],
       tools=e('احسب التكلفة قبل ما تطلب عروض', 'احسب التكلفة قبل طلب العروض'), toolsl='حاسبة البناء', card='أفضل شركات التشطيب والبناء', cards=e('أسماء معروفة في مصر بالمصادر، وتسأل عن إيه قبل ما تمضي.', 'أسماء معروفة في %s مع مصادرها، وما تسأل عنه قبل التوقيع ←' % n), pick='شركات التشطيب والبناء', picks=e('أسماء ومصادر ونصايح', 'أسماء ومصادر ونصائح'))
+
+def held(cc, en, t):
+    """Page texts while the construction list is empty: nothing promises a ranked list, and companies are invited to write in."""
+    n, eg, any_ = NAME[cc][en], cc == 'eg', bool(added(cc))
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if eg else g)
+    t = dict(t, upd='', h_how=w('الشركات بتتضاف إزاي؟', 'كيف تُضاف الشركات؟', 'How companies are added'),
+        p_build=w('للفيلات والعمارات والأبراج والمشروعات.', 'للفلل والعمارات والأبراج والمشروعات.', 'For villas, buildings, towers and projects.'),
+        how=[w('الشركة بتبعت على %s: الاسم، واللوجو، والتليفون، والعنوان، وصور من شغلها.', 'ترسل الشركة إلى %s: الاسم والشعار والهاتف والعنوان وصورًا من أعمالها.', 'The company emails %s with its name, logo, phone number, address and photos of its work.') % MAIL,
+             w('فريق الموقع بيعمل للشركة صفحة بالعربي والإنجليزي، ووصفها بيبقى من كلام الشركة نفسها.', 'يُعد فريق الموقع صفحة للشركة بالعربية والإنجليزية، ويكون وصفها بكلام الشركة نفسها.', 'Our team makes the company a page in Arabic and English, described in its own words.'),
+             w('الشركات هنا من غير ترتيب، وإحنا ماعايناش شغلها. راجع بنفسك قبل ما تتعاقد.', 'لا ترتيب للشركات هنا، ولم نعاين أعمالها. راجع بنفسك قبل التعاقد.', 'Companies here are not ranked and we have not inspected their work. Do your own checks before you sign.')])
+    if any_: t.update(desc=w('شركات تشطيب وتكييف وبناء في مصر بعناوينها وأرقامها، وتسأل عن إيه قبل ما تمضي مع أي شركة.', 'شركات تشطيب وبناء في %s بعناوينها وأرقامها، وما تسأل عنه قبل التوقيع مع أي شركة.' % n, 'Finishing and building companies in %s with addresses and phone numbers, and what to check before you sign with anyone.' % n),
+        lead=w('شركات بعناوينها وأرقامها. دوس على أي شركة تفتح صفحتها وتشوف شغلها.', 'شركات بعناوينها وأرقامها. اضغط على أي شركة لفتح صفحتها ومشاهدة أعمالها.', 'Companies with their addresses and phone numbers. Tap any company to open its page and see its work.'),
+        cards=w('شركات بأرقامها وعناوينها، وتسأل عن إيه قبل ما تمضي.', 'شركات بأرقامها وعناوينها، وما تسأل عنه قبل التوقيع ←', 'Companies with their contact details, and what to check before you sign'), picks=w('شركات ونصايح', 'شركات ونصائح', 'Companies and what to ask them'))
+    else: t.update(title='Finishing and construction companies in ' + n if en else 'شركات التشطيب والبناء في ' + n, card='Finishing and construction companies' if en else 'شركات التشطيب والبناء',
+        desc='A new directory of finishing and construction companies in %s. Add your company by email, and see what to check before you sign with a contractor.' % n if en else 'دليل جديد لشركات التشطيب والبناء في %s. أضف شركتك عبر البريد الإلكتروني، واعرف ما تسأل عنه قبل التوقيع مع أي مقاول.' % n,
+        lead='A new directory. Is your company in %s? Email us and we will add it.' % n if en else 'دليل جديد. هل تعمل شركتك في %s؟ راسلنا ونضيفها.' % n,
+        cards='Add your company, and see what to check before you sign' if en else 'أضف شركتك، واعرف ما تسأل عنه قبل التوقيع ←', picks='Add your company' if en else 'أضف شركتك')
+    return t
 
 def added(cc):
     """Every company the site owner added in this country, all categories."""
@@ -125,6 +147,31 @@ def place(cc, en, ne):
 
 serves = lambda cc, en: 'Service area' if en else 'بتخدم' if cc == 'eg' else 'نطاق الخدمة'
 
+def split(n, most):
+    """How many go in each row, so that no row is left with a gap: split(7, 3) = [3, 2, 2]. contractors-filter.js has the same function."""
+    r = -(-n // most)
+    return [n // r + (i < n % r) for i in range(r)] if n else []
+spans = lambda n, most: [12 // k for k in split(n, most) for _ in range(k)]  # columns out of 12 for each card
+
+def panels(ps):
+    """The categories side by side. ps = [(kind, html, number of cards)]. Computer: up to 4 in a row, the ranked list takes the room that is left.
+    Phone: two short categories share a row. The filter runs the same layout again on what is still visible (contractors-filter.js)."""
+    ds, i = [], 0
+    for k in split(len(ps), 4):
+        row = [p[0] for p in ps[i:i + k]]; i += k
+        s = 5 if k == 4 else 6  # out of 24
+        ds += [24 - s * (k - 1) if x == 'build' else s for x in row] if ('build' in row and dict((p[0], p[2]) for p in ps)['build'] > 2) else [24 // k] * k
+    half, i = [False] * len(ps), 0
+    while i < len(ps) - 1:
+        if 0 < ps[i][2] < 3 and 0 < ps[i + 1][2] < 3: half[i] = half[i + 1] = True; i += 1
+        i += 1
+    out = ''
+    for (kind, html, n), d, h in zip(ps, ds, half):
+        for a, b in zip(spans(n, -(-d // 6)), [12] * n if h else spans(n, 3)): html = html.replace('style="--c"', 'style="--d:%d;--m:%d"' % (a, b), 1)
+        cls = 'tc-p' + (' tc-k' if n > 2 and d < 7 or d > 9 else ' tc-c' if n > 2 else '') + (' tc-h' if h else '') + (' tc-1' if n == 1 and not h else '')
+        out += '<section class="%s" data-k="%s" style="--d:%d">%s</section>\n' % (cls, kind, d, html)
+    return '<div class="wrap tc-ps">\n' + out + '</div>'
+
 def cards(rows, en, t, up='', cc=''):
     out = []
     for na, ne, ba, be, ta, te, src, *more in first(rows):
@@ -146,14 +193,12 @@ def cards(rows, en, t, up='', cc=''):
             title = '<a class="tc-a" href="%s">%s</a>' % (m['slug'], title)
         loc = ' '.join(key(a, ce) for a, _, ce in LOC[ne])
         info = place(cc, en, ne) + info
-        out.append('<article class="card pad tc" data-loc="' + loc + ('" data-all' if ne in EVERYWHERE else '"') + '>%s%s<span class="tc-b">%s</span><h3>%s</h3>%s<p>%s</p>%s<p class="tc-s">%s: %s</p></article>'
+        out.append('<article class="card tc" style="--c" data-loc="' + loc + ('" data-all' if ne in EVERYWHERE else '"') + '>%s<div class="tc-x">%s<span class="tc-b">%s</span><h3>%s</h3>%s<p class="tc-t">%s</p>%s<p class="tc-s">%s: %s</p></div></article>'
                    % (logo, '<span class="tc-b">%s</span>' % ('Ad' if en else 'إعلان مدفوع') if ad else '', esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
                       '<p class="tc-en" lang="en" dir="ltr">%s</p>' % esc(sub) if sub else '', esc(te if en else ar(ta)), info, t['links'] if more else t['src'], links))
-    return '<div class="grid g-3 tc-g">' + ''.join(out) + '</div>'
+    return '<div class="tc-g">' + ''.join(out) + '</div>'
 
 STYLE = '''<style>
-.tc-g{gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.tc{display:flex;flex-direction:column;gap:6px}
 .tc h3{margin:0;font-size:19px;line-height:1.45}.tc p{margin:0}
 .tc .tc-en{color:var(--muted2);font-size:14px;text-align:start}[dir=rtl] .tc .tc-en{text-align:right}
 .tc-b{align-self:flex-start;background:var(--accent-soft);color:var(--accent-d);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
@@ -167,29 +212,51 @@ STYLE = '''<style>
 .co-galw{margin-top:28px}.co-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.co-gal a{display:block;text-decoration:none;color:inherit;font-size:14px}.co-gal img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;border-radius:12px;margin-bottom:6px}@media(max-width:760px){.co-gal{grid-template-columns:1fr 1fr;gap:10px}}
 .co-s{margin:0;padding-inline-start:22px}.co-s li{margin-bottom:12px}.co-c p{margin:0 0 10px}
 .tc .tc-s{margin-top:auto;padding-top:8px;font-size:14px;color:var(--muted2)}
-.tc-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px}.tc-hero img{width:100%;height:240px;object-fit:cover;border-radius:14px;display:block}
-.tc-0{border-style:dashed;text-align:center;color:var(--muted2)}.tc-0 p{margin:0}
 .tc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tc-two li{margin-bottom:8px}.tc-two ul{margin:0;padding-inline-start:20px}
-/*F*/@media(max-width:760px){.tc-hero img{height:130px}.tc-two{grid-template-columns:1fr}}
+/*F*/@media(max-width:760px){.tc-two{grid-template-columns:1fr}}
 </style>'''
 
 FCSS = '''.tc[hidden],.tc-none[hidden],.tc-f[hidden]{display:none}.tc-none{margin:0;text-align:center;color:var(--muted2);border-style:dashed}
-.tc-fs{padding-top:20px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:1fr 1fr auto;gap:12px 16px;align-items:end}.tc-f h2,.tc-f p{grid-column:1/-1;margin:0}.tc-f h2{font-size:20px}.tc-f p{font-weight:600}.tc-f .btn{height:48px}
-@media(max-width:760px){.tc-f{grid-template-columns:1fr}main>.sec{margin-top:18px}}
+.tc-fs{padding-top:16px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px 16px;align-items:end;padding:14px 18px}.tc-f [hidden]{display:none}.tc-f h2,.tc-f p{margin:0}.tc-f h2{font-size:18px;grid-row:1;align-self:center}.tc-f p{font-weight:600;font-size:15px;grid-column:1/-1}.tc-f .field select{height:44px}.tc-f .btn{min-height:44px;font-size:15px}
+.tc-ps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px;margin-top:22px}
+.tc-p{display:flex;flex-direction:column;min-width:0}.tc-p>h2{margin:0;font-size:19px;line-height:1.4}.tc-p>p.muted{margin:0;font-size:13px;line-height:1.6}
+.tc-g{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}.tc-g:not(:has(.tc:not([hidden]))){display:none}
+.tc{display:flex;flex-direction:column;min-width:0;padding:14px;gap:8px}.tc-x{display:flex;flex-direction:column;gap:4px;min-width:0}.tc .tc-l{margin:0;flex:1 0 auto;padding:12px;min-height:90px}.tc h3{overflow-wrap:anywhere}
+.tc-none{flex:1;margin-top:10px;display:grid;place-content:center}
+.tc-0{flex:1;margin-top:10px;overflow:hidden;display:flex;flex-direction:column}.tc-0 img{display:block;width:100%;flex:1 1 150px;height:150px;min-height:110px;object-fit:cover}.tc-0>div{padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tc-0 b{font-size:17px}.tc-0 p{margin:0;font-size:14px;line-height:1.65}.tc-0 .btn{min-height:42px;padding:0 18px;font-size:15px}.tc-0 p[dir]{font-size:13px}
+@media(min-width:1001px){
+.tc-ps{grid-template-columns:repeat(24,minmax(0,1fr));column-gap:14px}.tc-p{grid-column:span var(--d)}.tc-p>h2{align-self:end;font-size:18px}.tc{grid-column:span var(--d)}
+@supports(grid-template-rows:subgrid){.tc-p{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:0}}
+.tc-ps{row-gap:0}.tc-p{margin-bottom:20px}
+.tc h3{font-size:17px}.tc p,.tc .tc-i{font-size:14px;line-height:1.65}.tc .tc-en,.tc .tc-s{font-size:13px;padding-top:0}.tc-b{font-size:12px;padding:2px 10px}
+.tc-k .tc{flex-direction:row;align-items:center;gap:12px;padding:10px 12px}.tc-k .tc-l{flex:0 0 92px;min-height:64px;height:64px;padding:8px}.tc-k .tc-l img{max-height:48px!important}.tc-k .tc-l b{font-size:14px}.tc-k .tc-x{flex:1;gap:2px}.tc-k h3{font-size:16px}
+.tc-k .tc-en,.tc-k[style*="--d:5"] .tc-t,.tc-k[style*="--d:6"] .tc-t,.tc-c .tc-t,.tc-c .tc-en{display:none}
+.tc-c .tc{padding:10px;gap:8px}.tc-c .tc .tc-l{min-height:62px;padding:8px}.tc-c .tc .tc-l img{max-height:44px!important}.tc-c h3{font-size:15.5px}.tc-c .tc-x{gap:2px}.tc-c .tc p,.tc-c .tc .tc-i{font-size:13px;line-height:1.5}.tc-k .tc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tc-k .tc p,.tc-k .tc .tc-i{font-size:13px;line-height:1.55}}
+@media(max-width:1000px){
+.tc-ps{gap:16px 10px;margin-top:16px}.tc-p,.tc-0,.tc-1 .tc{grid-column:1/-1}.tc-p.tc-h{grid-column:span 6}.tc-p.tc-z{display:none}.tc{grid-column:span var(--m)}
+.tc-p>h2{font-size:16px}.tc-p>p.muted{font-size:12px}.tc-h>p.muted{display:none}.tc-h>h2{min-height:2.8em;display:flex;align-items:end}.tc-g{gap:8px;margin-top:8px}
+.tc{padding:8px;gap:6px}.tc-x{align-items:center;text-align:center;gap:3px}.tc .tc-l{padding:6px;min-height:52px;border-radius:9px}.tc .tc-l img{max-height:40px!important}.tc-h .tc .tc-l img{max-height:62px!important}.tc-l b{font-size:12px}
+.tc h3{font-size:13px;line-height:1.4}.tc-b{align-self:center;font-size:10.5px;padding:1px 6px;white-space:nowrap}.tc .tc-en,.tc .tc-t,.tc .tc-i,.tc .tc-s{display:none}
+.tc-1 .tc{flex-direction:row;align-items:center;gap:12px}.tc-1 .tc .tc-l{flex:0 0 32%;min-height:74px}.tc-1 .tc .tc-l img{max-height:78px!important}.tc-1 .tc-x{flex:1;align-items:flex-start;text-align:start}.tc-1 .tc-b{align-self:flex-start}.tc-1 h3{font-size:15px}.tc-1 .tc .tc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.55}
+.tc-0{display:grid;grid-template-columns:30% 1fr;margin-top:8px}.tc-0 img{height:100%;min-height:0;max-height:none}.tc-0>div{padding:10px 12px;gap:5px}.tc-0 b{font-size:15px}.tc-0 p{font-size:13px;line-height:1.55}.tc-0 .btn{min-height:38px;font-size:14px}}
+@media(max-width:760px){main>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main>.chips .chip{flex:none}main>.wrap:first-child{padding-top:16px!important}main h1{font-size:23px!important}main h1+p{font-size:14px}.tc-fs{padding-top:10px}
+.tc-f{grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 12px}.tc-f h2{font-size:16px;grid-column:1/-1;grid-row:auto}.tc-f .btn{grid-column:1/-1}.tc-f p{font-size:14px}.tc-f .field select{padding:0 8px}main>.sec{margin-top:14px}}
 '''  # the filter's part, left out of the company pages
 STYLE = STYLE.replace('/*F*/', FCSS)
 
 def page(cc, en):
     d = ('en/' if en else '') + ('' if cc == 'eg' else cc + '/')
     up = '../' * d.count('/')
-    t = T(cc, en)
+    t = held(cc, en, T(cc, en)) if HELD[cc] else T(cc, en)
     L = t if en else {k: ([ar(x) for x in v] if isinstance(v, list) else ar(v)) for k, v in t.items()}
-    if added(cc):  # companies added by the site owner: say so instead of claiming the same criteria
+    if HELD[cc]: pass  # held() already says how companies get here
+    elif added(cc):  # companies added by the site owner: say so instead of claiming the same criteria
         L = dict(L, how=[x.replace('no company paid', 'no construction company paid').replace('ومفيش شركة دفعت', 'ومفيش شركة بناء دفعت')
                           .replace('ولم تدفع أي شركة مقابل', 'ولم تدفع أي شركة بناء مقابل') for x in L['how']])
         if FIT.get(cc): L['how'].append('Finishing companies are added by the site team, described from their own websites.' if en else
                         'شركات التشطيب بيضيفها فريق الموقع، ووصفها من مواقعها.' if cc == 'eg' else 'شركات التشطيب يضيفها فريق الموقع، ووصفها من مواقعها.')
-    if any(MORE.get(cc, {}).values()):
+    if any(MORE.get(cc, {}).values()) and not HELD[cc]:
         L['how'].append('Companies in the other sections are added by the site team, described in their own words.' if en else
                         'شركات باقي الأقسام بيضيفها فريق الموقع، ووصفها من كلام الشركات نفسها.' if cc == 'eg' else 'شركات بقية الأقسام يضيفها فريق الموقع، ووصفها من كلام الشركات نفسها.')
     if any(paid(c) for c in added(cc)):  # a paid place is never presented as a recommendation
@@ -207,7 +274,7 @@ def page(cc, en):
     head = re.sub(r'<link rel="stylesheet" href="[^"]*facade3d\.css[^"]*">\n?', '', head)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate([c for rows in [FIT.get(cc, [])] + [MORE.get(cc, {}).get(k, []) for k, _, _ in CATS if k != 'builders'] for c in first(rows)] + DATA[cc]['build'] + first(MORE.get(cc, {}).get('builders', [])))]}
-    head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' + STYLE + '\n'
+    head += ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' if ld['itemListElement'] else '') + STYLE + '\n'
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
     pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + SLUG, pre)
     on = ' class="active" aria-current="page"'
@@ -221,33 +288,39 @@ def page(cc, en):
     chips = chips[0].replace('class="chip active"', 'class="chip"').replace(' aria-current="page"', '') if chips else ''
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     lis = lambda x: '<ul>' + ''.join('<li>%s</li>' % esc(i) for i in x) + '</ul>'
-    sec = '<section class="wrap sec"><h2 style="margin:0 0 4px">%s</h2><p class="muted" style="margin:0 0 16px">%s</p>%s</section>'
-    fit = (sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up, cc) + none(cc, en, 'fit')) if FIT.get(cc) else sec % (esc(L['h_fit']), esc(L['p_fit0']),
-           '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
-    for k, name, line in CATS:
+    sec = '<h2>%s</h2><p class="muted">%s</p>%s'
+    def invite(kind):  # an empty section: a photo, and how a company gets listed
+        w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+        what = (w('شركة تشطيب', 'شركة تشطيب', 'finishing company'), w('شركة مقاولات', 'شركة مقاولات', 'construction company'))[kind == 'build']
+        subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + NAME[cc][en]
+        return ('<div class="card tc-0"><img src="%sassets/contractors/%s.jpg" alt="" width="1200" height="630"><div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
+            up, 'building' if kind == 'build' else 'finishing', w('عندك %s؟', 'هل لديك %s؟', 'Do you run a %s?') % what,
+            w('المكان ده مفتوح لشركتك. ابعتلنا الاسم واللوجو والتليفون وصور من شغلك، وإحنا نضيفها.', 'هذا المكان متاح لشركتك. أرسل الاسم والشعار والهاتف وصورًا من أعمالك، ونحن نضيفها.', 'This space is open for your company. Send its name, logo, phone number and photos of your work, and we will add it.'),
+            MAIL, quote(subj), w('ابعت إيميل', 'أرسل بريدًا', 'Send an email'), MAIL))
+    ps = [('fit', sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up, cc) + none(cc, en, 'fit')), len(FIT[cc])) if FIT.get(cc) else ('fit', sec % (esc(L['h_fit']), esc(L['p_fit0']), invite('fit')), 0)]
+    def more_(k):
+        name, line = next((n, l) for x, n, l in CATS if x == k)
         rows = MORE.get(cc, {}).get(k)
-        if rows and k != 'builders': fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more'))
-    k, name, line = next(c for c in CATS if c[0] == 'builders')
-    rows = MORE.get(cc, {}).get(k)
-    local = '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more')) if rows else ''
+        return [(k, sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more')), len(rows))] if rows else []
+    for k, *_ in CATS:
+        if k != 'builders': ps += more_(k)
+    ps += [('build', sec % (esc(L['h_build']), esc(L['p_build']), cards(DATA[cc]['build'], en, t, up, cc) + none(cc, en, 'build') if DATA[cc]['build'] else invite('build')), len(DATA[cc]['build']))] + more_('builders')
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
 <h1 style="margin:0 0 6px;font-size:36px">{esc(L['title'])}</h1>
 <p style="margin:0" class="muted">{esc(L['lead'])}</p>
-<p style="margin:6px 0 0;font-size:14px" class="muted2">{esc(L['upd'])}</p>
+{'<p style="margin:6px 0 0;font-size:14px" class="muted2">%s</p>' % esc(L['upd']) if L['upd'] else ''}
 </div>
 {chips}
-{finder(cc, en)}
-<div class="wrap tc-hero"><img src="{up}assets/contractors/finishing.jpg" alt="" width="1200" height="630"><img src="{up}assets/contractors/building.jpg" alt="" width="1200" height="630"></div>
-{fit}
-<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t, up, cc)}{none(cc, en, 'build')}</section>{local}
+{finder(cc, en) if added(cc) or DATA[cc]['build'] else ''}
+{panels(ps)}
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
 {ad[0] if ad else ''}
 
 '''
-    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=1"></script>' % up, post, count=1)
+    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=2"></script>' % up, post, count=1)
     assert 'contractors-filter.js' in post
     wr(d + SLUG + '.html', head + '</head>' + pre + body + post)
 
@@ -303,7 +376,7 @@ def company(cc, en, c):
     m = more[0] if more else PROFILES[ne]
     own = bool(more)  # added by the site owner, with the company's own text; the others are written by us
     d = ('en/' if en else '') + ('' if cc == 'eg' else cc + '/')
-    up, t = '../' * d.count('/'), T(cc, en)
+    up, t = '../' * d.count('/'), held(cc, en, T(cc, en)) if HELD[cc] else T(cc, en)
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
     name = (m['full'] if own else ne) if en else na
     desc = te if en else ta
@@ -406,6 +479,29 @@ def company(cc, en, c):
 '''
     wr(d + m['slug'] + '.html', head + '</head>' + pre + body + post)
 
+def hold():
+    """Pages of the held companies: files removed, sitemap rows removed, addresses sent to the country's companies page for now (302)."""
+    slug = lambda c: PROFILES[c[1]]['slug']
+    row = lambda cc, s, e, ts: '<url><loc>%s%s%s%s</loc><lastmod>%s</lastmod>%s</url>\n' % (B, e, '' if cc == 'eg' else cc + '/', s, ts, ''.join(
+        '<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, '' if cc == 'eg' else '-' + cc.upper(), B, x, '' if cc == 'eg' else cc + '/', s) for l, x in (('ar', ''), ('en', 'en/'))))
+    rules = ''
+    for cc in DATA:
+        seg = '' if cc == 'eg' else cc + '/'
+        p = 'sitemap-%s.xml' % ('pages' if cc == 'eg' else cc); sm = rd(p)
+        for c in HELD[cc]:
+            for e in ('', 'en/'):
+                if os.path.exists(e + seg + slug(c) + '.html'): os.remove(e + seg + slug(c) + '.html')
+                sm = re.sub(r'<url><loc>%s</loc>.*?</url>\n?' % re.escape(B + e + seg + slug(c)), '', sm)
+        for c in DATA[cc]['build']:
+            for e in ('', 'en/'):
+                if '<loc>%s</loc>' % (B + e + seg + slug(c)) not in sm: sm = sm.replace('</urlset>', row(cc, slug(c), e, time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())) + '</urlset>')
+        wr(p, sm)
+        if HELD[cc]: rules += 'RewriteRule ^((?:en/)?)%s(?:%s)(?:\\.html)?/?$ /$1%s%s [R=302,L]\n' % (seg, '|'.join(slug(c) for c in HELD[cc]), seg, SLUG)
+    h = re.sub(r'# HELD COMPANIES.*?# END HELD\n\n', '', rd('.htaccess'), flags=re.S)
+    if rules: h = h.replace('# Folder without its slash', '# HELD COMPANIES (written by tools/contractors/build.py): off the site until they give permission, so a temporary redirect.\n' + rules + '# END HELD\n\n# Folder without its slash', 1)
+    assert not rules or '# HELD' in h
+    wr('.htaccess', h)
+
 def links():
     """Header and footer link on every page (the country picker home page has no country, so footer only)."""
     import glob
@@ -440,6 +536,7 @@ for cc in DATA:
     s = '' if cc == 'eg' else '-' + cc.upper()
     alt = ''.join('<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, s, B, e, seg, SLUG) for l, e in (('ar', ''), ('en', 'en/')))
     urls += ['<url><loc>%s%s%s%s</loc>%s</url>' % (B, e, seg, SLUG, alt) for e in ('', 'en/')]
+hold()
 links()
 subprocess.run([sys.executable, 'tools/seo/schema.py'], check=True)  # breadcrumb data of the rebuilt pages
 if len(sys.argv) > 1: wr(sys.argv[1], '\n'.join(urls))

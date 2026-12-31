@@ -17,6 +17,15 @@ RewriteCond %{HTTP_HOST} ^binaindex\.com$ [NC]
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://binaindex.com%{REQUEST_URI} [R=301,L,NE]
 
+# HELD COMPANIES (written by tools/contractors/build.py): off the site until they give permission, so a temporary redirect.
+RewriteRule ^((?:en/)?)(?:company-orascom|company-hassan-allam|company-arab-contractors|company-concord|company-siac|company-redcon)(?:\.html)?/?$ /$1top-contractors [R=302,L]
+RewriteRule ^((?:en/)?)sa/(?:company-nesma-partners|company-almabani|company-saudi-binladin|company-el-seif|company-albawani)(?:\.html)?/?$ /$1sa/top-contractors [R=302,L]
+RewriteRule ^((?:en/)?)ae/(?:company-trojan|company-innovo|company-sobha|company-dutco|company-alec|company-acc)(?:\.html)?/?$ /$1ae/top-contractors [R=302,L]
+RewriteRule ^((?:en/)?)kw/(?:company-ahmadiah|company-khalid-kharafi|company-ma-kharafi|company-cgc)(?:\.html)?/?$ /$1kw/top-contractors [R=302,L]
+RewriteRule ^((?:en/)?)qa/(?:company-midmac|company-ucc|company-qd-sbg|company-badr|company-urbacon)(?:\.html)?/?$ /$1qa/top-contractors [R=302,L]
+RewriteRule ^((?:en/)?)bh/(?:company-nass|company-al-hamad|company-kameshki|company-kooheji|company-cebarco|company-almoayyed)(?:\.html)?/?$ /$1bh/top-contractors [R=302,L]
+# END HELD
+
 # Folder without its slash: /sa -> /sa/
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
