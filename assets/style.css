@@ -178,7 +178,7 @@ html[lang=en] body{font-family:'Montserrat','Cairo',system-ui,sans-serif}
 }
 @media (max-width:760px){
   .site-header .wrap{gap:8px}
-  .logo svg{width:34px;height:34px}
+  .logo svg{width:44px;height:36px}
   .main-nav{order:5}
 }
 @media (max-width:760px){
@@ -251,7 +251,7 @@ html[dir=ltr] .tk-track{animation-name:tk-ltr}
 /* small phones: logo, menu, language, WhatsApp and dark-mode buttons stay on one row */
 @media (max-width:420px){
   .site-header .wrap{gap:6px;padding-left:12px;padding-right:12px}
-  .site-header .logo svg{width:32px;height:32px}
+  .site-header .logo svg{width:39px;height:32px}
   .site-header .logo{gap:6px}
   .site-header .logo-txt b{font-size:17px}
   .site-header .menu-btn,.site-header .wa-cta,.site-header .theme-btn{width:38px;height:38px;min-height:38px}
@@ -376,3 +376,6 @@ html[data-home] .site-footer{margin-top:64px}
 .scope-in>b,.scope-in li>span{color:var(--green)}.scope-out>b,.scope-out li>span{color:var(--red)}.scope-ask>b,.scope-ask li>span{color:var(--accent-d)}
 .scope-line{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .scope .scope-slab{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.scope .scope-slab p{margin:4px 0 0}
+/* new logo (31 Dec 2026): two-colour name; on phones it is stacked beside the mark, as in the logo */
+.lg-o{color:#FF5A0F}
+@media (max-width:760px){.site-header .logo-txt b{line-height:1}.site-header .logo-txt .lg-o{display:block}}

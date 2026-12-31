@@ -712,7 +712,7 @@ window.BINA_FLOORS = function (n, en, msa) { return en ? n + (n === 1 ? ' floor'
   /* blog */
   var cats = EN ? S.postCats_en : S.postCats;
   function postCard(p, i) {
-    return '<a class="pcard" href="article-' + safe(p.slug) + '"><img src="' + (document.documentElement.lang === 'en' ? '../' : '') + 'assets/banners/' + safe(p.banner || (p.slug + '-' + document.documentElement.lang + '.png')) + '" alt="" loading="lazy" width="1200" height="630" style="width:100%;height:auto;display:block;aspect-ratio:1200/630;object-fit:cover;background:#1C1F23"><div class="body">' +
+    return '<a class="pcard" href="article-' + safe(p.slug) + '"><img src="' + (document.documentElement.lang === 'en' ? '../' : '') + 'assets/banners/' + safe(p.banner || (p.slug + '-' + document.documentElement.lang + '.png')) + (p.banner ? '' : '?v=2') + '" alt="" loading="lazy" width="1200" height="630" style="width:100%;height:auto;display:block;aspect-ratio:1200/630;object-fit:cover;background:#1C1F23"><div class="body">' +
       '<span style="font-size:13px;color:var(--accent);font-weight:700">' + esc(own(cats, p.k) ? cats[p.k] : '') + '</span><h3 style="margin:0;font-size:18px">' + esc(T(p, 'title')) + '</h3>' +
       '<p style="margin:0;font-size:14px" class="muted2">' + esc(T(p, 'excerpt')) + '</p><span style="font-size:13px" class="muted2">' + esc(T(p, 'date')) + ' · ' + esc(T(p, 'read')) + '</span></div></a>';
   }
