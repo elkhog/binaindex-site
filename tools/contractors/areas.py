@@ -25,6 +25,7 @@ AREA = {
 # English company name: list of offices (area key, city or district in Arabic, in English; None = only the area is known)
 LOC = {
 'Barawy': [('cairo', 'مدينة نصر', 'Nasr City')],
+'El Emad': [('gharbia', 'المحلة الكبرى', 'El Mahalla El Kubra')],
 'Orascom Construction': [('cairo', 'كورنيش النيل', 'Corniche El Nil')],
 'Hassan Allam Holding': [('cairo', 'مصر الجديدة', 'Heliopolis')],
 'The Arab Contractors': [('cairo', 'وسط البلد', 'Downtown')],

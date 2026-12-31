@@ -230,3 +230,45 @@ In February 2025 Omar El Gamal became an executive board member. He joined the c
 The company says it aims to enter the ENR list of the world’s top 250 international contractors, to become the first choice for green building and to expand outside Egypt. These are stated goals. We did not find its name in the 2026 edition of the list.
 ## Is it right for you?
 REDCON suits developers and owners of office buildings, commercial buildings and factories, especially where the façade is a large part of the work. Ask to see a building where it did both the structure and the façade, and ask how long the aluminium and glass are guaranteed. If you need a contractor for a house, a smaller company is a better choice.
+@@ company-el-emad ar
+## العماد بتعمل إيه؟
+العماد للتكييف وفلاتر المياه شركة بتخدم المحلة الكبرى والمناطق اللي حواليها. شغلها قسمين: أجهزة التكييف من التأسيس للتركيب للصيانة، وفلاتر المياه المنزلية من البيع لحد تغيير الشمعات.
+يعني لو بتشطب شقتك، تقدر تتفق معاهم على مواسير التكييف وإنت لسه على الطوب، وبعد التشطيب يركبوا الأجهزة والفلتر.
+## تأسيس التكييف قبل التشطيب
+دي أكتر حاجة الشركة بتركز عليها. مواسير التكييف بتتجهز وتتدفن في الحيطة قبل المحارة والدهان، فبعد التركيب مفيش توصيلات ظاهرة ولا تكسير في حيطة لسه مدهونة.
+التوقيت هنا مهم. كلّم شركة التكييف قبل ما المحارة تبدأ، وحدد معاهم مكان كل وحدة وقدرتها، لأن مقاس المواسير بيتحدد على حسب القدرة. المقاسات والميل المطلوب للصرف والاختبارات مشروحة بالتفصيل في [دليل تأسيس التكييف قبل المحارة](article-ac-rough-in-before-plaster).
+## بيع وتركيب وصيانة التكييف
+الشركة بتبيع أجهزة التكييف وبتركبها وبتعمل لها صيانة. وبتوفر كمان أغطية وحلول لحماية الأجهزة في الشتا.
+قبل ما تختار الجهاز، بص على [أسعار التكييفات](prices-ac) علشان تعرف السعر ماشي في حدود كام، وبعدها اطلب من الشركة عرض مكتوب فيه الموديل والقدرة وسعر التركيب لوحده.
+## فلاتر المياه
+الشركة بتوفر فلاتر 5 مراحل و7 مراحل بتقنية التناضح العكسي، المعروفة باسم RO، ومن المنتجات اللي بتتعامل فيها Dew وWater World. ومع البيع والتركيب، بتغيّر الشمعات وبتوفر قطع الغيار.
+وبتقول الشركة إنها بتقدم الصيانة والمتابعة مدى الحياة لعملائها. اسأل يعني إيه ده بالظبط: الزيارة نفسها ببلاش ولا لأ، والشمعات وقطع الغيار تمنها على مين، وخد الإجابة مكتوبة.
+## تسأل عن إيه قبل ما تتفق؟
+- في التأسيس: سعر المتر شامل المواسير والعزل والكابل والتكسير ولا لأ؟
+- المواسير والصرف هيتجربوا قبل ما الحيطة تتقفل؟ واطلب صور للمواسير قبل المحارة.
+- في التكييف: ضمان الجهاز من مين، وضمان التركيب مدته قد إيه؟
+- في الفلتر: كل شمعة بتتغير كل قد إيه، وسعرها كام؟
+- القطع أصلية؟ اطلب اسم الماركة مكتوب في الفاتورة.
+## تكلمهم إزاي؟
+اتصل على أي رقم من الاتنين اللي فوق، وجهّز معاك المكان وعدد الأوض ومرحلة التشطيب اللي إنت فيها. ولو إنت برّه المحلة، اسأل الأول إذا كانوا بيوصلوا لمنطقتك.
+@@ company-el-emad en
+## What does El Emad do?
+El Emad serves El Mahalla El Kubra and the area around it. Its work has two sides: air conditioners, from pipework to installation and maintenance, and home water filters, from the sale to changing the cartridges.
+If you are finishing a flat, you can agree the air conditioning pipes with them while the walls are still bare brick, then have the units and the filter installed once the finishing is done.
+## Air conditioning pipes before finishing
+This is what the company puts most emphasis on. The pipes are prepared and buried in the wall before plastering and painting, so there are no visible connections afterwards and no need to break into a freshly painted wall.
+Timing matters here. Call the air conditioning company before plastering starts, and agree the position and capacity of every unit, because the capacity decides the pipe size. Sizes, drain slope and tests are explained in our [guide to AC rough-in before plastering](article-ac-rough-in-before-plaster).
+## Sale, installation and maintenance
+The company sells air conditioners, installs them and maintains them. It also offers covers and other ways to protect the units in winter.
+Before choosing a unit, check [air conditioner prices](prices-ac) to see the usual range, then ask the company for a written quote that names the model, the capacity and the installation price separately.
+## Water filters
+The company offers 5-stage and 7-stage filters with reverse osmosis, known as RO, and the products it deals in include Dew and Water World. Alongside sales and installation, it changes the cartridges and supplies spare parts.
+The company says it provides lifetime maintenance and follow-up for its customers. Ask what that covers exactly: whether the visit is free, and who pays for cartridges and spare parts. Get the answer in writing.
+## What to ask before you agree
+- For pipework: does the price per metre include pipes, insulation, cable and wall cutting?
+- Will the pipes and the drain be tested before the wall is closed? Ask for photos of the pipes before plastering.
+- For air conditioners: who gives the warranty on the unit, and how long is the installation guaranteed?
+- For the filter: how often is each cartridge changed, and what does it cost?
+- Are the parts original? Ask for the brand name on the invoice.
+## How to reach them
+Call either of the two numbers above, and have your location, the number of rooms and the stage of finishing ready. If you are outside El Mahalla, ask first whether they cover your area.

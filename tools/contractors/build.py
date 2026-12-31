@@ -71,7 +71,8 @@ first = lambda rows: sorted(rows, key=lambda c: not paid(c))  # paid places firs
 def plate(m, up, name, cls='', alt=''):
     """Logo on a white plate (dark when the logo itself is white); without a logo file, the name."""
     dark = m.get('dark') or 'steps' in m
-    img = ('<img src="%sassets/contractors/%s-logo.png" alt="%s"%s>' % (up, m['logo'], esc(alt), '' if cls else ' loading="lazy"')
+    tall = ' style="max-height:%dpx"' % (220 if cls else 124) if m.get('tall') else ''  # near-square logos need more height to stay readable
+    img = ('<img src="%sassets/contractors/%s-logo.png" alt="%s"%s%s>' % (up, m['logo'], esc(alt), '' if cls else ' loading="lazy"', tall)
            if m['logo'] else '<b%s>%s</b>' % ('' if cls else ' aria-hidden="true"', esc(name)))
     return '<div class="tc-l%s%s">%s</div>' % (' tc-d' if dark else '', cls, img)
 
@@ -106,6 +107,7 @@ def finder(cc, en):
         w('المدينة أو الحي', 'المدينة أو الحي', 'City or district'), w('اعرض كل الشركات', 'عرض كل الشركات', 'Show all companies'))
 
 def none(cc, en, kind):
+    if kind == 'more': return '<p class="card pad tc-none" hidden>%s</p>' % ('No company in this section serves this area yet.' if en else 'مفيش شركات في القسم ده بتخدم المكان ده لسه.' if cc == 'eg' else 'لا توجد شركات في هذا القسم تخدم هذا المكان بعد.')
     return '<p class="card pad tc-none" hidden>%s</p>' % (
         ('No %s in this list has an office here yet.' % ('finishing company' if kind == 'fit' else 'construction company')) if en else
         ('مفيش %s مكتبها هنا في القايمة لسه.' if cc == 'eg' else 'لا توجد %s لها مكتب هنا في القائمة بعد.') % ('شركة تشطيب' if kind == 'fit' else 'شركة بناء'))
@@ -121,6 +123,8 @@ def place(cc, en, ne):
     if ne in EVERYWHERE: s += '<p class="tc-i"><b>%s:</b> %s</p>' % (('Works in', 'the whole country') if en else ('بتشتغل في', 'كل المحافظات') if cc == 'eg' else ('تعمل في', 'كل البلاد'))
     return s
 
+serves = lambda cc, en: 'Service area' if en else 'بتخدم' if cc == 'eg' else 'نطاق الخدمة'
+
 def cards(rows, en, t, up='', cc=''):
     out = []
     for na, ne, ba, be, ta, te, src, *more in first(rows):
@@ -131,9 +135,11 @@ def cards(rows, en, t, up='', cc=''):
         info = ''; logo = ''; title = esc(name)
         if more:
             m = more[0]
-            info = '<p class="tc-i"><b>%s:</b> %s</p>' % (t['addr'], esc(m['addr'][1] if en else ar(m['addr'][0])))
-            info += '<p class="tc-i"><b>%s:</b> <a href="tel:+2%s" dir="ltr">%s</a> · <a href="https://wa.me/%s" target="_blank" rel="%s">%s</a></p>' % (t['tel'], m['phone'], m['phone'], m['wa'], rel, t['wa'])
-            links += ''.join(' · <a href="%s" target="_blank" rel="%s">%s</a>' % (esc(u), rel, l) for l, u in m['links'])
+            info = '<p class="tc-i"><b>%s:</b> %s</p>' % ((t['addr'], esc(m['addr'][1] if en else ar(m['addr'][0]))) if m.get('addr') else (serves(cc, en), esc(m['area'][en])))
+            tel = ['<a href="tel:+2%s" dir="ltr">%s</a>' % (p, p) for p in m.get('phones', [m['phone']])]
+            if m.get('wa'): tel.append('<a href="https://wa.me/%s" target="_blank" rel="%s">%s</a>' % (m['wa'], rel, t['wa']))
+            info += '<p class="tc-i"><b>%s:</b> %s</p>' % (t['tel'], ' · '.join(tel))
+            links = ' · '.join(([links] if links else []) + ['<a href="%s" target="_blank" rel="%s">%s</a>' % (esc(u), rel, l) for l, u in m['links']])
         m = more[0] if more else PROFILES.get(ne)
         if m:
             logo = plate(m, up, name)
@@ -184,8 +190,8 @@ def page(cc, en):
         if FIT.get(cc): L['how'].append('Finishing companies are added by the site team, described from their own websites.' if en else
                         'شركات التشطيب بيضيفها فريق الموقع، ووصفها من مواقعها.' if cc == 'eg' else 'شركات التشطيب يضيفها فريق الموقع، ووصفها من مواقعها.')
     if any(MORE.get(cc, {}).values()):
-        L['how'].append('Companies in the other sections are added by the site team after its own review.' if en else
-                        'شركات باقي الأقسام بيضيفها فريق الموقع بعد مراجعته.' if cc == 'eg' else 'شركات بقية الأقسام يضيفها فريق الموقع بعد مراجعته.')
+        L['how'].append('Companies in the other sections are added by the site team, described in their own words.' if en else
+                        'شركات باقي الأقسام بيضيفها فريق الموقع، ووصفها من كلام الشركات نفسها.' if cc == 'eg' else 'شركات بقية الأقسام يضيفها فريق الموقع، ووصفها من كلام الشركات نفسها.')
     if any(paid(c) for c in added(cc)):  # a paid place is never presented as a recommendation
         L = dict(L, how=L['how'] + ['Cards marked “Ad” are paid places. Payment is not a check or a guarantee of quality.' if en else
                                     'الكروت اللي عليها «إعلان مدفوع» دافعة مقابل مكانها. الدفع مش مراجعة ولا ضمان للجودة.' if cc == 'eg' else 'البطاقات التي تحمل «إعلان مدفوع» مدفوعة المقابل. والدفع ليس مراجعة ولا ضمانًا للجودة.'])
@@ -220,7 +226,7 @@ def page(cc, en):
            '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
     for k, name, line in CATS:
         rows = MORE.get(cc, {}).get(k)
-        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'fit'))
+        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more'))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
@@ -276,6 +282,8 @@ def articles():
 ART = articles()
 
 def article(slug, en, A):
+    """[text](page) in the text becomes a link to a page of the same country and language."""
+    esc = lambda s: re.sub(r'\[([^\]]+)\]\(([a-z0-9-]+)\)', r'<a href="\2">\1</a>', html.escape(s, quote=True))
     h, li = '', False
     for l in ART[slug, 'en' if en else 'ar']:
         if li and l[:2] != '- ': h += '</ul>'; li = False
@@ -303,13 +311,14 @@ def company(cc, en, c):
     head, rest = h.split('</head>', 1)
     head = head.replace(esc(old), esc(full)).replace(esc(t['desc']), esc(desc)).replace('/' + SLUG + '"', '/' + m['slug'] + '"')
     if m['logo']: head = head.replace('assets/contractors/building.jpg', 'assets/contractors/%s-og.jpg' % m['logo'])
-    site = src[0][1] if own else m['site']
+    site = (src[0][1] if src else '') if own else m['site']
     phone = '+2' + m['phone'] if own else m['phone']
-    ld = {"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness" if own else "Organization", "name": name}
+    ld = {"@context": "https://schema.org", "@type": m.get('schema', "HomeAndConstructionBusiness") if own else "Organization", "name": name}
     if site: ld["url"] = site
     if m['logo']: ld["logo"] = ld["image"] = B + 'assets/contractors/%s-og.jpg' % m['logo']
-    if phone: ld["telephone"] = phone
-    if m['addr']: ld["address"] = m['addr'][en]
+    if phone: ld["telephone"] = ['+2' + p for p in m['phones']] if m.get('phones') else phone
+    if m.get('addr'): ld["address"] = m['addr'][en]
+    if m.get('area'): ld["areaServed"] = m['area'][en]
     if own: ld["sameAs"] = [u for _, u in m['links']]
     head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "ItemList".*?</script>',
                   lambda _: '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, flags=re.S)
@@ -324,19 +333,29 @@ def company(cc, en, c):
     h2 = '<h2 style="margin:0 0 10px;font-size:22px">%s</h2>'
     card = '<div class="card pad co-c">%s</div>'
     about = m['about'][en] if own else [m['about'][en]]
-    note = (w('النص من موقع الشركة.', 'النص من موقع الشركة.', 'Translated from the company’s website.') if own else
+    note = (w('النص من الشركة نفسها.', 'النص من الشركة نفسها.', 'The company’s own text, translated.') if own and not site else
+            w('النص من موقع الشركة.', 'النص من موقع الشركة.', 'Translated from the company’s website.') if own else
             w('إحنا اللي كتبنا النبذة دي من موقع الشركة والمصادر اللي تحت.', 'كتبنا هذه النبذة اعتمادًا على موقع الشركة والمصادر أدناه.', 'We wrote this from the company’s website and the sources below.')
             if m['site'] and ne != 'Al-Hamad Building Contracting' or own else w('كتبنا النبذة من المصادر اللي تحت.', 'كتبنا هذه النبذة اعتمادًا على المصادر أدناه.', 'We wrote this from the sources below.'))
     con = []
-    if m['addr']: con.append('<b>%s:</b> %s' % (t['addr'], esc(A(m['addr'][en]))))
+    if own and not site: con.append('<b>%s:</b> %s' % (w('اسم الشركة', 'اسم الشركة', 'Company'), esc(name)))
+    if m.get('area'): con.append('<b>%s:</b> %s' % (w('نطاق الخدمة', 'نطاق الخدمة', 'Service area'), esc(m['area'][en])))
+    if m.get('addr'): con.append('<b>%s:</b> %s' % (t['addr'], esc(A(m['addr'][en]))))
     if phone: con.append('<b>%s:</b> <a href="tel:%s" dir="ltr">%s</a>' % (t['tel'], phone, m['phone']))
     ln = ([(t['site'], site)] if site else []) + (m['links'] if own else [])
     if ln: con.append('<b>%s:</b> %s' % (t['links'] if own else w('الموقع', 'الموقع', 'Website'), ' · '.join('<a href="%s"%s>%s</a>' % (esc(u), ext, l) for l, u in ln)))
     con = ''.join('<p>%s</p>' % x for x in con)
-    if own: con += '<p style="margin:16px 0 0"><a class="btn btn-dark" href="https://wa.me/%s"%s>%s</a></p>' % (m['wa'], ext, w('كلّم الشركة على واتساب', 'تواصل مع الشركة عبر واتساب', 'Message them on WhatsApp'))
+    if m.get('wa'): con += '<p style="margin:16px 0 0"><a class="btn btn-dark" href="https://wa.me/%s"%s>%s</a></p>' % (m['wa'], ext, w('كلّم الشركة على واتساب', 'تواصل مع الشركة عبر واتساب', 'Message them on WhatsApp'))
     boxes = [card % (h2 % w('عن الشركة', 'عن الشركة', 'About the company') + ''.join('<p>%s</p>' % esc(A(x)) for x in about) + '<p style="margin:0;font-size:14px" class="muted2">%s</p>' % note)]
     if con: boxes.append(card % (h2 % w('التواصل', 'التواصل', 'Contact') + con))
-    if own:
+    if m.get('services'):
+        ul = lambda x: '<ul class="co-s">%s</ul>' % ''.join('<li>%s</li>' % esc(A(i)) for i in x)
+        boxes += [card % (h2 % esc(w('خدمات الشركة: ', 'خدمات الشركة: ', 'Services: ') + a) + ul(b)) for a, b in m['services'][en]]
+        boxes.append(card % (h2 % esc(m['points'][en][0]) + ul(m['points'][en][1])))
+        boxes.append(card % ''.join(h2 % esc(a) + '<p style="margin-bottom:20px">%s</p>' % esc(A(b)) for a, b in m['says'][en]))
+        more_ = '<p style="margin:0;font-size:14px" class="muted2">%s</p>' % w('الخدمات والمميزات فوق مكتوبة بكلام الشركة، وإحنا ماعايناش شغلها.', 'الخدمات والمميزات أعلاه بكلام الشركة، ولم نعاين أعمالها.', 'The services and strengths above are in the company’s own words. We have not inspected its work.')
+        srcs = ''
+    elif own:
         more_ = '<div class="card pad">%s<ol class="co-s">%s</ol></div>' % (h2 % w('خطوات الشغل عندهم', 'خطوات العمل', 'How they work'), ''.join('<li><b>%s</b><br>%s</li>' % (esc(A(a)), esc(A(b))) for a, b in m['steps'][en]))
         srcs = ''
     else:
@@ -353,12 +372,13 @@ def company(cc, en, c):
         gal = '<div class="co-galw">' + h2 % w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company') + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (
             w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'), it)
     badge = '' if own else '<p style="margin:0 0 8px"><span class="tc-b">%s</span></p>' % esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD)))
+    call = '\n<p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px">%s</p>' % ''.join('<a class="btn btn-dark" href="tel:+2%s">%s&nbsp;<span dir="ltr">%s</span></a>' % (p, w('اتصل', 'اتصل', 'Call'), p) for p in m['phones']) if m.get('phones') else ''
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
 {plate(m, up, name, ' co-l', m['full'] if own else ne)}
 <h1 style="margin:18px 0 6px;font-size:36px">{esc(name)}</h1>
-{badge}<p style="margin:0" class="muted">{esc(A(desc))}</p>
+{badge}<p style="margin:0" class="muted">{esc(A(m["lead"][en] if m.get("lead") else desc))}</p>{call}
 </div>
 <section class="wrap sec tc-two co-sec">{chr(10).join(boxes)}</section>
 <section class="wrap sec co-sec">{more_}{gal}{article(m["slug"], en, A)}{srcs}

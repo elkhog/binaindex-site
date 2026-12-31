@@ -132,11 +132,38 @@ DATA = {
 CATS = [
  ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
  ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
- ('hvac', ('شركات التكييف والتهوية', 'Air conditioning and HVAC companies'), ('سبليت ومركزي: توريد وتركيب وصيانة.', 'سبليت ومركزي: توريد وتركيب وصيانة.', 'Split and central: supply, installation and maintenance.')),
+ ('hvac', ('شركات التكييف وفلاتر المياه', 'Air conditioning and water filter companies'), ('توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'Supply, installation and maintenance, and pipework before finishing.')),
  ('electrical', ('شركات الكهرباء', 'Electrical companies'), ('تأسيس ولوحات وتشطيب كهرباء.', 'تأسيس ولوحات وتشطيبات كهربائية.', 'Wiring, panels and electrical finishing.')),
  ('plumbing', ('شركات السباكة', 'Plumbing companies'), ('تغذية وصرف وتركيب أدوات صحية.', 'تغذية وصرف وتركيب أدوات صحية.', 'Supply, drainage and sanitary ware installation.')),
  ('insulation', ('شركات العزل', 'Insulation companies'), ('عزل مياه وحرارة للأساسات والحمامات والأسطح.', 'عزل مائي وحراري للأساسات والحمامات والأسطح.', 'Waterproofing and thermal insulation for foundations, bathrooms and roofs.')),
  ('special', ('خدمات بناء متخصصة', 'Specialised construction services'), ('خدمات بتحتاج شركة متخصصة.', 'خدمات تحتاج إلى شركة متخصصة.', 'Work that needs a specialist company.')),
 ]
 # Companies in those categories, only the ones Ahmed approved: {'eg': {'elevators': [ same 8 items as in FIT, ... ]}}
-MORE = {}
+# A company without a website or a street address: src=[] and, instead of addr/wa/steps, use area (service area), phones (all numbers;
+# 'phone' is the one in the contact box), lead (its slogan), services [(title, [items])], points (title, [items]), says [(title, text)].
+MORE = {
+'eg': {'hvac': [
+ ('شركة العماد للتكييف وفلاتر المياه', 'El Emad', 'المحلة الكبرى', 'El Mahalla El Kubra', 'بيع وتركيب وصيانة أجهزة التكييف وفلاتر المياه، وتأسيس مواسير التكييف قبل التشطيب.', 'Sells, installs and maintains air conditioners and water filters, and lays air conditioning pipes before finishing.', [],
+  dict(slug='company-el-emad', approved='2026-12-31', logo='el-emad', tall=True, full='El Emad Air Conditioning & Water Filters', schema='HVACBusiness',
+       # all of this is the company's own text, sent by Ahmed on 31 Dec 2026 (spelling tidied; the English is our translation)
+       lead=('معاك من بداية التأسيس، من تجهيز ودفن مواسير التكييف قبل التشطيب ليكتمل جمال مكانك. توريد وتركيب جميع أجهزة التكييف وفلاتر المياه.',
+             'With you from the very start, from preparing and burying the air conditioning pipes before finishing, so your place looks complete. Supply and installation of all air conditioners and water filters.'),
+       about=(['شركة العماد للتكييف وفلاتر المياه شركة متخصصة في مجال أجهزة التكييف وفلاتر تنقية المياه، ونسعى إلى تقديم حلول عملية وعالية الجودة تساعد عملاءنا على الاستمتاع بهواء نقي ومياه نظيفة.',
+               'نعتمد على اختيار المكونات الأصلية، وتقديم خدمات التركيب والتأسيس والصيانة والمتابعة، مع الاهتمام برضا العميل وبناء علاقة ثقة طويلة الأمد.'],
+              ['El Emad specialises in air conditioners and water purification filters. We aim to offer practical, high-quality solutions that help our customers enjoy clean air and clean water.',
+               'We rely on choosing original components and on providing installation, pipework, maintenance and follow-up, with attention to customer satisfaction and to building long-term trust.']),
+       services=([('فلاتر المياه', ['بيع وتركيب فلاتر المياه المنزلية.', 'توفير فلاتر 5 و7 مراحل بتقنية التناضح العكسي Reverse Osmosis (RO).', 'صيانة الفلاتر وتغيير الشمعات.', 'توفير قطع الغيار والمكونات الأصلية.', 'المتابعة الدورية وخدمة ما بعد البيع.', 'توفير منتجات Dew وWater World.', 'تقديم خدمات الصيانة والمتابعة مدى الحياة لعملائنا.']),
+                  ('التكييف', ['بيع وتركيب أجهزة التكييف.', 'تأسيس مواسير التكييف قبل أعمال التشطيب، لضمان تنفيذ احترافي ومنظم وإخفاء التوصيلات بما يحافظ على جمال الديكور واكتمال الشكل الجمالي للمكان.', 'صيانة أجهزة التكييف.', 'توفير أغطية وحلول حماية أجهزة التكييف خلال فصل الشتاء.', 'الاهتمام بكفاءة التشغيل وجودة التركيب.'])],
+                 [('Water filters', ['Sale and installation of home water filters.', '5-stage and 7-stage filters with Reverse Osmosis (RO).', 'Filter maintenance and cartridge replacement.', 'Original spare parts and components.', 'Regular follow-up and after-sales service.', 'Dew and Water World products.', 'Lifetime maintenance and follow-up services for our customers.']),
+                  ('Air conditioning', ['Sale and installation of air conditioners.', 'Laying air conditioning pipes before finishing work, for a professional, orderly job with hidden connections that keeps the decor looking complete.', 'Air conditioner maintenance.', 'Covers and other ways to protect air conditioners in winter.', 'Attention to running efficiency and installation quality.'])]),
+       points=(('ما الذي يميزنا؟', ['الاهتمام بجودة المكونات وقطع الغيار الأصلية.', 'تقديم أسعار مناسبة مقابل الجودة.', 'الصدق والشفافية في التعامل مع العملاء.', 'الاهتمام بالتفاصيل الفنية في التركيب والتأسيس.', 'تقديم حلول مناسبة لاحتياجات كل عميل.', 'الاهتمام بخدمة ما بعد البيع.', 'الصيانة والمتابعة المستمرة.', 'بناء علاقة طويلة الأمد مع عملائنا قائمة على الثقة والجودة.']),
+               ('What sets us apart?', ['Care for the quality of components and original spare parts.', 'Fair prices for the quality.', 'Honesty and transparency with customers.', 'Attention to technical detail in installation and pipework.', 'Solutions that suit each customer’s needs.', 'Care for after-sales service.', 'Continuous maintenance and follow-up.', 'Long-term relationships with our customers, built on trust and quality.'])),
+       says=([('رسالتنا في التأسيس', 'بنأسس صح من البداية.. مواسير تكييف قبل التشطيب، علشان جمال مكانك يكتمل من غير توصيلات ظاهرة.'),
+              ('رؤيتنا', 'أن نكون من الأسماء الموثوقة والمميزة في مجال التكييف وتنقية المياه، من خلال تقديم منتجات جيدة وخدمات احترافية وتجربة مميزة لكل عميل.'),
+              ('رسالتنا', 'توفير هواء مريح ومياه نقية لكل بيت، من خلال منتجات موثوقة وخدمات متكاملة وأسعار منطقية، مع الالتزام بالجودة والاحترافية في كل خطوة.')],
+             [('Our pipework promise', 'We lay it right from the start: air conditioning pipes before finishing, so your place looks complete with no visible connections.'),
+              ('Our vision', 'To be one of the trusted and distinctive names in air conditioning and water purification, through good products, professional service and a special experience for every customer.'),
+              ('Our mission', 'Comfortable air and pure water for every home, through reliable products, complete services and reasonable prices, with a commitment to quality and professionalism at every step.')]),
+       area=('المحلة الكبرى ومحيطها، مصر', 'El Mahalla El Kubra and the surrounding area, Egypt'), phone='01010549466', phones=['01010549466', '01554540145'],
+       links=[('Facebook', 'https://www.facebook.com/share/1RMWDy9JQn/')])),
+]}}
