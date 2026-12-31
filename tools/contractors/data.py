@@ -165,8 +165,8 @@ MORE = {
               ('رسالتنا', 'بناء مستقبل أفضل عبر مشروعات عقارية تواكب التطور العمراني، وتحقق أعلى مستويات الراحة والأمان والاستثمار الناجح.')],
              [('Our vision', 'To be the first choice for people looking for a home or a property investment, through complete projects that add real value for our clients.'),
               ('Our mission', 'Building a better future through property projects that keep pace with urban development and offer the highest levels of comfort, safety and successful investment.')]),
-       # address, WhatsApp and TikTok are the ones on its Facebook page; that page is linked from the company's website
-       addr=('منطقة أبو راضي، خلف مسجد الشامي، المحلة الكبرى، الغربية', 'Abu Radi, behind El Shamy Mosque, El Mahalla El Kubra, Gharbia'), phone='01009993898', phones=['01009993898', '01009376606'], wa='201009993898',
+       # address from Ahmed (31 Dec 2026), matches its Facebook page; WhatsApp and TikTok are the ones on that page, which is linked from the company's website
+       addr=('شارع د. عزت الشافعي، أبو راضي، خلف مسجد الشامي، المحلة الكبرى، الغربية', 'Dr. Ezzat El Shafei St., Abu Radi, behind El Shamy Mosque, El Mahalla El Kubra, Gharbia'), phone='01009993898', phones=['01009993898', '01009376606'], wa='201009993898',
        real=True, photos_from=('إنستجرام', 'Instagram'),
        photos=[(1, ('برج بعد تشطيب الواجهة', 'Tower with its facade finished')), (2, ('برج سكني في مرحلة المباني', 'Residential tower at brickwork stage')), (3, ('برج سكني تحت الإنشاء', 'Residential tower under construction')),
                (4, ('هيكل خرساني أثناء التنفيذ', 'Concrete frame in progress')), (5, ('حديد لبشة أبراج المحلة هايتس', 'Raft steel, El Mahalla Heights')), (6, ('تجليد حوائط خشب', 'Wood wall panelling'))],
