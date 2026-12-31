@@ -148,10 +148,13 @@ CATS = [
  ('insulation', ('شركات العزل', 'Insulation companies'), ('عزل مياه وحرارة للأساسات والحمامات والأسطح.', 'عزل مائي وحراري للأساسات والحمامات والأسطح.', 'Waterproofing and thermal insulation for foundations, bathrooms and roofs.')),
  ('special', ('خدمات بناء متخصصة', 'Specialised construction services'), ('خدمات بتحتاج شركة متخصصة.', 'خدمات تحتاج إلى شركة متخصصة.', 'Work that needs a specialist company.')),
  # material suppliers: their own group under the companies (Ahmed, 31 Dec 2026)
+ ('steel', ('حديد التسليح', 'Reinforcing steel'), ('موردين بيبيعوا حديد التسليح بالطن وبالمقاسات المختلفة، للمواقع والأفراد.', 'موردون يبيعون حديد التسليح بالطن وبمختلف المقاسات للمواقع والأفراد.', 'Suppliers of rebar by the tonne and in all sizes, for sites and individuals.')),
+ ('cement', ('الأسمنت', 'Cement'), ('موردين بيبيعوا الأسمنت شكاير وسايب، للمواقع والأفراد.', 'موردون يبيعون الأسمنت المعبأ والسائب للمواقع والأفراد.', 'Suppliers of bagged and bulk cement, for sites and individuals.')),
+ ('bricks', ('الطوب والبلوك', 'Bricks and blocks'), ('موردين بيبيعوا الطوب الأحمر والأسمنتي والخفيف والبلوك.', 'موردون يبيعون الطوب الأحمر والأسمنتي والبلوك العادي والخفيف.', 'Suppliers of red, cement and lightweight bricks and blocks.')),
  ('sanitary', ('الأدوات الصحية والسيراميك', 'Sanitary ware and ceramics'), ('موردين بيبيعوا الأحواض والقواعد والخلاطات والسيراميك والبورسلين.', 'موردون يبيعون الأحواض والمراحيض والخلاطات والسيراميك والبورسلين.', 'Suppliers of basins, toilets, mixers, ceramic and porcelain tiles.')),
  ('electricals', ('الأدوات والخامات الكهربائية', 'Electrical supplies'), ('موردين بيبيعوا الأسلاك والكابلات والمفاتيح واللوحات ووحدات الإضاءة.', 'موردون يبيعون الأسلاك والكابلات والمفاتيح واللوحات ووحدات الإضاءة.', 'Suppliers of wires, cables, switches, panels and lighting.')),
 ]
-SUPPLIERS = ['sanitary', 'electricals']  # these sell materials; every other category does the work itself
+SUPPLIERS = ['steel', 'cement', 'bricks', 'sanitary', 'electricals']  # these sell materials; every other category does the work itself
 SHOWN = ['elevators'] + SUPPLIERS  # shown in every country also while empty, with the invitation to companies
 # Companies in those categories, only the ones Ahmed approved: {'eg': {'elevators': [ same 8 items as in FIT, ... ]}}
 # A company without a website or a street address: src=[] and, instead of addr/wa/steps, use area (service area), phones (all numbers;

@@ -167,7 +167,7 @@ def count(n, cc, en):
     return ('متاح لشركتك' if not n else 'شركة واحدة' if n == 1 else ('شركتين' if eg else 'شركتان') if n == 2 else ar('%d %s' % (n, 'شركات' if n <= 10 else 'شركة')))
 
 CSLUG = {k: SLUG + v + '/' for k, v in dict(fit='finishing', hvac='air-conditioning', elevators='elevators', build='construction', builders='local-builders',
-    sanitary='sanitary-ceramics', electricals='electrical-supplies', decor='decoration', electrical='electrical-works',
+    steel='steel', cement='cement', bricks='bricks', sanitary='sanitary-ceramics', electricals='electrical-supplies', decor='decoration', electrical='electrical-works',
     plumbing='plumbing', insulation='insulation', special='specialists').items()}  # each category's folder
 def curl(cc, c):
     """A company's address: its category's folder + its name."""
@@ -175,7 +175,7 @@ def curl(cc, c):
     k = 'fit' if c in FIT.get(cc, []) else next((k for k, r in MORE.get(cc, {}).items() if c in r), 'build')
     return CSLUG[k] + m['slug'].replace('company-', '')
 CIMG = dict(fit='contractors/finishing', hvac='materials/ac', elevators='contractors/elevators', build='contractors/building', builders='materials/blocks',
-    sanitary='materials/sanitary', electricals='materials/electrical')
+    steel='materials/steel', cement='materials/cement', bricks='materials/brick', sanitary='materials/sanitary', electricals='materials/electrical')
 
 def cats(cc, en):
     """Every category this country shows, in page order: dict(k, slug, name, line, rows). An empty one is there when it is in SHOWN."""
@@ -213,7 +213,8 @@ def invite(c, cc, en, up):
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
     ask = {'fit': w('عندك شركة تشطيب؟', 'هل لديك شركة تشطيب؟', 'Do you run a finishing company?'), 'hvac': w('عندك شركة تكييف أو فلاتر مياه؟', 'هل لديك شركة تكييف أو فلاتر مياه؟', 'Do you run an air conditioning or water filter company?'),
         'elevators': w('عندك شركة مصاعد؟', 'هل لديك شركة مصاعد؟', 'Do you run an elevator company?'), 'sanitary': w('بتبيع أدوات صحية أو سيراميك؟', 'هل تبيع أدوات صحية أو سيراميك؟', 'Do you sell sanitary ware or ceramics?'),
-        'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
+        'steel': w('بتبيع حديد تسليح؟', 'هل تبيع حديد التسليح؟', 'Do you sell reinforcing steel?'), 'cement': w('بتبيع أسمنت؟', 'هل تبيع الأسمنت؟', 'Do you sell cement?'),
+        'bricks': w('بتبيع طوب أو بلوك؟', 'هل تبيع الطوب أو البلوك؟', 'Do you sell bricks or blocks?'), 'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
     subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + c['name'] + ' - ' + NAME[cc][en]
     return '<div class="card tc-0">%s<div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
         '' if c['rows'] else '<img src="%sassets/%s.jpg" alt="" width="600" height="400">' % (up, c['img']), ask,
@@ -309,7 +310,10 @@ def page(cc, en, cat=None):
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
     A = (lambda x: x) if en else ar
     cs = cats(cc, en); slug = cat['slug'] if cat else SLUG
-    if cat: t = dict(t, title='%s %s %s' % (cat['name'], 'in' if en else 'في', NAME[cc][en]), desc='%s: %s %s' % ('%s %s %s' % (cat['name'], 'in' if en else 'في', NAME[cc][en]), cat['line'], w('شوف العناوين والأرقام.', 'العناوين وأرقام الهواتف.', 'See addresses and phone numbers.') if cat['rows'] else w('ضيف شركتك.', 'أضف شركتك.', 'Add your company.')))
+    if cat:
+        ttl = '%s %s %s' % (cat['name'], 'in' if en else 'في', NAME[cc][en])
+        if cat['k'] in SUPPLIERS: ttl = w('موردين ', 'موردو ', 'Suppliers of ') + (ttl[0].lower() + ttl[1:] if en else ttl)  # not to be taken for the price pages
+        t = dict(t, title=ttl, desc='%s: %s %s' % (ttl, cat['line'], w('شوف العناوين والأرقام.', 'العناوين وأرقام الهواتف.', 'See addresses and phone numbers.') if cat['rows'] else w('ضيف شركتك.', 'أضف شركتك.', 'Add your company.')))
     h = rd(d + 'calculators.html')
     full = t['title'] + (' | Bina Index' if en else ' | مؤشر البناء')
     h = re.sub(r'<title>.*?</title>', '<title>' + esc(full) + '</title>', h, count=1)
