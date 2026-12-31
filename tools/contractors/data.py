@@ -165,5 +165,8 @@ MORE = {
               ('Our vision', 'To be one of the trusted and distinctive names in air conditioning and water purification, through good products, professional service and a special experience for every customer.'),
               ('Our mission', 'Comfortable air and pure water for every home, through reliable products, complete services and reasonable prices, with a commitment to quality and professionalism at every step.')]),
        area=('المحلة الكبرى ومحيطها، مصر', 'El Mahalla El Kubra and the surrounding area, Egypt'), phone='01010549466', phones=['01010549466', '01554540145'],
+       # real photos from the company's Facebook page (Ahmed asked for them on 31 Dec 2026); its adverts were left out
+       real=True, photos=[(1, ('وحدة خارجية مركّبة', 'Installed outdoor unit')), (2, ('وحدة داخلية من غير توصيلات ظاهرة', 'Indoor unit with no visible connections')), (3, ('فلتر RO تحت الحوض', 'RO filter under the sink')),
+                          (4, ('تغيير شمعة فلتر: القديمة والجديدة', 'Changing a filter cartridge: old and new')), (5, ('فلتر مياه RO', 'RO water filter')), (6, ('محل الشركة', 'The company’s shop'))],
        links=[('Facebook', 'https://www.facebook.com/share/1RMWDy9JQn/')])),
 ]}}

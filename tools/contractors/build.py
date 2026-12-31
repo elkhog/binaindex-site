@@ -369,7 +369,8 @@ def company(cc, en, c):
     if m.get('photos'):
         it = ''.join('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" width="800" height="480" loading="lazy" decoding="async"><span>%s</span></a>' % (
             up + 'assets/contractors/%s-%d.jpg' % (m['logo'], i), up + 'assets/contractors/%s-%d-s.jpg' % (m['logo'], i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in m['photos'])
-        gal = '<div class="co-galw">' + h2 % w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company') + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (
+        gal = '<div class="co-galw">' + h2 % (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work') if m.get('real') else w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company')) + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (
+            w('الصور من صفحة الشركة على فيسبوك. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على فيسبوك. اضغط على الصورة لتكبيرها.', 'Photos from the company’s Facebook page. Tap a picture to enlarge it.') if m.get('real') else
             w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'), it)
     badge = '' if own else '<p style="margin:0 0 8px"><span class="tc-b">%s</span></p>' % esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD)))
     call = '\n<p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px">%s</p>' % ''.join('<a class="btn btn-dark" href="tel:+2%s">%s&nbsp;<span dir="ltr">%s</span></a>' % (p, w('اتصل', 'اتصل', 'Call'), p) for p in m['phones']) if m.get('phones') else ''
