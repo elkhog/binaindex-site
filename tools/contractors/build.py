@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Builds /top-contractors (AR+EN, Egypt + 5 Gulf countries) from data.py and links it from the calculators
-and country pages. Safe to re-run: python3 tools/contractors/build.py   (run tools from the repo root)"""
+"""Builds the companies section (AR+EN, Egypt + 5 Gulf countries) from data.py and links it from the calculators
+and country pages. Addresses (Ahmed, 31 Dec 2026): domain / main section / subsection / page, inside each country's folder:
+  /building-companies/   /building-companies/finishing/   /building-companies/finishing/barawy   (/en/sa/building-companies/ ...)
+The addresses used before that date (OLD, /company-*) are redirected by the block this script writes in .htaccess. Safe to re-run: python3 tools/contractors/build.py   (run tools from the repo root)"""
 import html, json, os, re, subprocess, sys, time
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,7 +10,7 @@ from data import ALLOWED, CATS, DATA, DME, FIT, HOLD_BUILD, MORE, SHOWN, SUPPLIE
 from profiles import PROFILES
 from areas import AREA, LOC, EVERYWHERE
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-B, SLUG, CHECKED = 'https://binaindex.com/', 'top-contractors', ('28 ديسمبر 2026', '28 December 2026')
+B, SLUG, OLD, CHECKED = 'https://binaindex.com/', 'building-companies/', 'top-contractors', ('28 ديسمبر 2026', '28 December 2026')
 NAME = {'eg': ('مصر', 'Egypt'), 'sa': ('السعودية', 'Saudi Arabia'), 'ae': ('الإمارات', 'the UAE'), 'kw': ('الكويت', 'Kuwait'), 'qa': ('قطر', 'Qatar'), 'bh': ('البحرين', 'Bahrain')}
 esc = lambda s: html.escape(s, quote=True)
 AD = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -20,6 +22,17 @@ for _cc in DATA: DATA[_cc]['build'] = [c for c in DATA[_cc]['build'] if c not in
 MAIL = 'contact@binaindex.com'
 rd = lambda p: open(p, encoding='utf-8').read()
 def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
+FLAT = {}  # finished section pages before put() moved them down: company() starts from these
+def fname(slug): return slug + ('index.html' if slug.endswith('/') else '.html')
+def put(d, slug, h):
+    """Pages are written as if they sat in the country's folder d; here every relative address goes up to match the page's real folder."""
+    FLAT[d, slug] = h
+    sub = '../' * slug.count('/')
+    h = re.sub(r'(\s(?:href|src|data-keep)=")(?![a-z][a-z0-9+.-]*:|[#/])', lambda m: m[1] + sub, h)
+    h = re.sub(r'(<html\b[^>]*)>', r'\1 data-sub="%s">' % sub, h, count=1)  # app.js puts it before the links it draws
+    h = re.sub(r'(assets/app\.js\?v=[^"]*)"', r'\1-sub"', h)
+    os.makedirs(os.path.dirname(d + slug), exist_ok=True)
+    wr(d + fname(slug), h)
 
 def T(cc, en):
     n = NAME[cc][en]
@@ -64,7 +77,7 @@ def held(cc, en, t):
              w('فريق الموقع بيعمل للشركة صفحة بالعربي والإنجليزي، ووصفها بيبقى من كلام الشركة نفسها.', 'يُعد فريق الموقع صفحة للشركة بالعربية والإنجليزية، ويكون وصفها بكلام الشركة نفسها.', 'Our team makes the company a page in Arabic and English, described in its own words.'),
              w('الشركات هنا من غير ترتيب، وإحنا ماعايناش شغلها. راجع بنفسك قبل ما تتعاقد.', 'لا ترتيب للشركات هنا، ولم نعاين أعمالها. راجع بنفسك قبل التعاقد.', 'Companies here are not ranked and we have not inspected their work. Do your own checks before you sign.')])
     if any_: t.update(desc=w('شركات تشطيب وتكييف ومصاعد وبناء وموردين خامات في مصر، بالعناوين والأرقام، وتسأل عن إيه قبل ما تمضي مع أي شركة.', 'شركات تشطيب وبناء في %s بعناوينها وأرقامها، وما تسأل عنه قبل التوقيع مع أي شركة.' % n, 'Finishing and building companies in %s with addresses and phone numbers, and what to check before you sign with anyone.' % n),
-        lead=w('شركات بعناوينها وأرقامها. دوس على أي شركة تفتح صفحتها وتشوف شغلها.', 'شركات بعناوينها وأرقامها. اضغط على أي شركة لفتح صفحتها ومشاهدة أعمالها.', 'Companies with their addresses and phone numbers. Tap any company to open its page and see its work.'),
+        lead=w('اختار القسم وشوف الشركات اللي جواه، أو دوس على لوجو الشركة تفتح صفحتها.', 'اختر القسم لعرض شركاته، أو اضغط على شعار الشركة لفتح صفحتها.', 'Choose a category to see its companies, or tap a logo to open that company’s page.'),
         cards=w('شركات بأرقامها وعناوينها، وتسأل عن إيه قبل ما تمضي.', 'شركات بأرقامها وعناوينها، وما تسأل عنه قبل التوقيع ←', 'Companies with their contact details, and what to check before you sign'), picks=w('شركات ونصايح', 'شركات ونصائح', 'Companies and what to ask them'))
     else: t.update(title='Finishing and construction companies in ' + n if en else 'شركات التشطيب والبناء في ' + n, card='Finishing and construction companies' if en else 'شركات التشطيب والبناء',
         desc='A new directory of finishing, elevator and construction companies and material suppliers in %s. Add your company by email, and see what to check before you sign with a contractor.' % n if en else 'دليل جديد لشركات التشطيب والمصاعد والبناء وموردي المواد في %s. أضف شركتك عبر البريد الإلكتروني، واعرف ما تسأل عنه قبل التوقيع مع أي مقاول.' % n,
@@ -103,12 +116,11 @@ for _cc in DATA:  # a new company needs its place in areas.py, or visitors would
         assert _c[1] in LOC and all(a in AREA[_cc][1] for a, *_ in LOC[_c[1]]), 'Add "%s" to LOC in areas.py' % _c[1]
 key = lambda a, city_en: a + ('/' + re.sub(r'[^a-z]+', '-', city_en.lower()).strip('-') if city_en else '')
 
-def finder(cc, en):
+def finder(cc, en, names):
     """The governorate/city form. Hidden until contractors-filter.js runs; every area is listed, also the ones without companies."""
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
     (la, le), areas = AREA[cc]
     label = le if en else la
-    names = [c[1] for c in added(cc) + DATA[cc]['build']]
     n, cities = dict.fromkeys(areas, 0), {}
     for x in names:
         for a in areas if x in EVERYWHERE else {l[0] for l in LOC[x]}: n[a] += 1
@@ -128,11 +140,8 @@ def finder(cc, en):
         esc(json.dumps(d, ensure_ascii=False)), w('دوّر على شركة قريبة منك', 'ابحث عن شركة قريبة منك', 'Find a company near you'), label, opts,
         w('المدينة أو الحي', 'المدينة أو الحي', 'City or district'), w('اعرض كل الشركات', 'عرض كل الشركات', 'Show all companies'))
 
-def none(cc, en, kind):
-    if kind == 'more': return '<p class="card pad tc-none" hidden>%s</p>' % ('No company in this section serves this area yet.' if en else 'مفيش شركات في القسم ده بتخدم المكان ده لسه.' if cc == 'eg' else 'لا توجد شركات في هذا القسم تخدم هذا المكان بعد.')
-    return '<p class="card pad tc-none" hidden>%s</p>' % (
-        ('No %s in this list has an office here yet.' % ('finishing company' if kind == 'fit' else 'construction company')) if en else
-        ('مفيش %s مكتبها هنا في القايمة لسه.' if cc == 'eg' else 'لا توجد %s لها مكتب هنا في القائمة بعد.') % ('شركة تشطيب' if kind == 'fit' else 'شركة بناء'))
+def none(cc, en):
+    return '<p class="card pad tc-none" hidden>%s</p>' % ('No company in this section serves this area yet.' if en else 'مفيش شركات في القسم ده بتخدم المكان ده لسه.' if cc == 'eg' else 'لا توجد شركات في هذا القسم تخدم هذا المكان بعد.')
 
 OWN = {c[1] for cc in DATA for c in added(cc)}
 def place(cc, en, ne):
@@ -151,39 +160,71 @@ def split(n, most):
     """How many go in each row, so that no row is left with a gap: split(7, 3) = [3, 2, 2]. contractors-filter.js has the same function."""
     r = -(-n // most)
     return [n // r + (i < n % r) for i in range(r)] if n else []
-spans = lambda n, most: [12 // k for k in split(n, most) for _ in range(k)]  # columns out of 12 for each card
-
 def count(n, cc, en):
     """'3 companies' beside a category name; an empty one says it is open. The filter keeps it right (contractors-filter.js, same words)."""
     eg = cc == 'eg'
     if en: return 'Open for companies' if not n else '1 company' if n == 1 else '%d companies' % n
     return ('متاح لشركتك' if not n else 'شركة واحدة' if n == 1 else ('شركتين' if eg else 'شركتان') if n == 2 else ar('%d %s' % (n, 'شركات' if n <= 10 else 'شركة')))
 
-def panels(ps, cc, en):
-    """The categories of one group side by side. ps = [(kind, html, number of cards)]. Computer: up to 5 in a row, in 60ths of the width; a long
-    construction list takes the room that is left. Phone: two short categories share a row. The filter runs the same layout again on what is
-    still visible (contractors-filter.js)."""
-    ds, i = [], 0
-    wide = any(p[0] == 'build' and p[2] > 2 for p in ps)
-    for k in split(len(ps), 4 if wide else 5):
-        row = [p[0] for p in ps[i:i + k]]; i += k
-        s = 12 if k == 4 else 15
-        ds += [60 - s * (k - 1) if x == 'build' else s for x in row] if wide and 'build' in row else [60 // k] * k
-    half, i = [False] * len(ps), 0
-    while i < len(ps) - 1:
-        if ps[i][2] < 3 and ps[i + 1][2] < 3: half[i] = half[i + 1] = True; i += 1
-        i += 1
+CSLUG = {k: SLUG + v + '/' for k, v in dict(fit='finishing', hvac='air-conditioning', elevators='elevators', build='construction', builders='local-builders',
+    sanitary='sanitary-ceramics', electricals='electrical-supplies', decor='decoration', electrical='electrical-works',
+    plumbing='plumbing', insulation='insulation', special='specialists').items()}  # each category's folder
+def curl(cc, c):
+    """A company's address: its category's folder + its name."""
+    m = c[7] if len(c) > 7 else PROFILES[c[1]]
+    k = 'fit' if c in FIT.get(cc, []) else next((k for k, r in MORE.get(cc, {}).items() if c in r), 'build')
+    return CSLUG[k] + m['slug'].replace('company-', '')
+CIMG = dict(fit='contractors/finishing', hvac='materials/ac', elevators='contractors/elevators', build='contractors/building', builders='materials/blocks',
+    sanitary='materials/sanitary', electricals='materials/electrical')
+
+def cats(cc, en):
+    """Every category this country shows, in page order: dict(k, slug, name, line, rows). An empty one is there when it is in SHOWN."""
+    t = held(cc, en, T(cc, en)) if HELD[cc] else T(cc, en)
+    more = {k: dict(k=k, name=n[en], line=l[2] if en else l[0 if cc == 'eg' else 1], rows=first(MORE.get(cc, {}).get(k, []))) for k, n, l in CATS}
+    build = dict(k='build', name=t['h_build'], line=t['p_build'], rows=DATA[cc]['build'])
+    out = [dict(k='fit', name=t['h_fit'], line=t['p_fit0'], rows=first(FIT.get(cc, [])))] + [more[k] for k in more if k != 'builders' and k not in SUPPLIERS] + [build, more['builders']] + [more[k] for k in SUPPLIERS]
+    return [dict(c, slug=CSLUG[c['k']], img=CIMG.get(c['k'], 'contractors/building')) for c in out if c['rows'] or c['k'] in SHOWN + ['fit', 'build']]
+
+def loc(ne): return 'data-loc="%s"%s' % (' '.join(key(a, ce) for a, _, ce in LOC[ne]), ' data-all' if ne in EVERYWHERE else '')
+
+def grid(cs, cc, en, up):
+    """Category cards: picture, name, count, short description and the logos of the companies inside (each logo opens its company).
+    --k and --km = cards in this row on a computer and on a phone, so no row is left with a gap."""
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+    ks = [k for k in split(len(cs), 5) for _ in range(k)]
+    kms = [2] * len(cs)
+    if len(cs) % 2: kms[-1] = 1
     out = ''
-    for (kind, html, n), d, h in zip(ps, ds, half):
-        for a, b in zip(spans(n, max(1, round(d / 15))), [12] * n if h else spans(n, 3)): html = html.replace('style="--c"', 'style="--d:%d;--m:%d"' % (a, b), 1)
-        html = html.replace('</h3>', ' <span class="tc-q%s">%s</span></h3>' % ('' if n else ' tc-q0', count(n, cc, en)), 1)
-        cls = 'tc-p' + (' tc-n' if d < 21 else ' tc-w' if d > 29 else '') + (' tc-k' if n > 2 and d < 21 or d > 29 else ' tc-c' if n > 2 else '') + (' tc-h' if h else '') + (' tc-1' if n == 1 and not h else '')
-        out += '<section class="%s" data-k="%s" style="--d:%d">%s</section>\n' % (cls, kind, d, html)
-    return '<div class="wrap tc-ps">\n' + out + '</div>'
+    for c, k, km in zip(cs, ks, kms):
+        n = len(c['rows']); logos = ''
+        for x in c['rows']:
+            m = x[7] if len(x) > 7 else PROFILES[x[1]]
+            name = x[1] if en else x[0]
+            logos += '<a class="tc-lg%s" href="%s" title="%s" %s%s>%s</a>' % (' tc-d' if m.get('dark') or 'steps' in m else '', curl(cc, x), esc(name), loc(x[1]), ' style="background:%s;border-color:%s"' % (m['bg'], m['bg']) if m.get('bg') else '',
+                '<img src="%sassets/contractors/%s-logo.png" alt="%s" loading="lazy">' % (up, m['logo'], esc(name)) if m['logo'] else '<b>%s</b>' % esc(name))
+        out += ('<article class="card tc-cc%s%s" data-cat style="--k:%d;--km:%d"><img class="tc-ph" src="%sassets/%s.jpg" alt="" width="600" height="400"><div class="tc-cb"><h3><a class="tc-a" href="%s" data-keep="%s">%s</a></h3>'
+            '<span class="tc-q%s">%s</span><p>%s</p>%s<span class="tc-go" aria-hidden="true">%s %s</span></div></article>\n') % (
+            ' tc-w' if k < 3 else '', ' tc-1' if km == 1 else '', k, km, up, c['img'], c['slug'], c['slug'], esc(c['name']), '' if n else ' tc-q0', count(n, cc, en), esc(c['line']),
+            '<div class="tc-lgs">%s<span class="tc-mr" hidden></span></div>' % logos if n else '', w('شوف الشركات', 'عرض الشركات', 'See companies') if n else w('ضيف شركتك', 'أضف شركتك', 'Add your company'), '→' if en else '←')
+    return '<div class="wrap tc-cs">\n' + out + '</div>'
+
+def invite(c, cc, en, up):
+    """How a company gets listed in this category."""
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+    ask = {'fit': w('عندك شركة تشطيب؟', 'هل لديك شركة تشطيب؟', 'Do you run a finishing company?'), 'hvac': w('عندك شركة تكييف أو فلاتر مياه؟', 'هل لديك شركة تكييف أو فلاتر مياه؟', 'Do you run an air conditioning or water filter company?'),
+        'elevators': w('عندك شركة مصاعد؟', 'هل لديك شركة مصاعد؟', 'Do you run an elevator company?'), 'sanitary': w('بتبيع أدوات صحية أو سيراميك؟', 'هل تبيع أدوات صحية أو سيراميك؟', 'Do you sell sanitary ware or ceramics?'),
+        'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
+    subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + c['name'] + ' - ' + NAME[cc][en]
+    return '<div class="card tc-0">%s<div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
+        '' if c['rows'] else '<img src="%sassets/%s.jpg" alt="" width="600" height="400">' % (up, c['img']), ask,
+        w('المكان ده مفتوح لشركتك. ابعتلنا الاسم واللوجو والتليفون والصور، وإحنا نضيفها.', 'هذا المكان متاح لشركتك. أرسل الاسم والشعار والهاتف والصور، ونحن نضيفها.', 'This space is open for your company. Send its name, logo, phone number and photos, and we will add it.'),
+        MAIL, quote(subj), w('ابعت إيميل', 'أرسل بريدًا', 'Send an email'), MAIL)
 
 def cards(rows, en, t, up='', cc=''):
     out = []
-    for na, ne, ba, be, ta, te, src, *more in first(rows):
+    ks = [k for k in split(len(rows), 3) for _ in range(k)]
+    for row in first(rows):
+        na, ne, ba, be, ta, te, src, *more = row
         ad = bool(more) and more[0].get('tier') == 'featured'
         rel = 'sponsored nofollow noopener' if ad else 'nofollow noopener'
         name, sub = (ne, '') if en else (na, ne)
@@ -199,13 +240,12 @@ def cards(rows, en, t, up='', cc=''):
         m = more[0] if more else PROFILES.get(ne)
         if m:
             logo = plate(m, up, name)
-            title = '<a class="tc-a" href="%s">%s</a>' % (m['slug'], title)
-        loc = ' '.join(key(a, ce) for a, _, ce in LOC[ne])
+            title = '<a class="tc-a" href="%s">%s</a>' % (curl(cc, row), title)
         info = place(cc, en, ne) + info
-        out.append('<article class="card tc" style="--c" data-loc="' + loc + ('" data-all' if ne in EVERYWHERE else '"') + '>%s<div class="tc-x">%s<span class="tc-b">%s</span><h4>%s</h4>%s<p class="tc-t">%s</p>%s<p class="tc-s">%s: %s</p></div></article>'
+        out.append('<article class="card tc" style="--k:%d" ' % ks[len(out)] + loc(ne) + '>%s<div class="tc-x">%s<span class="tc-b">%s</span><h4>%s</h4>%s<p class="tc-t">%s</p>%s<p class="tc-s">%s: %s</p></div></article>'
                    % (logo, '<span class="tc-b">%s</span>' % ('Ad' if en else 'إعلان مدفوع') if ad else '', esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD))), title,
                       '<p class="tc-en" lang="en" dir="ltr">%s</p>' % esc(sub) if sub else '', esc(te if en else ar(ta)), info, t['links'] if more else t['src'], links))
-    return '<div class="tc-g">' + ''.join(out) + '</div>'
+    return '<div class="tc-cs tc-g">' + ''.join(out) + '</div>'
 
 STYLE = '''<style>
 .tc h4{margin:0;font-size:19px;line-height:1.45}.tc p{margin:0}
@@ -225,42 +265,31 @@ STYLE = '''<style>
 /*F*/@media(max-width:760px){.tc-two{grid-template-columns:1fr}}
 </style>'''
 
-FCSS = '''.tc[hidden],.tc-none[hidden],.tc-f[hidden]{display:none}.tc-none{margin:0;text-align:center;color:var(--muted2);border-style:dashed}
-.tc-fs{padding-top:16px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px 16px;align-items:end;padding:14px 18px}.tc-f [hidden]{display:none}.tc-f h2,.tc-f p{margin:0}.tc-f h2{font-size:18px;grid-row:1;align-self:center}.tc-f p{font-weight:600;font-size:15px;grid-column:1/-1}.tc-f .field select{height:44px}.tc-f .btn{min-height:44px;font-size:15px}
-.tc-gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:22px;scroll-margin-top:90px}.tc-gh h2{margin:0;font-size:24px}.tc-gh p{margin:0;font-size:15px}.tc-gh a{margin-inline-start:auto;font-size:15px;font-weight:600}.tc-gh+.tc-ps{margin-top:10px}
-.tc-ps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px;margin-top:22px}
-.tc-p{display:flex;flex-direction:column;min-width:0}.tc-p>h3{margin:0;font-size:19px;line-height:1.4}.tc-p>p.muted{margin:0;font-size:13px;line-height:1.6}
-.tc-q{display:inline-block;vertical-align:middle;background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;line-height:1.7;white-space:nowrap}.tc-q0{background:var(--accent-soft);color:var(--accent-d)}
-.tc-g{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}.tc-g:not(:has(.tc:not([hidden]))){display:none}
-.tc{display:flex;flex-direction:column;min-width:0;padding:14px;gap:8px}.tc-x{display:flex;flex-direction:column;gap:4px;min-width:0}.tc .tc-l{margin:0;flex:1 0 auto;padding:12px;min-height:90px}.tc h4{overflow-wrap:anywhere}
-.tc-none{flex:1;margin-top:10px;display:grid;place-content:center}
-.tc-0{flex:1;margin-top:10px;overflow:hidden;display:flex;flex-direction:column}.tc-0 img{display:block;width:100%;flex:1 1 150px;height:150px;min-height:110px;object-fit:cover}.tc-0>div{padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tc-0 b{font-size:17px}.tc-0 p{margin:0;font-size:14px;line-height:1.65}.tc-0 .btn{min-height:42px;padding:0 18px;font-size:15px}.tc-0 p[dir]{font-size:13px}
-@media(min-width:1181px){
-.tc-ps{grid-template-columns:repeat(60,minmax(0,1fr));column-gap:0;margin-inline:auto}.tc-p{grid-column:span var(--d)}.tc-p>h3{align-self:end;font-size:18px}.tc{grid-column:span var(--d)}
-
-.tc-ps{padding-inline:17px}.tc-p{padding-inline:7px}.tc-w .tc-0{flex-direction:row}.tc-w .tc-0 img{flex:0 0 38%;width:38%;height:auto;min-height:0}.tc-w .tc-0>div{flex:1;justify-content:center}
-@supports(grid-template-rows:subgrid){.tc-p{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:0}}
-.tc-ps{row-gap:0}.tc-p{margin-bottom:20px}
-.tc h4{font-size:17px}.tc p,.tc .tc-i{font-size:14px;line-height:1.65}.tc .tc-en,.tc .tc-s{font-size:13px;padding-top:0}.tc-b{font-size:12px;padding:2px 10px}
-.tc-k .tc{flex-direction:row;align-items:center;gap:12px;padding:10px 12px}.tc-k .tc-l{flex:0 0 92px;min-height:64px;height:64px;padding:8px}.tc-k .tc-l img{max-height:48px!important}.tc-k .tc-l b{font-size:14px}.tc-k .tc-x{flex:1;gap:2px}.tc-k h4{font-size:16px}
-.tc-k .tc-en,.tc-k.tc-n .tc-t,.tc-c .tc-t,.tc-c .tc-en{display:none}
-.tc-c .tc{padding:10px;gap:8px}.tc-c .tc .tc-l{min-height:62px;padding:8px}.tc-c .tc .tc-l img{max-height:44px!important}.tc-c h4{font-size:15.5px}.tc-c .tc-x{gap:2px}.tc-c .tc p,.tc-c .tc .tc-i{font-size:13px;line-height:1.5}.tc-k .tc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.tc-k .tc p,.tc-k .tc .tc-i{font-size:13px;line-height:1.55}}
-@media(max-width:1180px){
-.tc-ps{gap:16px 10px;margin-top:16px}.tc-p,.tc-0,.tc-1 .tc{grid-column:1/-1}.tc-p.tc-h{grid-column:span 6}.tc-p.tc-z{display:none}.tc{grid-column:span var(--m)}
-.tc-p>h3{font-size:16px}.tc-p>p.muted{font-size:12px;line-height:1.5}.tc-q{font-size:11px;padding:0 8px}@supports(grid-template-rows:subgrid){.tc-p.tc-h{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:0}.tc-h>h3{align-self:end}}.tc-g{gap:8px;margin-top:8px}
-.tc{padding:8px;gap:6px}.tc-x{align-items:center;text-align:center;gap:3px}.tc .tc-l{padding:6px;min-height:52px;border-radius:9px}.tc .tc-l img{max-height:40px!important}.tc-h .tc .tc-l img{max-height:62px!important}.tc-l b{font-size:12px}
-.tc h4{font-size:13px;line-height:1.4}.tc-b{align-self:center;font-size:10.5px;padding:1px 6px;white-space:nowrap}.tc .tc-en,.tc .tc-t,.tc .tc-i,.tc .tc-s{display:none}
-.tc-1 .tc{flex-direction:row;align-items:center;gap:12px}.tc-1 .tc .tc-l{flex:0 0 32%;min-height:74px}.tc-1 .tc .tc-l img{max-height:78px!important}.tc-1 .tc-x{flex:1;align-items:flex-start;text-align:start}.tc-1 .tc-b{align-self:flex-start}.tc-1 h4{font-size:15px}.tc-1 .tc .tc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.55}
-.tc-gh{margin-top:16px}.tc-gh h2{font-size:20px}.tc-gh p{font-size:13px}
-.tc-h .tc-0{grid-template-columns:1fr;grid-template-rows:72px 1fr}.tc-h .tc-0>div{align-items:center;text-align:center;justify-content:space-between}.tc-h .tc-0 p{display:none}.tc-h .tc-0 b{font-size:13px;line-height:1.5}
-.tc-0{display:grid;grid-template-columns:30% 1fr;margin-top:8px}.tc-0 img{height:100%;min-height:0;max-height:none}.tc-0>div{padding:10px 12px;gap:5px}.tc-0 b{font-size:15px}.tc-0 p{font-size:13px;line-height:1.55}.tc-0 .btn{min-height:38px;font-size:14px}}
-@media(max-width:760px){main>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main>.chips .chip{flex:none}main>.wrap:first-child{padding-top:16px!important}main h1{font-size:23px!important}main h1+p{font-size:14px}.tc-fs{padding-top:10px}
+FCSS = '''[data-loc][hidden],.tc-none[hidden],.tc-f[hidden],.tc-mr[hidden]{display:none}.tc-none{margin:0;text-align:center;color:var(--muted2);border-style:dashed}
+.tc-fs{padding-top:16px;padding-bottom:0}.tc-f{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px 16px;align-items:end;padding:14px 18px}.tc-f [hidden]{display:none}.tc-f h2,.tc-f p{margin:0}.tc-f h2{font-size:18px;grid-row:1;align-self:center}.tc-f p{font-weight:600;font-size:15px;grid-column:1/-1}.tc-f .field select{height:44px}.tc-f .btn{min-height:44px;font-size:15px}.tc-gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:22px;scroll-margin-top:90px}.tc-gh h2{margin:0;font-size:24px}.tc-gh p{margin:0;font-size:15px}.tc-gh a{margin-inline-start:auto;font-size:15px;font-weight:600}
+.tc-q{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;line-height:1.7;white-space:nowrap}.tc-q0{background:var(--accent-soft);color:var(--accent-d)}
+.tc-cs{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;--g:14px}.tc-cs>.card{box-sizing:border-box;min-width:0;width:calc((100% - (var(--k) - 1)*var(--g))/var(--k))}
+.tc-cc{position:relative;overflow:hidden;display:flex;flex-direction:column}.tc-cc:hover{border-color:var(--accent-d)}.tc-ph{display:block;width:100%;height:150px;object-fit:cover}
+.tc-cb{flex:1;display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;min-width:0}.tc-cb h3{margin:0;font-size:17px;line-height:1.45}.tc-cb p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.tc-go{margin-top:auto;padding-top:4px;color:var(--accent-d);font-weight:600;font-size:14px}.tc-lgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tc-lg,.tc-mr{position:relative;z-index:1;box-sizing:border-box;flex:0 1 92px;height:50px;padding:5px 8px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:9px;text-decoration:none}.tc-lg img{display:block;max-width:100%;max-height:100%;object-fit:contain}.tc-lg b{font-size:10px;line-height:1.3;color:#1c1f26;text-align:center;overflow:hidden}.tc-lg.tc-d{background:#1c1f26;border-color:#1c1f26}.tc-lg:hover{border-color:var(--accent-d)}.tc-mr{flex:0 0 46px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px}.tc-lg.tc-hid{display:none}
+.tc{display:flex;flex-direction:column;padding:16px;gap:10px}.tc-x{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.tc .tc-l{margin:0;padding:14px;min-height:120px}.tc h4{overflow-wrap:anywhere}.tc p,.tc .tc-i{font-size:15px;line-height:1.7}
+.tc-0{overflow:hidden;display:flex}.tc-0 img{display:block;flex:0 0 36%;width:36%;min-height:230px;object-fit:cover}.tc-0>div{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center}.tc-0 b{font-size:19px}.tc-0 p{margin:0;line-height:1.65}.tc-0 p[dir]{font-size:14px}
+.tc-ot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tc-ot .chip{display:inline-flex;align-items:center;text-decoration:none}
+@media(min-width:761px){.tc-w{flex-direction:row}.tc-w .tc-ph{flex:0 0 40%;width:40%;height:auto;min-height:180px}.tc[style*="--k:1"]{flex-direction:row;gap:22px;align-items:stretch}.tc[style*="--k:1"] .tc-l{flex:0 0 34%}.tc-w .tc-cb{justify-content:center}.tc-w .tc-go{margin-top:0}}
+@media(min-width:761px) and (max-width:1100px){.tc-cc:not(.tc-w){--k:3!important;flex-grow:1}}
+@media(max-width:760px){.tc-cs{gap:10px;--g:10px;margin-top:8px}.tc-cs>.tc-cc{width:calc((100% - (var(--km) - 1)*10px)/var(--km))}.tc-cs>.tc{width:100%}
+.tc-gh{margin-top:16px}.tc-gh h2{font-size:20px}.tc-gh p{font-size:13px}.tc-ph{height:84px}.tc-cb{padding:8px 10px 10px;gap:4px}.tc-cb h3{font-size:14px}.tc-cb p{font-size:12px;line-height:1.5}.tc-q{font-size:11px;padding:0 8px}.tc-go{font-size:12.5px}
+.tc-lg{flex:0 1 74px;height:40px;padding:4px 6px}.tc-mr{flex-basis:38px;height:40px}.tc-cc.tc-1{flex-direction:row}.tc-cc.tc-1 .tc-ph{flex:0 0 34%;width:34%;height:auto}
+.tc{flex-direction:row;padding:10px;gap:12px;align-items:flex-start}.tc .tc-l{flex:0 0 30%;padding:8px;min-height:84px}.tc .tc-l img{max-height:84px!important}.tc-x{gap:3px}.tc h4{font-size:16px}.tc p,.tc .tc-i{font-size:13px;line-height:1.55}.tc-b{font-size:11px;padding:1px 8px}.tc .tc-en{font-size:12px}.tc .tc-s{font-size:12px;padding-top:2px}
+.tc-0 img{flex-basis:32%;width:32%;min-height:0}.tc-0>div{padding:12px 14px;gap:6px}.tc-0 b{font-size:16px}.tc-0 p{font-size:13.5px}.tc-0 .btn{min-height:40px;font-size:15px}
+main>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main>.chips .chip{flex:none}main>.wrap:first-child{padding-top:16px!important}main h1{font-size:23px!important}main h1+p{font-size:14px}.tc-fs{padding-top:10px}
 .tc-f{grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 12px}.tc-f h2{font-size:16px;grid-column:1/-1;grid-row:auto}.tc-f .btn{grid-column:1/-1}.tc-f p{font-size:14px}.tc-f .field select{padding:0 8px}main>.sec{margin-top:14px}}
 '''  # the filter's part, left out of the company pages
 STYLE = STYLE.replace('/*F*/', FCSS)
 
-def page(cc, en):
+def page(cc, en, cat=None):
+    """/top-contractors: the category cards. With cat: that category's own page, with its companies (or the invitation, kept out of search)."""
     d = ('en/' if en else '') + ('' if cc == 'eg' else cc + '/')
     up = '../' * d.count('/')
     t = held(cc, en, T(cc, en)) if HELD[cc] else T(cc, en)
@@ -277,78 +306,71 @@ def page(cc, en):
     if any(paid(c) for c in added(cc)):  # a paid place is never presented as a recommendation
         L = dict(L, how=L['how'] + ['Cards marked “Ad” are paid places. Payment is not a check or a guarantee of quality.' if en else
                                     'الكروت اللي عليها «إعلان مدفوع» دافعة مقابل مكانها. الدفع مش مراجعة ولا ضمان للجودة.' if cc == 'eg' else 'البطاقات التي تحمل «إعلان مدفوع» مدفوعة المقابل. والدفع ليس مراجعة ولا ضمانًا للجودة.'])
+    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
+    A = (lambda x: x) if en else ar
+    cs = cats(cc, en); slug = cat['slug'] if cat else SLUG
+    if cat: t = dict(t, title='%s %s %s' % (cat['name'], 'in' if en else 'في', NAME[cc][en]), desc='%s: %s %s' % ('%s %s %s' % (cat['name'], 'in' if en else 'في', NAME[cc][en]), cat['line'], w('شوف العناوين والأرقام.', 'العناوين وأرقام الهواتف.', 'See addresses and phone numbers.') if cat['rows'] else w('ضيف شركتك.', 'أضف شركتك.', 'Add your company.')))
     h = rd(d + 'calculators.html')
     full = t['title'] + (' | Bina Index' if en else ' | مؤشر البناء')
     h = re.sub(r'<title>.*?</title>', '<title>' + esc(full) + '</title>', h, count=1)
     h = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + esc(t['desc']), h, count=1)
     h = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + esc(full), h, count=1)
     h = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + esc(t['desc']), h, count=1)
-    h = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m[1] + B + 'assets/contractors/building.jpg', h, count=1)
+    h = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m[1] + B + 'assets/%s.jpg' % (cat['img'] if cat else 'contractors/building'), h, count=1)
     head, rest = h.split('</head>', 1)
-    head = re.sub(r'(https://binaindex\.com/(?:en/)?(?:\w\w/)?)calculators"', r'\1' + SLUG + '"', head)
+    head = re.sub(r'(https://binaindex\.com/(?:en/)?(?:\w\w/)?)calculators"', r'\1' + slug + '"', head)
     head = re.sub(r'<link rel="stylesheet" href="[^"]*facade3d\.css[^"]*">\n?', '', head)
-    ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate([c for rows in [FIT.get(cc, [])] + [MORE.get(cc, {}).get(k, []) for k, _, _ in CATS if k != 'builders'] for c in first(rows)] + DATA[cc]['build'] + first(MORE.get(cc, {}).get('builders', [])))]}
+    ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c[en],
+        "url": '%s%s%s' % (B, d, curl(cc, c))} for i, c in enumerate(r for x in ([cat] if cat else cs) for r in x['rows'])]}
+    if cat and not cat['rows']: head = head.replace('<title>', '<meta name="robots" content="noindex, follow">\n<title>', 1)  # nothing in it yet
     head += ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' if ld['itemListElement'] else '') + STYLE + '\n'
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
-    pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + SLUG, pre)
+    pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + slug, pre)
     on = ' class="active" aria-current="page"'
     pre = pre.replace(on, '')
-    if cc == 'eg': pre = pre.replace('<a href="companies">', '<a href="companies" class="active">')
+    pre = pre.replace(' class="active"', '')
+    pre = pre.replace('<a href="%s">' % SLUG, '<a href="%s" class="active"%s>' % (SLUG, '' if cat else ' aria-current="page"'), 1)
     post = re.sub(r'(<nav class="tabbar".*?)(<a href="calculators") class="active"', r'\1\2', post, count=1, flags=re.S)
     if cc == 'eg': post = re.sub(r'(<nav class="tabbar".*?<a href="companies")', r'\1 class="active"', post, count=1, flags=re.S)
     crumb = re.search(r'<p class="crumb">.*?</p>', main, re.S)[0]
-    crumb = re.sub(r' / [^/<]*</p>$', ' / ' + L['crumb'] + '</p>', crumb)
+    crumb = re.sub(r' / [^/<]*</p>$', ' / ' + ('<a href="%s" data-keep="%s">%s</a> / %s' % (SLUG, SLUG, L['crumb'], esc(cat['name'])) if cat else L['crumb']) + '</p>', crumb)
     chips = re.search(r'<nav class="wrap chips".*?</nav>', main, re.S)
     chips = chips[0].replace('class="chip active"', 'class="chip"').replace(' aria-current="page"', '') if chips else ''
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     lis = lambda x: '<ul>' + ''.join('<li>%s</li>' % esc(i) for i in x) + '</ul>'
-    sec = '<h3>%s</h3><p class="muted">%s</p>%s'
-    def invite(kind):  # an empty section: a photo, and how a company gets listed
-        w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
-        img, ask = {'fit': ('contractors/finishing', w('عندك شركة تشطيب؟', 'هل لديك شركة تشطيب؟', 'Do you run a finishing company?')),
-            'build': ('contractors/building', w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?')),
-            'elevators': ('contractors/elevators', w('عندك شركة مصاعد؟', 'هل لديك شركة مصاعد؟', 'Do you run an elevator company?')),
-            'sanitary': ('materials/sanitary', w('بتبيع أدوات صحية أو سيراميك؟', 'هل تبيع أدوات صحية أو سيراميك؟', 'Do you sell sanitary ware or ceramics?')),
-            'electricals': ('materials/electrical', w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?'))}[kind]
-        subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + NAME[cc][en]
-        return ('<div class="card tc-0"><img src="%sassets/%s.jpg" alt="" width="600" height="400" loading="lazy"><div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
-            up, img, ask,
-            w('المكان ده مفتوح لشركتك. ابعتلنا الاسم واللوجو والتليفون والصور، وإحنا نضيفها.', 'هذا المكان متاح لشركتك. أرسل الاسم والشعار والهاتف والصور، ونحن نضيفها.', 'This space is open for your company. Send its name, logo, phone number and photos, and we will add it.'),
-            MAIL, quote(subj), w('ابعت إيميل', 'أرسل بريدًا', 'Send an email'), MAIL))
-    ps = [('fit', sec % (esc(L['h_fit']), esc(L['p_fit0']), cards(FIT[cc], en, t, up, cc) + none(cc, en, 'fit')), len(FIT[cc])) if FIT.get(cc) else ('fit', sec % (esc(L['h_fit']), esc(L['p_fit0']), invite('fit')), 0)]
-    def more_(k):
-        name, line = next((n, l) for x, n, l in CATS if x == k)
-        rows = MORE.get(cc, {}).get(k)
-        return [(k, sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more') if rows else invite(k)), len(rows or []))] if rows or k in SHOWN else []
-    for k, *_ in CATS:
-        if k != 'builders' and k not in SUPPLIERS: ps += more_(k)
-    ps += [('build', sec % (esc(L['h_build']), esc(L['p_build']), cards(DATA[cc]['build'], en, t, up, cc) + none(cc, en, 'build') if DATA[cc]['build'] else invite('build')), len(DATA[cc]['build']))] + more_('builders')
-    sup = [x for k in SUPPLIERS for x in more_(k)]
-    w = (lambda a, g, x: x) if en else (lambda a, g, x: a if cc == 'eg' else g)
-    group = lambda i, a, b, more='': '<div class="wrap tc-gh" id="%s"><h2>%s</h2><p class="muted">%s</p>%s</div>\n' % (i, a, b, more)
-    g1 = group('companies', w('الشركات', 'الشركات', 'Companies'), w('بتنفّذ وتركّب وتصون.', 'تنفّذ وتركّب وتصون.', 'They build, install and maintain.'),
-               '<a href="#suppliers">%s ↓</a>' % w('موردين الخامات', 'موردو المواد', 'Material suppliers'))
-    g2 = group('suppliers', w('موردين الخامات', 'موردو المواد', 'Material suppliers'), w('بيبيعوا الخامات للشركات والأفراد.', 'يبيعون المواد للشركات والأفراد.', 'They sell materials to companies and individuals.'))
+    names = [r[1] for x in ([cat] if cat else cs) for r in x['rows']]
+    find = finder(cc, en, names) if names else ''
+    if cat:
+        n = len(cat['rows'])
+        lst = cards(cat['rows'], en, t, up, cc) + none(cc, en) if n else ''
+        others = ''.join('<a class="chip" href="%s" data-keep="%s">%s</a>' % (c['slug'], c['slug'], esc(c['name'])) for c in cs if c['k'] != cat['k'])
+        top = '<p style="margin:0" class="muted">%s</p>\n<p style="margin:8px 0 0"><span class="tc-q%s">%s</span></p>' % (esc(cat['line']), '' if n else ' tc-q0', count(n, cc, en))
+        mid = '%s\n<section class="wrap sec" data-cat>%s</section>\n<section class="wrap sec">%s</section>\n<section class="wrap sec"><h2 style="margin:0;font-size:20px">%s</h2><div class="tc-ot">%s</div></section>' % (
+            find, lst, invite(cat, cc, en, up), w('أقسام تانية', 'أقسام أخرى', 'Other categories'), others)
+        if not n: mid = mid.replace('\n<section class="wrap sec" data-cat></section>', '')
+    else:
+        group = lambda i, a, b, more='': '<div class="wrap tc-gh" id="%s"><h2>%s</h2><p class="muted">%s</p>%s</div>\n' % (i, a, b, more)
+        sup = w('موردين الخامات', 'موردو المواد', 'Material suppliers')
+        top = '<p style="margin:0" class="muted">%s</p>' % esc(L['lead']) + ('\n<p style="margin:6px 0 0;font-size:14px" class="muted2">%s</p>' % esc(L['upd']) if L['upd'] else '')
+        mid = '\n'.join([chips, find, group('companies', w('الشركات', 'الشركات', 'Companies'), w('بتنفّذ وتركّب وتصون.', 'تنفّذ وتركّب وتصون.', 'They build, install and maintain.'), '<a href="#suppliers">%s ↓</a>' % sup)
+            + grid([c for c in cs if c['k'] not in SUPPLIERS], cc, en, up), group('suppliers', sup, w('بيبيعوا الخامات للشركات والأفراد.', 'يبيعون المواد للشركات والأفراد.', 'They sell materials to companies and individuals.'))
+            + grid([c for c in cs if c['k'] in SUPPLIERS], cc, en, up)])
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
-<h1 style="margin:0 0 6px;font-size:36px">{esc(L['title'])}</h1>
-<p style="margin:0" class="muted">{esc(L['lead'])}</p>
-{'<p style="margin:6px 0 0;font-size:14px" class="muted2">%s</p>' % esc(L['upd']) if L['upd'] else ''}
+<h1 style="margin:0 0 6px;font-size:36px">{esc(t['title'] if cat else L['title'])}</h1>
+{top}
 </div>
-{chips}
-{finder(cc, en) if added(cc) or DATA[cc]['build'] else ''}
-{g1}{panels(ps, cc, en)}
-{g2}{panels(sup, cc, en)}
+{mid}
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
 {ad[0] if ad else ''}
 
 '''
-    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=4"></script>' % up, post, count=1)
+    post = re.sub(r'(<script src="[^"]*assets/app\.js[^"]*"[^>]*></script>)', lambda m: m[1] + '\n<script src="%sassets/contractors-filter.js?v=5"></script>' % up, post, count=1)
     assert 'contractors-filter.js' in post
-    wr(d + SLUG + '.html', head + '</head>' + pre + body + post)
+    put(d, slug, head + '</head>' + pre + body + post)
+    if cat: return
 
     # card on the calculators page
     p = d + 'calculators.html'; h = rd(p)
@@ -408,10 +430,10 @@ def company(cc, en, c):
     desc = te if en else ta
     full = name + (' | Bina Index' if en else ' | مؤشر البناء')
     A = (lambda x: x) if en else ar
-    h = rd(d + SLUG + '.html')
+    me, h = curl(cc, c), FLAT[d, SLUG]
     old = t['title'] + (' | Bina Index' if en else ' | مؤشر البناء')
     head, rest = h.split('</head>', 1)
-    head = head.replace(esc(old), esc(full)).replace(esc(t['desc']), esc(desc)).replace('/' + SLUG + '"', '/' + m['slug'] + '"')
+    head = head.replace(esc(old), esc(full)).replace(esc(t['desc']), esc(desc)).replace('/' + SLUG + '"', '/' + me + '"')
     if m['logo']: head = head.replace('assets/contractors/building.jpg', 'assets/contractors/%s-og.jpg' % m['logo'])
     site = (src[0][1] if src else '') if own else m['site']
     phone = '+2' + m['phone'] if own else m['phone']
@@ -427,9 +449,11 @@ def company(cc, en, c):
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
     post = re.sub(r'\n<script src="[^"]*contractors-filter\.js[^"]*"></script>', '', post)  # list page only
     head = head.replace(FCSS, '')
-    pre = re.sub(r'(<a class="lang-switch" href="[^"]*)' + SLUG, r'\1' + m['slug'], pre)
+    pre = pre.replace(' aria-current="page"', '')
+    pre = re.sub(r'(<a class="lang-switch" href="[^"]*)' + SLUG, r'\1' + me, pre)
+    own_cat = next(x for x in cats(cc, en) if any(r[1] == ne for r in x['rows']))
     crumb = re.search(r'<p class="crumb">.*?</p>', main, re.S)[0]
-    crumb = re.sub(r' / ([^/<]*)</p>$', lambda x: ' / <a href="%s">%s</a> / %s</p>' % (SLUG, x[1], esc(ne if en else na)), crumb)
+    crumb = re.sub(r' / ([^/<]*)</p>$', lambda x: ' / <a href="%s">%s</a> / <a href="%s">%s</a> / %s</p>' % (SLUG, x[1], own_cat['slug'], esc(own_cat['name']), esc(ne if en else na)), crumb)
     ad = re.search(r'<section[^>]*>\s*<a class="ad-lyne.*?</section>', main, re.S)
     ext = ' target="_blank" rel="%snofollow noopener"' % ('sponsored ' if paid(c) else '')
     h2 = '<h2 style="margin:0 0 10px;font-size:22px">%s</h2>'
@@ -503,45 +527,52 @@ def company(cc, en, c):
 {ad[0] if ad else ''}
 
 '''
-    wr(d + m['slug'] + '.html', head + '</head>' + pre + body + post)
+    put(d, me, head + '</head>' + pre + body + post)
 
 def hold():
-    """Pages of the held companies: files removed, sitemap rows removed, addresses sent to the country's companies page for now (302)."""
-    slug = lambda c: PROFILES[c[1]]['slug']
+    """Sitemap rows for every page that has something in it, held companies' pages removed, and the redirects from the old addresses."""
+    old = lambda c: (c[7] if len(c) > 7 else PROFILES[c[1]])['slug']
     row = lambda cc, s, e, ts: '<url><loc>%s%s%s%s</loc><lastmod>%s</lastmod>%s</url>\n' % (B, e, '' if cc == 'eg' else cc + '/', s, ts, ''.join(
         '<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, '' if cc == 'eg' else '-' + cc.upper(), B, x, '' if cc == 'eg' else cc + '/', s) for l, x in (('ar', ''), ('en', 'en/'))))
-    rules = ''
+    now = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
+    moved = 'RewriteRule ^((?:en/)?(?:(?:%s)/)?)%s(?:\\.html)?/?$ /$1%s [R=301,L]\n' % ('|'.join(c for c in DATA if c != 'eg'), OLD, SLUG)
+    off = ''
     for cc in DATA:
         seg = '' if cc == 'eg' else cc + '/'
         p = 'sitemap-%s.xml' % ('pages' if cc == 'eg' else cc); sm = rd(p)
-        for c in HELD[cc]:
-            for e in ('', 'en/'):
-                if os.path.exists(e + seg + slug(c) + '.html'): os.remove(e + seg + slug(c) + '.html')
-                sm = re.sub(r'<url><loc>%s</loc>.*?</url>\n?' % re.escape(B + e + seg + slug(c)), '', sm)
-        for c in DATA[cc]['build']:
-            for e in ('', 'en/'):
-                if '<loc>%s</loc>' % (B + e + seg + slug(c)) not in sm: sm = sm.replace('</urlset>', row(cc, slug(c), e, time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())) + '</urlset>')
+        live = added(cc) + DATA[cc]['build']
+        want = [SLUG] + [x['slug'] for x in cats(cc, 0) if x['rows']] + [curl(cc, c) for c in live]
+        files = {fname(x) for x in want + [x['slug'] for x in cats(cc, 0)]}
+        for e in ('', 'en/'):
+            for r, _, fs in os.walk(e + seg + SLUG):  # pages of held companies and of categories no longer shown
+                for f in fs:
+                    if os.path.relpath(os.path.join(r, f), e + seg or '.') not in files: os.remove(os.path.join(r, f))
+            sm = re.sub(r'<url><loc>%s(?:%s|company-)[^<]*</loc>.*?</url>\n?' % (re.escape(B + e + seg), OLD), '', sm)
+            sm = re.sub(r'<url><loc>%s(%s[^<]*)</loc>.*?</url>\n?' % (re.escape(B + e + seg), SLUG), lambda m: m[0] if m[1] in want else '', sm)
+            for u in want:
+                if '<loc>%s</loc>' % (B + e + seg + u) not in sm: sm = sm.replace('</urlset>', row(cc, u, e, now) + '</urlset>')
         wr(p, sm)
-        if HELD[cc]: rules += 'RewriteRule ^((?:en/)?)%s(?:%s)(?:\\.html)?/?$ /$1%s%s [R=302,L]\n' % (seg, '|'.join(slug(c) for c in HELD[cc]), seg, SLUG)
-    h = re.sub(r'# HELD COMPANIES.*?# END HELD\n\n', '', rd('.htaccess'), flags=re.S)
-    if rules: h = h.replace('# Folder without its slash', '# HELD COMPANIES (written by tools/contractors/build.py): off the site until they give permission, so a temporary redirect.\n' + rules + '# END HELD\n\n# Folder without its slash', 1)
-    assert not rules or '# HELD' in h
-    wr('.htaccess', h)
+        for c in live: moved += 'RewriteRule ^((?:en/)?)%s%s(?:\\.html)?/?$ /$1%s%s [R=301,L]\n' % (seg, old(c), seg, curl(cc, c))
+        if HELD[cc]: off += 'RewriteRule ^((?:en/)?)%s(?:%s)(?:\\.html)?/?$ /$1%s%s [R=302,L]\n' % (seg, '|'.join(old(c) for c in HELD[cc]), seg, CSLUG['build'])
+    h = re.sub(r'# HELD COMPANIES.*?# END HELD\n\n|# COMPANIES SECTION.*?# END COMPANIES\n\n', '', rd('.htaccess'), flags=re.S)
+    new = '# COMPANIES SECTION (written by tools/contractors/build.py): addresses used before 31 Dec 2026.\n' + moved
+    if off: new += '# Companies off the site until they give permission, so a temporary redirect.\n' + off
+    assert '# Folder without its slash' in h
+    wr('.htaccess', h.replace('# Folder without its slash', new + '# END COMPANIES\n\n# Folder without its slash', 1))
 
 def links():
     """Header and footer link on every page (the country picker home page has no country, so footer only)."""
     import glob
     for p in glob.glob('*.html') + glob.glob('??/*.html') + glob.glob('en/??/*.html'):
         h = o = rd(p)
+        h = re.sub(r'(href="(?:[^":]*/)?)%s(["?#])' % OLD, r'\1%s\2' % SLUG, h)  # a page copied from an old one
         en, seg = p.startswith('en/'), p.split('/')[-2] if '/' in p else ''
         gulf = seg in DATA
         nav, foot = ('Contractors', 'Finishing and construction companies') if en else ('شركات البناء', 'شركات التشطيب والبناء')
-        me = p.endswith('/' + SLUG + '.html') or p == SLUG + '.html'
         m = re.search(r'<nav class="main-nav".*?</nav>', h, re.S)
         if m and '<a href="blog"' in m[0]:
             n = re.sub(r'<a href="%s"[^>]*>.*?</a>\n' % SLUG, '', m[0])
-            if me: n = n.replace(' class="active"', '').replace(' aria-current="page"', '')
-            n = n.replace('<a href="blog"', '<a href="%s"%s>%s</a>\n<a href="blog"' % (SLUG, ' class="active" aria-current="page"' if me else '', nav), 1)
+            n = n.replace('<a href="blog"', '<a href="%s">%s</a>\n<a href="blog"' % (SLUG, nav), 1)
             n = re.sub('>Brands (&amp;|&) comparisons<', '>Brands<', n)  # keeps the English header on one row
             h = h.replace(m[0], n, 1)
         m = re.search(r'<footer class="site-footer">.*?</footer>', h, re.S)
@@ -553,16 +584,17 @@ def links():
 
 
 check()
+links()  # first: the section's pages are made from calculators.html and take its header and footer
 urls = []
 for cc in DATA:
     for en in (0, 1):
         page(cc, en)
+        for c in cats(cc, en): page(cc, en, c)
         for c in added(cc) + DATA[cc]['build']: company(cc, en, c)
     seg = '' if cc == 'eg' else cc + '/'
     s = '' if cc == 'eg' else '-' + cc.upper()
     alt = ''.join('<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, s, B, e, seg, SLUG) for l, e in (('ar', ''), ('en', 'en/')))
     urls += ['<url><loc>%s%s%s%s</loc>%s</url>' % (B, e, seg, SLUG, alt) for e in ('', 'en/')]
 hold()
-links()
 subprocess.run([sys.executable, 'tools/seo/schema.py'], check=True)  # breadcrumb data of the rebuilt pages
 if len(sys.argv) > 1: wr(sys.argv[1], '\n'.join(urls))

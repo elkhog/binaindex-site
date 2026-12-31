@@ -17,14 +17,19 @@ RewriteCond %{HTTP_HOST} ^binaindex\.com$ [NC]
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://binaindex.com%{REQUEST_URI} [R=301,L,NE]
 
-# HELD COMPANIES (written by tools/contractors/build.py): off the site until they give permission, so a temporary redirect.
-RewriteRule ^((?:en/)?)(?:company-orascom|company-hassan-allam|company-arab-contractors|company-concord|company-siac|company-redcon)(?:\.html)?/?$ /$1top-contractors [R=302,L]
-RewriteRule ^((?:en/)?)sa/(?:company-nesma-partners|company-almabani|company-saudi-binladin|company-el-seif|company-albawani)(?:\.html)?/?$ /$1sa/top-contractors [R=302,L]
-RewriteRule ^((?:en/)?)ae/(?:company-trojan|company-innovo|company-sobha|company-dutco|company-alec|company-acc)(?:\.html)?/?$ /$1ae/top-contractors [R=302,L]
-RewriteRule ^((?:en/)?)kw/(?:company-ahmadiah|company-khalid-kharafi|company-ma-kharafi|company-cgc)(?:\.html)?/?$ /$1kw/top-contractors [R=302,L]
-RewriteRule ^((?:en/)?)qa/(?:company-midmac|company-ucc|company-qd-sbg|company-badr|company-urbacon)(?:\.html)?/?$ /$1qa/top-contractors [R=302,L]
-RewriteRule ^((?:en/)?)bh/(?:company-nass|company-al-hamad|company-kameshki|company-kooheji|company-cebarco|company-almoayyed)(?:\.html)?/?$ /$1bh/top-contractors [R=302,L]
-# END HELD
+# COMPANIES SECTION (written by tools/contractors/build.py): addresses used before 31 Dec 2026.
+RewriteRule ^((?:en/)?(?:(?:sa|ae|kw|qa|bh)/)?)top-contractors(?:\.html)?/?$ /$1building-companies/ [R=301,L]
+RewriteRule ^((?:en/)?)company-barawy(?:\.html)?/?$ /$1building-companies/finishing/barawy [R=301,L]
+RewriteRule ^((?:en/)?)company-el-sadat(?:\.html)?/?$ /$1building-companies/local-builders/el-sadat [R=301,L]
+RewriteRule ^((?:en/)?)company-el-emad(?:\.html)?/?$ /$1building-companies/air-conditioning/el-emad [R=301,L]
+# Companies off the site until they give permission, so a temporary redirect.
+RewriteRule ^((?:en/)?)(?:company-orascom|company-hassan-allam|company-arab-contractors|company-concord|company-siac|company-redcon)(?:\.html)?/?$ /$1building-companies/construction/ [R=302,L]
+RewriteRule ^((?:en/)?)sa/(?:company-nesma-partners|company-almabani|company-saudi-binladin|company-el-seif|company-albawani)(?:\.html)?/?$ /$1sa/building-companies/construction/ [R=302,L]
+RewriteRule ^((?:en/)?)ae/(?:company-trojan|company-innovo|company-sobha|company-dutco|company-alec|company-acc)(?:\.html)?/?$ /$1ae/building-companies/construction/ [R=302,L]
+RewriteRule ^((?:en/)?)kw/(?:company-ahmadiah|company-khalid-kharafi|company-ma-kharafi|company-cgc)(?:\.html)?/?$ /$1kw/building-companies/construction/ [R=302,L]
+RewriteRule ^((?:en/)?)qa/(?:company-midmac|company-ucc|company-qd-sbg|company-badr|company-urbacon)(?:\.html)?/?$ /$1qa/building-companies/construction/ [R=302,L]
+RewriteRule ^((?:en/)?)bh/(?:company-nass|company-al-hamad|company-kameshki|company-kooheji|company-cebarco|company-almoayyed)(?:\.html)?/?$ /$1bh/building-companies/construction/ [R=302,L]
+# END COMPANIES
 
 # Folder without its slash: /sa -> /sa/
 RewriteCond %{REQUEST_FILENAME} -d
