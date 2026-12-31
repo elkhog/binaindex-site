@@ -273,42 +273,55 @@ The company says it provides lifetime maintenance and follow-up for its customer
 ## How to reach them
 Call either of the two numbers above, and have your location, the number of rooms and the stage of finishing ready. If you are outside El Mahalla, ask first whether they cover your area.
 @@ company-el-sadat ar
-## السادات بتشتغل في إيه؟
-السادات للاستثمار والتطوير العقاري، أو السادات جروب، شركة بناء ومقاولات من المحلة الكبرى. بتبني أبراج سكنية وبتبيع الشقق والوحدات التجارية اللي فيها، والتشطيب عندها خدمة إضافية. مقرها في منطقة أبو راضي خلف مسجد الشامي، وبتقول إنها شغالة في المجال من 2005.
-لو بتدور على شقة أو محل، هتشتري وحدة في مشروع الشركة بتبنيه بنفسها. ولو عندك أرض وعاوز تبنيها، كلّمهم واسأل عن شروط المقاولة، واطلب مقايسة مكتوبة فيها البنود والكميات والأسعار.
-## أبراج المحلة هايتس
-ده أحدث مشروع معلن للشركة، في شارع مجلس المدينة الجديد بجوار معرض الكموني. بتوصفه الشركة إنه أول ميني كمبوند في المحلة، وفيه 3 عمارات وبدروم 1300 متر وجراج تحت الأرض.
-الشركة نشرت على إنستجرام صور ومراحل من أعمال الحفر وحديد اللبشة. ومعلنة مساحات من 150 لـ 195 متر، ومقدم يبدأ من 25% وتقسيط لحد 3 سنين. الشروط دي بتتغير، فخد العرض الحالي منهم مكتوب.
-## باقي المشروعات
-على موقع الشركة مشروعات في الشعبية وأبو راضي والسبع بنات وتقسيم الشامي في المحلة، وكمان في المنصورة والشروق والتجمع. اطلب منهم عنوان برج اتسلم فعلًا، وروح شوفه واسأل السكان عن المصاعد والمية والصيانة.
-## التشطيب
-خدمة التشطيب متاحة عندهم. لو هتستلم الشقة على الطوب أو نص تشطيب، اطلب مقايسة بالبنود والخامات والماركات، وقارنها بعرضين من برّه. ولو عاوز رقم مبدئي الأول، [حاسبة البناء](calculators) هتساعدك.
-## تراجع إيه قبل ما تمضي عقد شقة؟
+## مشروع المحلة هايتس باختصار
+المحلة هايتس هو المشروع الجديد لشركة السادات في المحلة الكبرى. المكان في شارع مجلس المدينة الجديد بجوار معرض الكموني. المشروع 3 عمارات مستقلة بشوارع خاصة، وتحتهم بدروم 1300 متر للجراج. الشركة بتقول إنه أول ميني كمبوند في المدينة.
+الفكرة إن الخدمات تبقى جوه المشروع نفسه: أمن وكاميرات ونظافة وصيانة ومنطقة ألعاب للأطفال. وده بيفرق عن العمارة العادية في حاجة مهمة: مصاريف الخدمات دي بتتدفع كل شهر أو كل سنة، فاسأل عن قيمتها ومين بيديرها قبل ما تحجز.
+## المشروع وصل لفين؟
+- مارس 2026: الشركة أعلنت بداية الشغل في المرحلة الأولى، وبدأ الحفر.
+- أبريل 2026: أعمال لبشة المرحلة الأولى. اللبشة هي قاعدة الخرسانة المسلحة اللي بتشيل العمارة كلها.
+- يوليو 2026: الشركة نشرت إن شغل الحفر واللبشة للأبراج مستمر.
+دي آخر مراحل لقيناها منشورة للموقع. الشغل ممكن يكون اتقدم بعدها، فأحسن حاجة تزور الموقع وتشوف بنفسك. ومالقيناش ميعاد تسليم منشور، فخليه أول سؤال ليك.
+## المساحات والتقسيط
+الشركة أعلنت عن مساحات من 150 لـ 195 متر، ومقدم يبدأ من 25%، وتقسيط لحد 3 سنين، وخصم للي بيدفع كاش. سعر المتر مش منشور، فاطلبه منهم مكتوب.
+لو سعر الشقة 2 مليون جنيه مثلًا، المقدم 25% يبقى 500 ألف جنيه. والباقي 1.5 مليون على 36 شهر يبقى حوالي 41,700 جنيه في الشهر، لو مفيش زيادة على التقسيط. ده مثال للحساب بس، مش سعر من الشركة.
+## تسأل عن إيه قبل ما تحجز في المحلة هايتس؟
 - رخصة البناء وعدد الأدوار المرخصة، والدور بتاعك داخل فيها ولا لأ.
 - ملكية الأرض وتسلسلها، ويفضل يراجعها محامي.
+- شقتك في أنهي عمارة، والعمارة دي وصلت لفين.
 - المساحة في العقد صافية ولا شاملة نصيبك في السلم والمدخل؟
 - ميعاد التسليم وغرامة التأخير مكتوبين.
+- مكان الجراج داخل في السعر ولا بيتباع لوحده؟
+- أنظمة البيت الذكي داخلة في السعر ولا إضافة؟
 - الشقة هتتسلم بأي حالة: طوب، ولا نص تشطيب، ولا تشطيب كامل؟
-- مصاريف الجراج والصيانة والعدادات داخلة في السعر ولا بره؟
-## تكلمهم إزاي؟
-اتصل على أي رقم من اللي فوق أو ابعت واتساب. قول المنطقة والمساحة والميزانية، واطلب تزور الموقع قبل ما تدفع أي حجز.
+## مين السادات؟
+السادات للاستثمار والتطوير العقاري، أو السادات جروب، شركة بناء ومقاولات من المحلة الكبرى. بتبني أبراج وبتبيع الشقق والوحدات التجارية اللي فيها، والتشطيب عندها خدمة إضافية. مقرها في أبو راضي خلف مسجد الشامي، وبتقول إنها شغالة من 2005.
+ليها كمان مواقع في الشعبية وأبو راضي والسبع بنات وتقسيم الشامي، وفي المنصورة والشروق والتجمع. اطلب منهم عنوان برج اتسلم فعلًا، وروح شوفه واسأل السكان عن المصاعد والمية والصيانة.
+## التشطيب
+لو هتستلم الشقة على الطوب أو نص تشطيب، اطلب منهم مقايسة بالبنود والخامات والماركات، وقارنها بعرضين من برّه. ولو عاوز رقم مبدئي الأول، [حاسبة البناء](calculators) هتساعدك.
+
 @@ company-el-sadat en
-## What does El Sadat do?
-El Sadat Group is a building and contracting company from El Mahalla El Kubra. It builds residential towers and sells the flats and commercial units in them, with finishing as an extra service. Its address is in Abu Radi, behind El Shamy Mosque, and the company says it has worked in property since 2005.
-If you are looking for a flat or a shop, you buy a unit in a project the company builds itself. If you own land and want to build on it, ask them about their contracting terms, and request a written bill of quantities with items, amounts and prices.
-## El Mahalla Heights
-This is the company’s latest announced project, on the new City Council Street next to the El Kamouny showroom. The company describes it as the first mini compound in El Mahalla, with three buildings, a 1,300 m² basement and underground parking.
-It has posted pictures of the excavation and the raft steel on Instagram. It advertises areas from 150 to 195 m², a down payment starting at 25% and instalments over up to three years. Such terms change, so get the current offer in writing.
-## Other projects
-The company’s website lists projects in El Shaabeya, Abu Radi, El Sabaa Banat and Taqseem El Shamy in El Mahalla, and also in Mansoura, El Shorouk and El Tagamoa. Ask for the address of a tower that has already been handed over, visit it, and ask residents about the lifts, water and maintenance.
-## Finishing
-A finishing service is available. If you will receive the flat as bare brick or half finished, ask for a bill of quantities with items, materials and brands, and compare it with two outside quotes. For a first figure, try our [building calculator](calculators).
-## What to check before you sign for a flat
+## El Mahalla Heights in short
+El Mahalla Heights is El Sadat’s new project in El Mahalla El Kubra. It is on the new City Council Street, next to the El Kamouny showroom. It has three separate buildings with private streets, above a 1,300 m² basement for parking. The company says it is the first mini compound in the city.
+The idea is to have the services inside the project itself: security, cameras, cleaning, maintenance and a children’s play area. That brings one real difference from an ordinary building: these services are paid for every month or year, so ask how much they cost and who runs them before you book.
+## How far has it got?
+- March 2026: the company announced the start of work on phase one, and excavation began.
+- April 2026: raft work for phase one. The raft is the reinforced concrete base that carries the whole building.
+- July 2026: the company posted that excavation and raft work was continuing for the towers.
+These are the latest stages we found published for the site. Work may have moved on since, so visit and see for yourself. We found no published handover date, so make that your first question.
+## Areas and instalments
+The company has advertised areas from 150 to 195 m², a down payment from 25%, instalments over up to three years and a discount for cash. The price per square metre is not published, so ask for it in writing.
+As an example, on a flat priced at EGP 2 million, a 25% down payment is EGP 500,000. The remaining EGP 1.5 million over 36 months is about EGP 41,700 a month, if nothing is added for paying in instalments. This only shows the sum. It is not a price from the company.
+## What to ask before booking in El Mahalla Heights
 - The building licence and the number of licensed floors, and whether yours is one of them.
 - Ownership of the land and its history, ideally checked by a lawyer.
+- Which building your flat is in, and what stage that building has reached.
 - Whether the area in the contract is net or includes your share of the stairs and entrance.
 - The handover date and the delay penalty, both in writing.
+- Whether a parking space is included or sold separately.
+- Whether the smart home systems are included or cost extra.
 - The state of the flat at handover: bare brick, half finished or fully finished.
-- Whether parking, maintenance and utility meters are included in the price.
-## How to reach them
-Call either number above or send a WhatsApp message. Give the area, size and budget you have in mind, and ask to visit the site before paying any deposit.
+## Who is El Sadat?
+El Sadat Group is a building and contracting company from El Mahalla El Kubra. It builds towers and sells the flats and commercial units in them, with finishing as an extra service. Its address is in Abu Radi, behind El Shamy Mosque, and it says it has been working since 2005.
+It also lists sites in El Shaabeya, Abu Radi, El Sabaa Banat and Taqseem El Shamy, and in Mansoura, El Shorouk and El Tagamoa. Ask for the address of a tower that has already been handed over, visit it, and ask residents about the lifts, water and maintenance.
+## Finishing
+If you will receive the flat as bare brick or half finished, ask the company for a bill of quantities with items, materials and brands, and compare it with two outside quotes. For a first figure, try our [building calculator](calculators).

@@ -347,6 +347,7 @@ def company(cc, en, c):
     if m.get('addr'): con.append('<b>%s:</b> %s' % (t['addr'], esc(A(m['addr'][en]))))
     if phone: con.append('<b>%s:</b> <a href="tel:%s" dir="ltr">%s</a>' % (t['tel'], phone, m['phone']))
     out = lambda ls: ' · '.join('<a href="%s"%s>%s</a>' % (esc(u), ext, l) for l, u in ls)
+    if m.get('email'): con.append('<b>%s:</b> <a href="mailto:%s" dir="ltr">%s</a>' % (w('الإيميل', 'البريد الإلكتروني', 'Email'), m['email'], m['email']))
     if site: con.append('<b>%s:</b> %s' % (w('الموقع', 'الموقع', 'Website'), out([(t['site'], site)])))
     if own: con.append('<b>%s:</b> %s' % (w('السوشيال ميديا', 'حسابات التواصل', 'Social media'), out(m['links'])))
     con = ''.join('<p>%s</p>' % x for x in con)
@@ -382,13 +383,21 @@ def company(cc, en, c):
             w('دي تصميمات من موقع الشركة، مش صور من مواقع اتنفذت. دوس على الصورة علشان تكبّرها.', 'هذه تصاميم من موقع الشركة، وليست صورًا لمواقع منفذة. اضغط على الصورة لتكبيرها.', 'These are designs from the company’s website, not photos of finished sites. Tap a picture to enlarge it.'))))
     badge = '' if own else '<p style="margin:0 0 8px"><span class="tc-b">%s</span></p>' % esc(be if en else ar(ba) if 'ENR' not in ba else ba.replace('2026', '٢٠٢٦').replace(ba.split()[-1], ba.split()[-1].translate(AD)))
     call = '\n<p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px">%s</p>' % ''.join('<a class="btn btn-dark" href="tel:+2%s">%s&nbsp;<span dir="ltr">%s</span></a>' % (p, w('اتصل', 'اتصل', 'Call'), p) for p in m['phones']) if m.get('phones') else ''
+    top = ''
+    if m.get('social_top'):  # WhatsApp and social accounts as buttons under the phone numbers
+        call += '\n<p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px">%s</p>' % ''.join('<a class="btn btn-line" href="%s"%s>%s</a>' % (esc(u), ext, l) for l, u in ([(t['wa'], 'https://wa.me/' + m['wa'])] if m.get('wa') else []) + m['links'])
+    if m.get('project'):  # one project the page leads with, above the company boxes
+        p = m['project']
+        top = '\n<section class="wrap sec co-sec">%s<p style="margin:0 0 16px">%s</p><div class="tc-two">%s</div><p style="margin:12px 0 0;font-size:14px" class="muted2">%s</p>%s</section>' % (
+            h2 % esc(p['title'][en]), esc(A(p['line'][en])), ''.join(card % ('<h3 style="margin:0 0 10px;font-size:18px">%s</h3>' % esc(a) + ul(b)) for a, b in p['boxes'][en]), esc(p['note'][en]),
+            gallery(p['photos'], 'p', esc(p['ptitle'][en]), work[1]))
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
 {plate(m, up, name, ' co-l', m['full'] if own else ne)}
 <h1 style="margin:18px 0 6px;font-size:36px">{esc(name)}</h1>
 {badge}<p style="margin:0" class="muted">{esc(A(m["lead"][en] if m.get("lead") else desc))}</p>{call}
-</div>
+</div>{top}
 <section class="wrap sec tc-two co-sec">{chr(10).join(boxes)}</section>
 <section class="wrap sec co-sec">{more_}{gal}{article(m["slug"], en, A)}{srcs}
 <p style="margin:16px 0 0"><a href="{SLUG}">{esc(w('كل شركات التشطيب والبناء', 'كل شركات التشطيب والبناء', 'All finishing and construction companies'))}</a></p></section>

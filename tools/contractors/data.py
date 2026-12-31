@@ -148,7 +148,7 @@ CATS = [
 # 'phone' is the one in the contact box), lead (its slogan), services [(title, [items])], points (title, [items]), says [(title, text)].
 MORE = {
 'eg': {'builders': [
- ('السادات للاستثمار والتطوير العقاري', 'El Sadat Group', 'المحلة الكبرى', 'El Mahalla El Kubra', 'شركة بناء ومقاولات في المحلة الكبرى. بتبني أبراج ووحدات سكنية وتجارية وبتبيعها، والتشطيب خدمة إضافية.', 'A building and contracting company in El Mahalla El Kubra. It builds and sells towers, homes and commercial units, with finishing as an extra service.', [OFF('https://alsadatgroup2005.com/')],
+ ('السادات للاستثمار والتطوير العقاري', 'El Sadat Group', 'المحلة الكبرى', 'El Mahalla El Kubra', 'شركة بناء ومقاولات في المحلة الكبرى، ومشروعها الجديد أبراج المحلة هايتس. بتبني وحدات سكنية وتجارية وبتبيعها، والتشطيب خدمة إضافية.', 'A building and contracting company in El Mahalla El Kubra. Its new project is the El Mahalla Heights towers. It builds and sells homes and commercial units, with finishing as an extra service.', [OFF('https://alsadatgroup2005.com/')],
   dict(slug='company-el-sadat', approved='2026-12-31', logo='el-sadat', tall=(170, 270), bg='#002925', full='El Sadat Group for Real Estate Investment & Development', schema='GeneralContractor',
        # text: Ahmed's message of 31 Dec 2026, alsadatgroup2005.com and the company's Instagram posts (vision and mission are from its poster there)
        note=('النص من الشركة: موقعها وحساباتها.', 'The company’s own text, from its website and accounts, translated.'),
@@ -157,9 +157,25 @@ MORE = {
        about=(['منذ عام 2005 ونحن نبني الثقة قبل أن نبني العقارات.', 'على مدار أكثر من عشرين عامًا من الخبرة، قدّم المهندس سامح السادات مجموعة من المشروعات المتميزة في أهم مناطق المحلة الكبرى.'],
               ['Since 2005 we have built trust before building property.', 'Over more than twenty years of experience, engineer Sameh El Sadat has delivered a range of projects in the main areas of El Mahalla El Kubra.']),
        services=([('خدمات الشركة', ['أعمال البناء والمقاولات.', 'بناء وبيع الوحدات السكنية.', 'بناء وبيع الوحدات التجارية.', 'خدمة التشطيب.']),
-                  ('أبراج المحلة هايتس', ['أحدث مشروعات الشركة، في شارع مجلس المدينة الجديد بجوار معرض الكموني.', 'ثلاث عمارات بشوارع خاصة لخدمة المحلات.', 'بدروم كامل بمساحة 1300 متر وجراج تحت الأرض.', 'أمن وحراسة 24 ساعة وكاميرات مراقبة.', 'نظافة وصيانة، وخزانات مياه، ودش مركزي، ومنطقة ألعاب للأطفال.'])],
+                  ],
                  [('Services', ['Building and contracting work.', 'Building and selling homes.', 'Building and selling commercial units.', 'Finishing service.']),
-                  ('El Mahalla Heights towers', ['The company’s latest project, on the new City Council Street next to the El Kamouny showroom.', 'Three buildings with private streets serving the shops.', 'A full 1,300 m² basement with underground parking.', '24-hour security and surveillance cameras.', 'Cleaning and maintenance, water tanks, central satellite TV and a children’s play area.'])]),
+                  ]),
+       # the project Ahmed wants the page to lead with (31 Dec 2026): facts from alsadatgroup2005.com and the company's Instagram captions, March to July 2026
+       project=dict(
+         title=('مشروع أبراج المحلة هايتس', 'The El Mahalla Heights towers project'),
+         line=('المشروع الجديد للسادات في المحلة الكبرى، وبتوصفه الشركة إنه أول ميني كمبوند متكامل في المدينة: 3 عمارات سكنية، ومحلات، وجراج تحت الأرض. الشغل في الموقع بدأ في مارس 2026.',
+               'El Sadat’s new project in El Mahalla El Kubra. The company describes it as the city’s first complete mini compound: three residential buildings, shops and underground parking. Site work began in March 2026.'),
+         boxes=([('المكان والمباني', ['شارع مجلس المدينة الجديد، بجوار معرض الكموني.', '3 عمارات مستقلة بشوارع خاصة ومحلات.', 'شقق من 150 لـ 195 متر.', 'مداخل فندقية برخام طبيعي.']),
+                 ('الجراج والخدمات', ['بدروم كامل 1300 متر فيه الجراج.', 'أسانسير من الجراج لحد باب الشقة.', 'أمن 24 ساعة وكاميرات مراقبة.', 'نظافة وصيانة، وخزانات مياه، ودش مركزي.', 'منطقة ألعاب للأطفال.']),
+                 ('البيت الذكي', ['تحكم في الإضاءة والتكييف.', 'كاميرات وحساسات حركة بتبعت تنبيه على الموبايل.', 'أوامر صوتية.', 'تطبيق واحد لكل أنظمة البيت.']),
+                 ('الحجز والتقسيط', ['مقدم يبدأ من 25%.', 'تقسيط لحد 3 سنين.', 'خصم عند الدفع كاش.', 'الأرقام دي من إعلانات الشركة في 2026. اتأكد من العرض الحالي قبل الحجز.'])],
+                [('Location and buildings', ['New City Council Street, next to the El Kamouny showroom.', 'Three separate buildings with private streets and shops.', 'Flats from 150 to 195 m².', 'Hotel-style entrances in natural marble.']),
+                 ('Parking and services', ['A full 1,300 m² basement for parking.', 'A lift from the car park to your door.', '24-hour security and surveillance cameras.', 'Cleaning and maintenance, water tanks and central satellite TV.', 'A children’s play area.']),
+                 ('Smart home', ['Lighting and air conditioning control.', 'Cameras and motion sensors that send phone alerts.', 'Voice commands.', 'One app for all the home systems.']),
+                 ('Booking and instalments', ['Down payment from 25%.', 'Instalments over up to three years.', 'A discount for paying in cash.', 'These figures are from the company’s 2026 adverts. Check the current offer before booking.'])]),
+         note=('تفاصيل المشروع من موقع الشركة وحساباتها، وإحنا ماعايناش الموقع.', 'Project details are from the company’s website and accounts. We have not inspected the site.'),
+         ptitle=('صور من موقع المحلة هايتس', 'Photos from the El Mahalla Heights site'),
+         photos=[(1, ('حديد اللبشة من فوق', 'The raft steel from above')), (2, ('تجهيز صب خرسانة اللبشة', 'Getting ready to pour the raft concrete')), (3, ('أعمال الحفر في أول المشروع', 'Excavation at the start of the project'))]),
        points=(('مناطق مشروعات الشركة', ['المحلة الكبرى: الشعبية، وأبو راضي، والسبع بنات، وتقسيم الشامي.', 'الدقهلية: المنصورة.', 'القاهرة: الشروق والتجمع.']),
                ('Where its projects are', ['El Mahalla El Kubra: El Shaabeya, Abu Radi, El Sabaa Banat and Taqseem El Shamy.', 'Dakahlia: Mansoura.', 'Cairo: El Shorouk and El Tagamoa.'])),
        says=([('رؤيتنا', 'أن نكون الخيار الأول للراغبين في السكن والاستثمار العقاري، من خلال تقديم مشروعات متكاملة تضيف قيمة حقيقية لعملائنا.'),
@@ -167,10 +183,10 @@ MORE = {
              [('Our vision', 'To be the first choice for people looking for a home or a property investment, through complete projects that add real value for our clients.'),
               ('Our mission', 'Building a better future through property projects that keep pace with urban development and offer the highest levels of comfort, safety and successful investment.')]),
        # address from Ahmed (31 Dec 2026), matches its Facebook page; WhatsApp and TikTok are the ones on that page, which is linked from the company's website
-       addr=('شارع د. عزت الشافعي، أبو راضي، خلف مسجد الشامي، المحلة الكبرى، الغربية', 'Dr. Ezzat El Shafei St., Abu Radi, behind El Shamy Mosque, El Mahalla El Kubra, Gharbia'), phone='01009993898', phones=['01009993898', '01009376606'], wa='201009993898',
+       addr=('شارع د. عزت الشافعي، أبو راضي، خلف مسجد الشامي، المحلة الكبرى، الغربية', 'Dr. Ezzat El Shafei St., Abu Radi, behind El Shamy Mosque, El Mahalla El Kubra, Gharbia'), phone='01009993898', phones=['01009993898', '01009376606'], email='elsadatgroup@gmail.com', social_top=True, wa='201009993898',
        real=True, photos_from=('إنستجرام', 'Instagram'),
        photos=[(1, ('برج بعد تشطيب الواجهة', 'Tower with its facade finished')), (2, ('برج سكني في مرحلة المباني', 'Residential tower at brickwork stage')), (3, ('برج سكني تحت الإنشاء', 'Residential tower under construction')),
-               (4, ('هيكل خرساني أثناء التنفيذ', 'Concrete frame in progress')), (5, ('حديد لبشة أبراج المحلة هايتس', 'Raft steel, El Mahalla Heights')), (6, ('تجليد حوائط خشب', 'Wood wall panelling'))],
+               (4, ('هيكل خرساني أثناء التنفيذ', 'Concrete frame in progress')), (6, ('تجليد حوائط خشب', 'Wood wall panelling'))],
        links=[('Facebook', 'https://www.facebook.com/elsadatgroup/'), ('Instagram', 'https://www.instagram.com/elsadat_group/'), ('TikTok', 'https://www.tiktok.com/@elsadat_group')])),
 ], 'hvac': [
  ('شركة العماد للتكييف وفلاتر المياه', 'El Emad', 'المحلة الكبرى', 'El Mahalla El Kubra', 'بيع وتركيب وصيانة أجهزة التكييف وفلاتر المياه، وتأسيس مواسير التكييف قبل التشطيب.', 'Sells, installs and maintains air conditioners and water filters, and lays air conditioning pipes before finishing.', [],
