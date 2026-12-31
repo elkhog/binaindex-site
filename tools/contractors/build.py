@@ -71,10 +71,10 @@ first = lambda rows: sorted(rows, key=lambda c: not paid(c))  # paid places firs
 def plate(m, up, name, cls='', alt=''):
     """Logo on a white plate (dark when the logo itself is white); without a logo file, the name."""
     dark = m.get('dark') or 'steps' in m
-    tall = ' style="max-height:%dpx"' % (220 if cls else 124) if m.get('tall') else ''  # near-square logos need more height to stay readable
+    tall = ' style="max-height:%dpx"' % m['tall'][1 if cls else 0] if m.get('tall') else ''  # near-square logos need more height to stay readable
     img = ('<img src="%sassets/contractors/%s-logo.png" alt="%s"%s%s>' % (up, m['logo'], esc(alt), '' if cls else ' loading="lazy"', tall)
            if m['logo'] else '<b%s>%s</b>' % ('' if cls else ' aria-hidden="true"', esc(name)))
-    return '<div class="tc-l%s%s">%s</div>' % (' tc-d' if dark else '', cls, img)
+    return '<div class="tc-l%s%s"%s>%s</div>' % (' tc-d' if dark else '', cls, ' style="background:%s;border-color:%s"' % (m['bg'], m['bg']) if m.get('bg') else '', img)
 
 for _cc in DATA:  # a new company needs its place in areas.py, or visitors would never find it with the filter
     for _c in added(_cc) + DATA[_cc]['build']:
@@ -337,6 +337,7 @@ def company(cc, en, c):
             w('النص من موقع الشركة.', 'النص من موقع الشركة.', 'Translated from the company’s website.') if own else
             w('إحنا اللي كتبنا النبذة دي من موقع الشركة والمصادر اللي تحت.', 'كتبنا هذه النبذة اعتمادًا على موقع الشركة والمصادر أدناه.', 'We wrote this from the company’s website and the sources below.')
             if m['site'] and ne != 'Al-Hamad Building Contracting' or own else w('كتبنا النبذة من المصادر اللي تحت.', 'كتبنا هذه النبذة اعتمادًا على المصادر أدناه.', 'We wrote this from the sources below.'))
+    if m.get('note'): note = m['note'][en]
     con = []
     if own and not site: con.append('<b>%s:</b> %s' % (w('اسم الشركة', 'اسم الشركة', 'Company'), esc(name)))
     if m.get('area'): con.append('<b>%s:</b> %s' % (w('نطاق الخدمة', 'نطاق الخدمة', 'Service area'), esc(m['area'][en])))
@@ -351,7 +352,7 @@ def company(cc, en, c):
     if con: boxes.append(card % (h2 % w('التواصل', 'التواصل', 'Contact') + con))
     if m.get('services'):
         ul = lambda x: '<ul class="co-s">%s</ul>' % ''.join('<li>%s</li>' % esc(A(i)) for i in x)
-        boxes += [card % (h2 % esc(w('خدمات الشركة: ', 'خدمات الشركة: ', 'Services: ') + a) + ul(b)) for a, b in m['services'][en]]
+        boxes += [card % (h2 % esc(A(a)) + ul(b)) for a, b in m['services'][en]]
         boxes.append(card % (h2 % esc(m['points'][en][0]) + ul(m['points'][en][1])))
         boxes.append(card % ''.join(h2 % esc(a) + '<p style="margin-bottom:20px">%s</p>' % esc(A(b)) for a, b in m['says'][en]))
         more_ = '<p style="margin:0;font-size:14px" class="muted2">%s</p>' % w('الخدمات والمميزات فوق مكتوبة بكلام الشركة، وإحنا ماعايناش شغلها.', 'الخدمات والمميزات أعلاه بكلام الشركة، ولم نعاين أعمالها.', 'The services and strengths above are in the company’s own words. We have not inspected its work.')
@@ -371,7 +372,7 @@ def company(cc, en, c):
         it = ''.join('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" width="800" height="480" loading="lazy" decoding="async"><span>%s</span></a>' % (
             up + 'assets/contractors/%s-%s%d.jpg' % (m['logo'], pre, i), up + 'assets/contractors/%s-%s%d-s.jpg' % (m['logo'], pre, i), esc(x[en] + (' | ' + m['full'])), esc(x[en])) for i, x in photos)
         return '<div class="co-galw">' + h2 % title + '<p class="muted2" style="margin:0 0 12px;font-size:14px">%s</p><div class="co-gal">%s</div></div>' % (line, it)
-    work = (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work'), w('الصور من صفحة الشركة على فيسبوك. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على فيسبوك. اضغط على الصورة لتكبيرها.', 'Photos from the company’s Facebook page. Tap a picture to enlarge it.'))
+    work = (w('صور من شغلهم', 'صور من أعمالهم', 'Photos of their work'), w('الصور من صفحة الشركة على %s. دوس على الصورة علشان تكبّرها.', 'الصور من صفحة الشركة على %s. اضغط على الصورة لتكبيرها.', 'Photos from the company’s %s page. Tap a picture to enlarge it.') % m.get('photos_from', ('فيسبوك', 'Facebook'))[en])
     if m.get('done'): gal += gallery(m['done'], 'w', *work)
     if m.get('photos'):
         gal += gallery(m['photos'], '', *(work if m.get('real') else (w('تصميمات من شغلهم', 'من تصاميمهم', 'Designs by the company'),

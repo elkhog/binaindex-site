@@ -133,6 +133,7 @@ DATA = {
 # Other directory categories, in page order: key, title (ar, en), line under the title (Egypt ar, Gulf ar, en).
 # A category shows on a country's page only once it has a company in MORE, so visitors never see empty sections.
 CATS = [
+ ('developers', ('شركات التطوير العقاري', 'Real estate developers'), ('بناء وبيع وحدات سكنية وتجارية.', 'بناء وبيع وحدات سكنية وتجارية.', 'Building and selling homes and commercial units.')),
  ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
  ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
  ('hvac', ('شركات التكييف وفلاتر المياه', 'Air conditioning and water filter companies'), ('توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'Supply, installation and maintenance, and pipework before finishing.')),
@@ -145,9 +146,34 @@ CATS = [
 # A company without a website or a street address: src=[] and, instead of addr/wa/steps, use area (service area), phones (all numbers;
 # 'phone' is the one in the contact box), lead (its slogan), services [(title, [items])], points (title, [items]), says [(title, text)].
 MORE = {
-'eg': {'hvac': [
+'eg': {'developers': [
+ ('السادات للاستثمار والتطوير العقاري', 'El Sadat Group', 'المحلة الكبرى', 'El Mahalla El Kubra', 'بناء وبيع وحدات سكنية وتجارية في المحلة الكبرى، ومتاح خدمة التشطيب.', 'Builds and sells homes and commercial units in El Mahalla El Kubra, with a finishing service available.', [OFF('https://alsadatgroup2005.com/')],
+  dict(slug='company-el-sadat', approved='2026-12-31', logo='el-sadat', tall=(170, 270), bg='#002925', full='El Sadat Group for Real Estate Investment & Development', schema='LocalBusiness',
+       # text: Ahmed's message of 31 Dec 2026, alsadatgroup2005.com and the company's Instagram posts (vision and mission are from its poster there)
+       note=('النص من الشركة: موقعها وحساباتها.', 'The company’s own text, from its website and accounts, translated.'),
+       lead=('متخصصون في عالم العقارات منذ 2005. أي حاجة تخص العقار: بناء وبيع وحدات سكنية وتجارية، ومتاح خدمة التشطيب.',
+             'Real estate specialists since 2005. Everything to do with property: building and selling homes and commercial units, with a finishing service available.'),
+       about=(['منذ عام 2005 ونحن نبني الثقة قبل أن نبني العقارات.', 'على مدار أكثر من عشرين عامًا من الخبرة، قدّم المهندس سامح السادات مجموعة من المشروعات المتميزة في أهم مناطق المحلة الكبرى.'],
+              ['Since 2005 we have built trust before building property.', 'Over more than twenty years of experience, engineer Sameh El Sadat has delivered a range of projects in the main areas of El Mahalla El Kubra.']),
+       services=([('خدمات الشركة', ['بناء وبيع الوحدات السكنية.', 'بناء وبيع الوحدات التجارية.', 'خدمة التشطيب.']),
+                  ('أبراج المحلة هايتس', ['أحدث مشروعات الشركة، في شارع مجلس المدينة الجديد بجوار معرض الكموني.', 'ثلاث عمارات بشوارع خاصة لخدمة المحلات.', 'بدروم كامل بمساحة 1300 متر وجراج تحت الأرض.', 'أمن وحراسة 24 ساعة وكاميرات مراقبة.', 'نظافة وصيانة، وخزانات مياه، ودش مركزي، ومنطقة ألعاب للأطفال.'])],
+                 [('Services', ['Building and selling homes.', 'Building and selling commercial units.', 'Finishing service.']),
+                  ('El Mahalla Heights towers', ['The company’s latest project, on the new City Council Street next to the El Kamouny showroom.', 'Three buildings with private streets serving the shops.', 'A full 1,300 m² basement with underground parking.', '24-hour security and surveillance cameras.', 'Cleaning and maintenance, water tanks, central satellite TV and a children’s play area.'])]),
+       points=(('مناطق مشروعات الشركة', ['المحلة الكبرى: الشعبية، وأبو راضي، والسبع بنات، وتقسيم الشامي.', 'الدقهلية: المنصورة.', 'القاهرة: الشروق والتجمع.']),
+               ('Where its projects are', ['El Mahalla El Kubra: El Shaabeya, Abu Radi, El Sabaa Banat and Taqseem El Shamy.', 'Dakahlia: Mansoura.', 'Cairo: El Shorouk and El Tagamoa.'])),
+       says=([('رؤيتنا', 'أن نكون الخيار الأول للراغبين في السكن والاستثمار العقاري، من خلال تقديم مشروعات متكاملة تضيف قيمة حقيقية لعملائنا.'),
+              ('رسالتنا', 'بناء مستقبل أفضل عبر مشروعات عقارية تواكب التطور العمراني، وتحقق أعلى مستويات الراحة والأمان والاستثمار الناجح.')],
+             [('Our vision', 'To be the first choice for people looking for a home or a property investment, through complete projects that add real value for our clients.'),
+              ('Our mission', 'Building a better future through property projects that keep pace with urban development and offer the highest levels of comfort, safety and successful investment.')]),
+       # address, WhatsApp and TikTok are the ones on its Facebook page; that page is linked from the company's website
+       addr=('منطقة أبو راضي، خلف مسجد الشامي، المحلة الكبرى، الغربية', 'Abu Radi, behind El Shamy Mosque, El Mahalla El Kubra, Gharbia'), phone='01009993898', phones=['01009993898', '01009376606'], wa='201009993898',
+       real=True, photos_from=('إنستجرام', 'Instagram'),
+       photos=[(1, ('برج بعد تشطيب الواجهة', 'Tower with its facade finished')), (2, ('برج سكني في مرحلة المباني', 'Residential tower at brickwork stage')), (3, ('برج سكني تحت الإنشاء', 'Residential tower under construction')),
+               (4, ('هيكل خرساني أثناء التنفيذ', 'Concrete frame in progress')), (5, ('حديد لبشة أبراج المحلة هايتس', 'Raft steel, El Mahalla Heights')), (6, ('تجليد حوائط خشب', 'Wood wall panelling'))],
+       links=[('Facebook', 'https://www.facebook.com/elsadatgroup/'), ('Instagram', 'https://www.instagram.com/elsadat_group/'), ('TikTok', 'https://www.tiktok.com/@elsadat_group')])),
+], 'hvac': [
  ('شركة العماد للتكييف وفلاتر المياه', 'El Emad', 'المحلة الكبرى', 'El Mahalla El Kubra', 'بيع وتركيب وصيانة أجهزة التكييف وفلاتر المياه، وتأسيس مواسير التكييف قبل التشطيب.', 'Sells, installs and maintains air conditioners and water filters, and lays air conditioning pipes before finishing.', [],
-  dict(slug='company-el-emad', approved='2026-12-31', logo='el-emad', tall=True, full='El Emad Air Conditioning & Water Filters', schema='HVACBusiness',
+  dict(slug='company-el-emad', approved='2026-12-31', logo='el-emad', tall=(124, 220), full='El Emad Air Conditioning & Water Filters', schema='HVACBusiness',
        # all of this is the company's own text, sent by Ahmed on 31 Dec 2026 (spelling tidied; the English is our translation)
        lead=('معاك من بداية التأسيس، من تجهيز ودفن مواسير التكييف قبل التشطيب ليكتمل جمال مكانك. توريد وتركيب جميع أجهزة التكييف وفلاتر المياه.',
              'With you from the very start, from preparing and burying the air conditioning pipes before finishing, so your place looks complete. Supply and installation of all air conditioners and water filters.'),
@@ -155,10 +181,10 @@ MORE = {
                'نعتمد على اختيار المكونات الأصلية، وتقديم خدمات التركيب والتأسيس والصيانة والمتابعة، مع الاهتمام برضا العميل وبناء علاقة ثقة طويلة الأمد.'],
               ['El Emad specialises in air conditioners and water purification filters. We aim to offer practical, high-quality solutions that help our customers enjoy clean air and clean water.',
                'We rely on choosing original components and on providing installation, pipework, maintenance and follow-up, with attention to customer satisfaction and to building long-term trust.']),
-       services=([('فلاتر المياه', ['بيع وتركيب فلاتر المياه المنزلية.', 'توفير فلاتر 5 و7 مراحل بتقنية التناضح العكسي Reverse Osmosis (RO).', 'صيانة الفلاتر وتغيير الشمعات.', 'توفير قطع الغيار والمكونات الأصلية.', 'المتابعة الدورية وخدمة ما بعد البيع.', 'توفير منتجات Dew وWater World.', 'تقديم خدمات الصيانة والمتابعة مدى الحياة لعملائنا.']),
-                  ('التكييف', ['بيع وتركيب أجهزة التكييف.', 'تأسيس مواسير التكييف قبل أعمال التشطيب، لضمان تنفيذ احترافي ومنظم وإخفاء التوصيلات بما يحافظ على جمال الديكور واكتمال الشكل الجمالي للمكان.', 'صيانة أجهزة التكييف.', 'توفير أغطية وحلول حماية أجهزة التكييف خلال فصل الشتاء.', 'الاهتمام بكفاءة التشغيل وجودة التركيب.'])],
-                 [('Water filters', ['Sale and installation of home water filters.', '5-stage and 7-stage filters with Reverse Osmosis (RO).', 'Filter maintenance and cartridge replacement.', 'Original spare parts and components.', 'Regular follow-up and after-sales service.', 'Dew and Water World products.', 'Lifetime maintenance and follow-up services for our customers.']),
-                  ('Air conditioning', ['Sale and installation of air conditioners.', 'Laying air conditioning pipes before finishing work, for a professional, orderly job with hidden connections that keeps the decor looking complete.', 'Air conditioner maintenance.', 'Covers and other ways to protect air conditioners in winter.', 'Attention to running efficiency and installation quality.'])]),
+       services=([('خدمات الشركة: فلاتر المياه', ['بيع وتركيب فلاتر المياه المنزلية.', 'توفير فلاتر 5 و7 مراحل بتقنية التناضح العكسي Reverse Osmosis (RO).', 'صيانة الفلاتر وتغيير الشمعات.', 'توفير قطع الغيار والمكونات الأصلية.', 'المتابعة الدورية وخدمة ما بعد البيع.', 'توفير منتجات Dew وWater World.', 'تقديم خدمات الصيانة والمتابعة مدى الحياة لعملائنا.']),
+                  ('خدمات الشركة: التكييف', ['بيع وتركيب أجهزة التكييف.', 'تأسيس مواسير التكييف قبل أعمال التشطيب، لضمان تنفيذ احترافي ومنظم وإخفاء التوصيلات بما يحافظ على جمال الديكور واكتمال الشكل الجمالي للمكان.', 'صيانة أجهزة التكييف.', 'توفير أغطية وحلول حماية أجهزة التكييف خلال فصل الشتاء.', 'الاهتمام بكفاءة التشغيل وجودة التركيب.'])],
+                 [('Services: Water filters', ['Sale and installation of home water filters.', '5-stage and 7-stage filters with Reverse Osmosis (RO).', 'Filter maintenance and cartridge replacement.', 'Original spare parts and components.', 'Regular follow-up and after-sales service.', 'Dew and Water World products.', 'Lifetime maintenance and follow-up services for our customers.']),
+                  ('Services: Air conditioning', ['Sale and installation of air conditioners.', 'Laying air conditioning pipes before finishing work, for a professional, orderly job with hidden connections that keeps the decor looking complete.', 'Air conditioner maintenance.', 'Covers and other ways to protect air conditioners in winter.', 'Attention to running efficiency and installation quality.'])]),
        points=(('ما الذي يميزنا؟', ['الاهتمام بجودة المكونات وقطع الغيار الأصلية.', 'تقديم أسعار مناسبة مقابل الجودة.', 'الصدق والشفافية في التعامل مع العملاء.', 'الاهتمام بالتفاصيل الفنية في التركيب والتأسيس.', 'تقديم حلول مناسبة لاحتياجات كل عميل.', 'الاهتمام بخدمة ما بعد البيع.', 'الصيانة والمتابعة المستمرة.', 'بناء علاقة طويلة الأمد مع عملائنا قائمة على الثقة والجودة.']),
                ('What sets us apart?', ['Care for the quality of components and original spare parts.', 'Fair prices for the quality.', 'Honesty and transparency with customers.', 'Attention to technical detail in installation and pipework.', 'Solutions that suit each customer’s needs.', 'Care for after-sales service.', 'Continuous maintenance and follow-up.', 'Long-term relationships with our customers, built on trust and quality.'])),
        says=([('رسالتنا في التأسيس', 'بنأسس صح من البداية.. مواسير تكييف قبل التشطيب، علشان جمال مكانك يكتمل من غير توصيلات ظاهرة.'),
