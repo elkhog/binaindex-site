@@ -141,13 +141,18 @@ CATS = [
  # shown right after the construction list; these companies are not ranked and the page says so
  ('builders', ('شركات بناء ومقاولات محلية', 'Local building and contracting companies'), ('شركات من المحافظات بتبني عمارات وأبراج وبتبيع وحداتها. من غير ترتيب.', 'شركات من المناطق المختلفة تبني العمارات والأبراج وتبيع وحداتها. دون ترتيب.', 'Companies from around the country that build blocks and towers and sell the units. In no ranked order.')),
  ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
- ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
  ('hvac', ('شركات التكييف وفلاتر المياه', 'Air conditioning and water filter companies'), ('بتبيع وتركّب وتصون التكييفات وفلاتر المياه، وبتأسس المواسير قبل التشطيب.', 'تبيع أجهزة التكييف وفلاتر المياه وتركّبها وتصونها، وتؤسس المواسير قبل التشطيب.', 'They sell, install and maintain air conditioners and water filters, and lay the pipes before finishing.')),
+ ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('بتورّد وتركّب وتصون المصاعد والأسانسيرات ومواتيرها.', 'تورّد المصاعد ومحركاتها وتركّبها وتصونها.', 'They supply, install and maintain elevators and their motors.')),
  ('electrical', ('شركات الكهرباء', 'Electrical companies'), ('تأسيس ولوحات وتشطيب كهرباء.', 'تأسيس ولوحات وتشطيبات كهربائية.', 'Wiring, panels and electrical finishing.')),
  ('plumbing', ('شركات السباكة', 'Plumbing companies'), ('تغذية وصرف وتركيب أدوات صحية.', 'تغذية وصرف وتركيب أدوات صحية.', 'Supply, drainage and sanitary ware installation.')),
  ('insulation', ('شركات العزل', 'Insulation companies'), ('عزل مياه وحرارة للأساسات والحمامات والأسطح.', 'عزل مائي وحراري للأساسات والحمامات والأسطح.', 'Waterproofing and thermal insulation for foundations, bathrooms and roofs.')),
  ('special', ('خدمات بناء متخصصة', 'Specialised construction services'), ('خدمات بتحتاج شركة متخصصة.', 'خدمات تحتاج إلى شركة متخصصة.', 'Work that needs a specialist company.')),
+ # material suppliers: their own group under the companies (Ahmed, 31 Dec 2026)
+ ('sanitary', ('الأدوات الصحية والسيراميك', 'Sanitary ware and ceramics'), ('موردين بيبيعوا الأحواض والقواعد والخلاطات والسيراميك والبورسلين.', 'موردون يبيعون الأحواض والمراحيض والخلاطات والسيراميك والبورسلين.', 'Suppliers of basins, toilets, mixers, ceramic and porcelain tiles.')),
+ ('electricals', ('الأدوات والخامات الكهربائية', 'Electrical supplies'), ('موردين بيبيعوا الأسلاك والكابلات والمفاتيح واللوحات ووحدات الإضاءة.', 'موردون يبيعون الأسلاك والكابلات والمفاتيح واللوحات ووحدات الإضاءة.', 'Suppliers of wires, cables, switches, panels and lighting.')),
 ]
+SUPPLIERS = ['sanitary', 'electricals']  # these sell materials; every other category does the work itself
+SHOWN = ['elevators'] + SUPPLIERS  # shown in every country also while empty, with the invitation to companies
 # Companies in those categories, only the ones Ahmed approved: {'eg': {'elevators': [ same 8 items as in FIT, ... ]}}
 # A company without a website or a street address: src=[] and, instead of addr/wa/steps, use area (service area), phones (all numbers;
 # 'phone' is the one in the contact box), lead (its slogan), services [(title, [items])], points (title, [items]), says [(title, text)].
