@@ -20,6 +20,7 @@ def ar(s):
 HELD = {cc: [c for c in DATA[cc]['build'] if HOLD_BUILD and c[1] not in ALLOWED] for cc in DATA}  # off the site until Ahmed has their permission
 for _cc in DATA: DATA[_cc]['build'] = [c for c in DATA[_cc]['build'] if c not in HELD[_cc]]
 MAIL = 'contact@binaindex.com'
+CHAT = 'https://wa.me/binaindex.mena'  # our own WhatsApp chat (not the channel)
 rd = lambda p: open(p, encoding='utf-8').read()
 def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
 FLAT = {}  # finished section pages before put() moved them down: company() starts from these
@@ -73,7 +74,7 @@ def held(cc, en, t):
     w = (lambda a, g, x: x) if en else (lambda a, g, x: a if eg else g)
     t = dict(t, upd='', h_how=w('الشركات بتتضاف إزاي؟', 'كيف تُضاف الشركات؟', 'How companies are added'),
         p_build=w('مقاولين بينفذوا الفيلات والعمارات والأبراج والمشروعات الكبيرة.', 'مقاولون ينفذون الفلل والعمارات والأبراج والمشروعات الكبيرة.', 'Contractors that build villas, apartment blocks, towers and large projects.'),
-        how=[w('الشركة بتبعت على %s: الاسم، واللوجو، والتليفون، والعنوان، وصور من شغلها.', 'ترسل الشركة إلى %s: الاسم والشعار والهاتف والعنوان وصورًا من أعمالها.', 'The company emails %s with its name, logo, phone number, address and photos of its work.') % MAIL,
+        how=[w('الشركة بتبعت على %s أو على واتساب: الاسم، واللوجو، والتليفون، والعنوان، وصور من شغلها.', 'ترسل الشركة إلى %s أو عبر واتساب: الاسم والشعار والهاتف والعنوان وصورًا من أعمالها.', 'The company sends us, at %s or on WhatsApp, its name, logo, phone number, address and photos of its work.') % MAIL,
              w('فريق الموقع بيعمل للشركة صفحة بالعربي والإنجليزي، ووصفها بيبقى من كلام الشركة نفسها.', 'يُعد فريق الموقع صفحة للشركة بالعربية والإنجليزية، ويكون وصفها بكلام الشركة نفسها.', 'Our team makes the company a page in Arabic and English, described in its own words.'),
              w('الشركات هنا من غير ترتيب، وإحنا ماعايناش شغلها. راجع بنفسك قبل ما تتعاقد.', 'لا ترتيب للشركات هنا، ولم نعاين أعمالها. راجع بنفسك قبل التعاقد.', 'Companies here are not ranked and we have not inspected their work. Do your own checks before you sign.')])
     if any_: t.update(desc=w('شركات تشطيب وتكييف ومصاعد وبناء وموردين خامات في مصر، بالعناوين والأرقام، وتسأل عن إيه قبل ما تمضي مع أي شركة.', 'شركات تشطيب وبناء في %s بعناوينها وأرقامها، وما تسأل عنه قبل التوقيع مع أي شركة.' % n, 'Finishing and building companies in %s with addresses and phone numbers, and what to check before you sign with anyone.' % n),
@@ -217,10 +218,10 @@ def invite(c, cc, en, up):
         'bricks': w('بتبيع طوب أو بلوك؟', 'هل تبيع الطوب أو البلوك؟', 'Do you sell bricks or blocks?'), 'aluminium': w('بتبيع قطاعات ألومنيوم؟', 'هل تبيع قطاعات الألمنيوم؟', 'Do you sell aluminium sections?'), 'modern': w('بتبيع مواد بناء حديثة؟', 'هل تبيع مواد بناء حديثة؟', 'Do you sell modern building materials?'),
         'electricals': w('بتبيع أدوات كهربا؟', 'هل تبيع مواد كهربائية؟', 'Do you sell electrical supplies?')}.get(c['k'], w('عندك شركة مقاولات؟', 'هل لديك شركة مقاولات؟', 'Do you run a construction company?') if c['k'] in ('build', 'builders') else w('عندك شركة في المجال ده؟', 'هل لديك شركة في هذا المجال؟', 'Do you run a company in this field?'))
     subj = w('إضافة شركة: ', 'إضافة شركة: ', 'Add a company: ') + c['name'] + ' - ' + NAME[cc][en]
-    return '<div class="card tc-0">%s<div><b>%s</b><p>%s</p><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a><p class="muted2" dir="ltr">%s</p></div></div>' % (
+    return '<div class="card tc-0">%s<div><b>%s</b><p>%s</p><p class="tc-ask"><a class="btn btn-green" href="%s" target="_blank" rel="noopener">%s</a><a class="btn btn-dark" href="mailto:%s?subject=%s">%s</a></p><p class="muted2" dir="ltr">%s</p></div></div>' % (
         '' if c['rows'] else '<img src="%sassets/%s.jpg" alt="" width="600" height="400">' % (up, c['img']), ask,
         w('المكان ده مفتوح لشركتك. ابعتلنا الاسم واللوجو والتليفون والصور، وإحنا نضيفها.', 'هذا المكان متاح لشركتك. أرسل الاسم والشعار والهاتف والصور، ونحن نضيفها.', 'This space is open for your company. Send its name, logo, phone number and photos, and we will add it.'),
-        MAIL, quote(subj), w('ابعت إيميل', 'أرسل بريدًا', 'Send an email'), MAIL)
+        CHAT, w('كلمنا واتساب', 'راسلنا عبر واتساب', 'Chat on WhatsApp'), MAIL, quote(subj), w('ابعت إيميل', 'أرسل بريدًا', 'Send an email'), MAIL)
 
 def cards(rows, en, t, up='', cc=''):
     out = []
@@ -276,7 +277,7 @@ FCSS = '''[data-loc][hidden],.tc-none[hidden],.tc-f[hidden],.tc-mr[hidden]{displ
 .tc-go{margin-top:auto;padding-top:4px;color:var(--accent-d);font-weight:600;font-size:14px}.tc-lgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .tc-lg,.tc-mr{position:relative;z-index:1;box-sizing:border-box;flex:0 1 92px;height:50px;padding:5px 8px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:9px;text-decoration:none}.tc-lg img{display:block;max-width:100%;max-height:100%;object-fit:contain}.tc-lg b{font-size:10px;line-height:1.3;color:#1c1f26;text-align:center;overflow:hidden}.tc-lg.tc-d{background:#1c1f26;border-color:#1c1f26}.tc-lg:hover{border-color:var(--accent-d)}.tc-mr{flex:0 0 46px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px}.tc-lg.tc-hid{display:none}
 .tc{display:flex;flex-direction:column;padding:16px;gap:10px}.tc-x{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.tc .tc-l{margin:0;padding:14px;min-height:120px}.tc h4{overflow-wrap:anywhere}.tc p,.tc .tc-i{font-size:15px;line-height:1.7}
-.tc-0{overflow:hidden;display:flex}.tc-0 img{display:block;flex:0 0 36%;width:36%;min-height:230px;object-fit:cover}.tc-0>div{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center}.tc-0 b{font-size:19px}.tc-0 p{margin:0;line-height:1.65}.tc-0 p[dir]{font-size:14px}
+.tc-0{overflow:hidden;display:flex}.tc-0 img{display:block;flex:0 0 36%;width:36%;min-height:230px;object-fit:cover}.tc-0>div{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center}.tc-0 b{font-size:19px}.tc-0 p{margin:0;line-height:1.65}.tc-0 p[dir]{font-size:14px}.tc-0 .tc-ask{display:flex;flex-wrap:wrap;gap:10px}.tc-ask .btn{text-align:center}
 .tc-ot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tc-ot .chip{display:inline-flex;align-items:center;text-decoration:none}
 @media(min-width:761px){.tc-w{flex-direction:row}.tc-w .tc-ph{flex:0 0 40%;width:40%;height:auto;min-height:180px}.tc[style*="--k:1"]{flex-direction:row;gap:22px;align-items:stretch}.tc[style*="--k:1"] .tc-l{flex:0 0 34%}.tc-w .tc-cb{justify-content:center}.tc-w .tc-go{margin-top:0}}
 @media(min-width:761px) and (max-width:1100px){.tc-cc:not(.tc-w){--k:3!important;flex-grow:1}}
