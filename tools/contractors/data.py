@@ -133,7 +133,8 @@ DATA = {
 # Other directory categories, in page order: key, title (ar, en), line under the title (Egypt ar, Gulf ar, en).
 # A category shows on a country's page only once it has a company in MORE, so visitors never see empty sections.
 CATS = [
- ('developers', ('شركات التطوير العقاري', 'Real estate developers'), ('بناء وبيع وحدات سكنية وتجارية.', 'بناء وبيع وحدات سكنية وتجارية.', 'Building and selling homes and commercial units.')),
+ # shown right after the ranked construction list; these companies are not on any published ranking and the page says so
+ ('builders', ('شركات بناء ومقاولات محلية', 'Local building and contracting companies'), ('شركات بناء من المحافظات. مش داخلة في القوائم المنشورة، ومالهاش ترتيب هنا.', 'شركات بناء من المناطق المختلفة. ليست ضمن القوائم المنشورة، ولا ترتيب لها هنا.', 'Building companies from around the country. They are not on the published rankings and are not ranked here.')),
  ('decor', ('شركات الديكور والتصميم الداخلي', 'Decoration and interior design companies'), ('تصميم وديكور للبيوت والمكاتب والمحلات.', 'تصميم وديكور للمنازل والمكاتب والمحال.', 'Design and decoration for homes, offices and shops.')),
  ('elevators', ('شركات المصاعد ومواتير المصاعد', 'Elevator and elevator motor companies'), ('توريد وتركيب وصيانة.', 'توريد وتركيب وصيانة.', 'Supply, installation and maintenance.')),
  ('hvac', ('شركات التكييف وفلاتر المياه', 'Air conditioning and water filter companies'), ('توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'توريد وتركيب وصيانة، وتأسيس المواسير قبل التشطيب.', 'Supply, installation and maintenance, and pipework before finishing.')),
@@ -146,18 +147,18 @@ CATS = [
 # A company without a website or a street address: src=[] and, instead of addr/wa/steps, use area (service area), phones (all numbers;
 # 'phone' is the one in the contact box), lead (its slogan), services [(title, [items])], points (title, [items]), says [(title, text)].
 MORE = {
-'eg': {'developers': [
- ('السادات للاستثمار والتطوير العقاري', 'El Sadat Group', 'المحلة الكبرى', 'El Mahalla El Kubra', 'بناء وبيع وحدات سكنية وتجارية في المحلة الكبرى، ومتاح خدمة التشطيب.', 'Builds and sells homes and commercial units in El Mahalla El Kubra, with a finishing service available.', [OFF('https://alsadatgroup2005.com/')],
-  dict(slug='company-el-sadat', approved='2026-12-31', logo='el-sadat', tall=(170, 270), bg='#002925', full='El Sadat Group for Real Estate Investment & Development', schema='LocalBusiness',
+'eg': {'builders': [
+ ('السادات للاستثمار والتطوير العقاري', 'El Sadat Group', 'المحلة الكبرى', 'El Mahalla El Kubra', 'شركة بناء ومقاولات في المحلة الكبرى. بتبني أبراج ووحدات سكنية وتجارية وبتبيعها، والتشطيب خدمة إضافية.', 'A building and contracting company in El Mahalla El Kubra. It builds and sells towers, homes and commercial units, with finishing as an extra service.', [OFF('https://alsadatgroup2005.com/')],
+  dict(slug='company-el-sadat', approved='2026-12-31', logo='el-sadat', tall=(170, 270), bg='#002925', full='El Sadat Group for Real Estate Investment & Development', schema='GeneralContractor',
        # text: Ahmed's message of 31 Dec 2026, alsadatgroup2005.com and the company's Instagram posts (vision and mission are from its poster there)
        note=('النص من الشركة: موقعها وحساباتها.', 'The company’s own text, from its website and accounts, translated.'),
        lead=('متخصصون في عالم العقارات منذ 2005. أي حاجة تخص العقار: بناء وبيع وحدات سكنية وتجارية، ومتاح خدمة التشطيب.',
              'Real estate specialists since 2005. Everything to do with property: building and selling homes and commercial units, with a finishing service available.'),
        about=(['منذ عام 2005 ونحن نبني الثقة قبل أن نبني العقارات.', 'على مدار أكثر من عشرين عامًا من الخبرة، قدّم المهندس سامح السادات مجموعة من المشروعات المتميزة في أهم مناطق المحلة الكبرى.'],
               ['Since 2005 we have built trust before building property.', 'Over more than twenty years of experience, engineer Sameh El Sadat has delivered a range of projects in the main areas of El Mahalla El Kubra.']),
-       services=([('خدمات الشركة', ['بناء وبيع الوحدات السكنية.', 'بناء وبيع الوحدات التجارية.', 'خدمة التشطيب.']),
+       services=([('خدمات الشركة', ['أعمال البناء والمقاولات.', 'بناء وبيع الوحدات السكنية.', 'بناء وبيع الوحدات التجارية.', 'خدمة التشطيب.']),
                   ('أبراج المحلة هايتس', ['أحدث مشروعات الشركة، في شارع مجلس المدينة الجديد بجوار معرض الكموني.', 'ثلاث عمارات بشوارع خاصة لخدمة المحلات.', 'بدروم كامل بمساحة 1300 متر وجراج تحت الأرض.', 'أمن وحراسة 24 ساعة وكاميرات مراقبة.', 'نظافة وصيانة، وخزانات مياه، ودش مركزي، ومنطقة ألعاب للأطفال.'])],
-                 [('Services', ['Building and selling homes.', 'Building and selling commercial units.', 'Finishing service.']),
+                 [('Services', ['Building and contracting work.', 'Building and selling homes.', 'Building and selling commercial units.', 'Finishing service.']),
                   ('El Mahalla Heights towers', ['The company’s latest project, on the new City Council Street next to the El Kamouny showroom.', 'Three buildings with private streets serving the shops.', 'A full 1,300 m² basement with underground parking.', '24-hour security and surveillance cameras.', 'Cleaning and maintenance, water tanks, central satellite TV and a children’s play area.'])]),
        points=(('مناطق مشروعات الشركة', ['المحلة الكبرى: الشعبية، وأبو راضي، والسبع بنات، وتقسيم الشامي.', 'الدقهلية: المنصورة.', 'القاهرة: الشروق والتجمع.']),
                ('Where its projects are', ['El Mahalla El Kubra: El Shaabeya, Abu Radi, El Sabaa Banat and Taqseem El Shamy.', 'Dakahlia: Mansoura.', 'Cairo: El Shorouk and El Tagamoa.'])),

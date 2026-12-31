@@ -206,7 +206,7 @@ def page(cc, en):
     head = re.sub(r'(https://binaindex\.com/(?:en/)?(?:\w\w/)?)calculators"', r'\1' + SLUG + '"', head)
     head = re.sub(r'<link rel="stylesheet" href="[^"]*facade3d\.css[^"]*">\n?', '', head)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t['title'], "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate([c for rows in [FIT.get(cc, [])] + [MORE.get(cc, {}).get(k, []) for k, _, _ in CATS] for c in first(rows)] + DATA[cc]['build'])]}
+        {"@type": "ListItem", "position": i + 1, "name": c[en]} for i, c in enumerate([c for rows in [FIT.get(cc, [])] + [MORE.get(cc, {}).get(k, []) for k, _, _ in CATS if k != 'builders'] for c in first(rows)] + DATA[cc]['build'] + first(MORE.get(cc, {}).get('builders', [])))]}
     head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n' + STYLE + '\n'
     pre, main, post = re.match(r'(.*?<main id="main">)(.*)(</main>.*)', rest, re.S).groups()
     pre = re.sub(r'(<a class="lang-switch" href="[^"]*)calculators', r'\1' + SLUG, pre)
@@ -226,7 +226,10 @@ def page(cc, en):
            '<div class="card pad tc-0"><p>%s</p></div>' % esc(L['empty'])))
     for k, name, line in CATS:
         rows = MORE.get(cc, {}).get(k)
-        if rows: fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more'))
+        if rows and k != 'builders': fit += '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more'))
+    k, name, line = next(c for c in CATS if c[0] == 'builders')
+    rows = MORE.get(cc, {}).get(k)
+    local = '\n' + sec % (esc(name[en]), esc(line[2] if en else line[0 if cc == 'eg' else 1]), cards(rows, en, t, up, cc) + none(cc, en, 'more')) if rows else ''
     body = f'''
 <div class="wrap" style="padding-top:28px">
 {crumb}
@@ -238,7 +241,7 @@ def page(cc, en):
 {finder(cc, en)}
 <div class="wrap tc-hero"><img src="{up}assets/contractors/finishing.jpg" alt="" width="1200" height="630"><img src="{up}assets/contractors/building.jpg" alt="" width="1200" height="630"></div>
 {fit}
-<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t, up, cc)}{none(cc, en, 'build')}</section>
+<section class="wrap sec"><h2 style="margin:0 0 4px">{esc(L['h_build'])}</h2><p class="muted" style="margin:0 0 16px">{esc(L['p_build'])}</p>{cards(DATA[cc]['build'], en, t, up, cc)}{none(cc, en, 'build')}</section>{local}
 <section class="wrap sec tc-two"><div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_ask'])}</h2>{lis(L['ask'])}<p style="margin:14px 0 0">{esc(L['tools'])}: <a href="calculators">{esc(L['toolsl'])}</a></p></div>
 <div class="card pad"><h2 style="margin:0 0 10px;font-size:20px">{esc(L['h_how'])}</h2>{lis(L['how'])}<p style="margin:14px 0 0">{esc(L['add'])} <a href="{'' if cc == 'eg' else '../'}contact">{esc(L['addl'])}</a></p></div></section>
 {ad[0] if ad else ''}
