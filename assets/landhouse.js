@@ -279,7 +279,7 @@
   function page(n, title) {
     var c = document.createElement('canvas'); c.width = PW; c.height = PH; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH);
     x.fillStyle = '#1C1F23'; x.fillRect(0, 0, PW, 88); var s = EN ? M : PW - M, e = EN ? PW - M : M, A = EN ? 'left' : 'right', Z = EN ? 'right' : 'left';
-    text(x, title, s, 45, 34, { w: 700, c: '#fff', a: A }); text(x, L('مؤشر البناء', 'Bina Index') + ' · binaindex.com', e, 45, 24, { w: 600, c: '#FB923C', a: Z });
+    text(x, title, s, 45, 34, { w: 700, c: '#fff', a: A }); G.brand(x, e, 44, 56, EN);
     text(x, L('تصميم مبدئي للفكرة، مش رسومات هندسية ولا يصلح للترخيص أو التنفيذ.', 'Concept only. Not an engineering drawing; not for permits or construction.'), s, PH - 32, 20, { c: '#5B6068', a: A }); text(x, n + ' / 5', e, PH - 32, 20, { c: '#5B6068', a: Z, ltr: 1 });
     return { c: c, x: x, s: s, e: e, A: A, Z: Z, d: EN ? 1 : -1 };
   }
