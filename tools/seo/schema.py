@@ -60,6 +60,7 @@ def chips(h, path):
 def run(check=False):
     n = 0
     for p in sorted(glob.glob('*.html') + glob.glob('en/*.html') + glob.glob('??/*.html') + glob.glob('en/??/*.html')
+                    + glob.glob('building-calculators/*.html') + glob.glob('en/building-calculators/*.html') + glob.glob('??/building-calculators/*.html') + glob.glob('en/??/building-calculators/*.html')
                     + glob.glob('building-companies/**/*.html', recursive=True) + glob.glob('??/building-companies/**/*.html', recursive=True) + glob.glob('en/??/building-companies/**/*.html', recursive=True)):
         with open(p, encoding='utf-8', newline='') as f: h = o = f.read()
         url = canonical(h)

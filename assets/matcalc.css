@@ -1,0 +1,24 @@
+/* material calculators: bricks, concrete, plaster, tiles (building-calculators/*) */
+.mat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.mat-grid>*{min-width:0}
+.mat-pics{display:flex;flex-direction:column;gap:22px}
+.mat-pics .f3-stage{max-height:none}
+.mat-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mat-three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mat-two>*,.mat-three>*{min-width:0}.calc .field{justify-content:flex-end}
+.calc [hidden],[data-m3][hidden]{display:none!important}
+.calc details{border:1px solid var(--line);border-radius:10px;padding:0 14px}.calc summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
+.calc details[open]{padding-bottom:14px}.calc details .mat-two+.mat-two{margin-top:12px}
+.mat-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat-big div{background:var(--soft);border-radius:10px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.mat-big b{font-size:24px;line-height:1.25;color:var(--accent)}.mat-big span{font-size:13px;line-height:1.4;color:var(--muted)}
+.calc-out .mat-big div{border:1px solid var(--line2)}
+.mat-bd th{font-size:13px;font-weight:600;color:var(--muted);text-align:start;padding:8px 0;border-bottom:1px solid var(--line2)}.mat-bd th.num{text-align:end}
+.mat-bd td.num{white-space:nowrap;padding-inline-start:10px!important}
+.mat-note{margin:12px 0 0;padding:10px 12px;border-inline-start:3px solid var(--accent);background:var(--soft);border-radius:8px;font-size:14px;line-height:1.8}
+.m3 .f3-stage{height:auto;aspect-ratio:4/3;background:linear-gradient(#DCE6EE,#F4EFE6)}
+.m3 .f3-stage canvas{opacity:1}.m3 .f3-stage canvas{touch-action:pan-y}
+.m3 .f3-hint{color:#3A3F46;text-shadow:none}.m3 .f3-btns{top:12px;bottom:auto}
+.m3 .f3-hint{top:auto;bottom:12px}
+.mat-pics .f3-mats{grid-template-columns:repeat(4,minmax(0,1fr));min-height:0}
+@media (max-width:900px){.mat-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.mat-big b{font-size:20px}.mat-pics .f3-mats{display:grid;padding:12px 16px 6px}.mat-bd{font-size:14px}}

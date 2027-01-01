@@ -31,6 +31,9 @@ RewriteRule ^((?:en/)?)qa/(?:company-midmac|company-ucc|company-qd-sbg|company-b
 RewriteRule ^((?:en/)?)bh/(?:company-nass|company-al-hamad|company-kameshki|company-kooheji|company-cebarco|company-almoayyed)(?:\.html)?/?$ /$1bh/building-companies/construction/ [R=302,L]
 # END COMPANIES
 
+# The folder of the material calculators has no page of its own yet: send it to the calculators page.
+RewriteRule ^((?:en/)?(?:(?:sa|ae|kw|qa|bh)/)?)building-calculators/?$ /$1calculators [R=302,L]
+
 # Folder without its slash: /sa -> /sa/
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^(.+[^/])$ /$1/ [R=301,L]

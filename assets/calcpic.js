@@ -5,7 +5,7 @@
   const GULF = !!document.documentElement.dataset.up && /\/(sa|ae|kw|qa|bh)\//.test(location.pathname);
   const M = (eg, msa, en) => (EN ? en : GULF ? msa : eg);
   const near = (list, v) => list.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
-  const VER = '?v=20261223p3', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
+  const VER = '?v=20270101m1', EN = document.documentElement.lang === 'en', L = (ar, en) => (EN ? en : ar);
   const base = document.currentScript.src.replace(/calcpic\.js.*$/, 'calc/');
   const FLOORS = 5; /* the tallest house there are pictures of */
   const num = (v) => parseFloat(String(v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, '')) || 0;
@@ -103,6 +103,35 @@
           list: [[`alu-${shape}-${Math.min(4, n)}`, M(`${w} × ${h} سم، عدد الضلف: ${n}`, `${w} × ${h} سم، عدد الدرف: ${n}`, `${w} × ${h} cm, sashes: ${n}`)]], story: 0,
           note: n > 4 ? M('الصورة لحد 4 ضلف. ', 'تعرض الصورة 4 درف كحد أقصى. ', 'The picture stops at 4 sashes. ') : '',
         };
+      };
+    },
+    bricks(form) {
+      return () => {
+        const k = GULF ? 'block' : 'red';
+        return { list: [[`brick-${k}-low`, M('أول المداميك', 'المداميك الأولى', 'The first courses')], [`brick-${k}-half`, M('الحيطة بتعلى', 'الجدار يرتفع', 'The wall goes up')], [`brick-${k}-full`, M('الحيطة خلصت', 'اكتمل الجدار', 'The finished wall')]], story: 0, note: '' };
+      };
+    },
+    concrete(form) {
+      return () => {
+        const e = form.el.value, t = form.el.selectedOptions[0].textContent;
+        return { list: [[`conc-${e}-cage`, t + L('، الحديد قبل الصب', ', steel before the pour')], [`conc-${e}-done`, t + L('، بعد الصب', ', after the pour')]], story: e, note: '' };
+      };
+    },
+    plaster() {
+      return () => ({ list: [[GULF ? 'plast-block' : 'plast-red', M('على الطوب', 'على البلوك', GULF ? 'Bare block' : 'Bare brick')], ['plast-splash', L('بعد الطرطشة', 'After the spatter coat')], ['plast-done', M('بعد المحارة', 'بعد اللياسة', 'After plastering')]], story: 0, note: '' });
+    },
+    tiles(form, root) {
+      const box = root.querySelector('[data-pic-options]'), names = { beige: L('بيج', 'Beige'), white: L('أبيض رخامي', 'White marble'), grey: L('رمادي', 'Grey'), wood: L('شكل خشب', 'Wood look') };
+      Object.keys(names).forEach((k) => {
+        const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span');
+        b.type = 'button'; b.className = 'f3-mat'; b.dataset.v = k; i.alt = ''; i.width = 78; i.height = 44; i.src = file('mat-tile-' + k); s.textContent = names[k]; b.append(i, s);
+        b.addEventListener('click', () => { form.look.value = k; form.look.dispatchEvent(new Event('input', { bubbles: true })); root.refresh(); });
+        box.append(b);
+      });
+      return () => {
+        const k = form.look.value, z = form.size.value, s = { '30x30': 30, '30x60': 30, '40x40': 30, '60x60': 60, '60x120': 120 }[z];
+        [...box.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === k));
+        return { list: [[`tile-${k}-${s}`, names[k] + ' ' + { 30: '30×30', 60: '60×60', 120: k === 'wood' ? '20×120' : '60×120' }[s]]], story: 0, note: (z === '30x60' || z === '40x40') ? L('أقرب مقاس في الصورة: 30×30. ', 'The picture shows 30×30, the nearest size. ') : '' };
       };
     },
     cost() { return () => ({ list: [['cost', L('مواد البناء', 'Building materials')]], story: 0 }); },
