@@ -409,7 +409,7 @@ window.SITE = {
   calc: {
     build: {
       steelKg: 50, cementKg: 220, bricks: 110, sandM3: 0.45, gravelM3: 0.3, foundationPct: 12,
-      sandPrice: 530, gravelPrice: 570,
+      sandPrice: 530, gravelPrice: 520,
       labour: { econ: 900, mid: 1200, high: 1600 }
     },
     facade: {
