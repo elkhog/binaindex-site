@@ -31,7 +31,6 @@ def put(d, slug, h):
     sub = '../' * slug.count('/')
     h = re.sub(r'(\s(?:href|src|data-keep)=")(?![a-z][a-z0-9+.-]*:|[#/])', lambda m: m[1] + sub, h)
     h = re.sub(r'(<html\b[^>]*)>', r'\1 data-sub="%s">' % sub, h, count=1)  # app.js puts it before the links it draws
-    h = re.sub(r'(assets/app\.js\?v=[^"]*)"', r'\1-sub"', h)
     os.makedirs(os.path.dirname(d + slug), exist_ok=True)
     wr(d + fname(slug), h)
 
@@ -535,6 +534,8 @@ def company(cc, en, c):
 '''
     put(d, me, head + '</head>' + pre + body + post)
 
+STRAY = {'finishing-companies': 'fit', 'ac-companies': 'hvac', 'local-builders': 'builders'}  # listed in the sitemap by mistake on 31 Dec 2026, never pages
+
 def hold():
     """Sitemap rows for every page that has something in it, held companies' pages removed, and the redirects from the old addresses."""
     old = lambda c: (c[7] if len(c) > 7 else PROFILES[c[1]])['slug']
@@ -542,6 +543,7 @@ def hold():
         '<xhtml:link rel="alternate" hreflang="%s%s" href="%s%s%s%s"/>' % (l, '' if cc == 'eg' else '-' + cc.upper(), B, x, '' if cc == 'eg' else cc + '/', s) for l, x in (('ar', ''), ('en', 'en/'))))
     now = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
     moved = 'RewriteRule ^((?:en/)?(?:(?:%s)/)?)%s(?:\\.html)?/?$ /$1%s [R=301,L]\n' % ('|'.join(c for c in DATA if c != 'eg'), OLD, SLUG)
+    for k, v in STRAY.items(): moved += 'RewriteRule ^((?:en/)?)%s(?:\\.html)?/?$ /$1%s [R=301,L]\n' % (k, CSLUG[v])
     off = ''
     for cc in DATA:
         seg = '' if cc == 'eg' else cc + '/'
@@ -553,7 +555,7 @@ def hold():
             for r, _, fs in os.walk(e + seg + SLUG):  # pages of held companies and of categories no longer shown
                 for f in fs:
                     if os.path.relpath(os.path.join(r, f), e + seg or '.') not in files: os.remove(os.path.join(r, f))
-            sm = re.sub(r'<url><loc>%s(?:%s|company-)[^<]*</loc>.*?</url>\n?' % (re.escape(B + e + seg), OLD), '', sm)
+            sm = re.sub(r'<url><loc>%s(?:%s|company-|(?:%s)<)[^<]*(?:</loc>|/loc>).*?</url>\n?' % (re.escape(B + e + seg), OLD, '|'.join(STRAY)), '', sm)
             sm = re.sub(r'<url><loc>%s(%s[^<]*)</loc>.*?</url>\n?' % (re.escape(B + e + seg), SLUG), lambda m: m[0] if m[1] in want else '', sm)
             for u in want:
                 if '<loc>%s</loc>' % (B + e + seg + u) not in sm: sm = sm.replace('</urlset>', row(cc, u, e, now) + '</urlset>')
