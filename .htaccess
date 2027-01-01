@@ -19,6 +19,9 @@ RewriteRule ^ https://binaindex.com%{REQUEST_URI} [R=301,L,NE]
 
 # COMPANIES SECTION (written by tools/contractors/build.py): addresses used before 31 Dec 2026.
 RewriteRule ^((?:en/)?(?:(?:sa|ae|kw|qa|bh)/)?)top-contractors(?:\.html)?/?$ /$1building-companies/ [R=301,L]
+RewriteRule ^((?:en/)?)finishing-companies(?:\.html)?/?$ /$1building-companies/finishing/ [R=301,L]
+RewriteRule ^((?:en/)?)ac-companies(?:\.html)?/?$ /$1building-companies/air-conditioning/ [R=301,L]
+RewriteRule ^((?:en/)?)local-builders(?:\.html)?/?$ /$1building-companies/local-builders/ [R=301,L]
 RewriteRule ^((?:en/)?)company-barawy(?:\.html)?/?$ /$1building-companies/finishing/barawy [R=301,L]
 RewriteRule ^((?:en/)?)company-el-sadat(?:\.html)?/?$ /$1building-companies/local-builders/el-sadat [R=301,L]
 RewriteRule ^((?:en/)?)company-el-emad(?:\.html)?/?$ /$1building-companies/air-conditioning/el-emad [R=301,L]
